@@ -25,54 +25,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import (ROOT, SRC, DIST, audience_dir, load_params,  # noqa: E402
                    load_products, strip_generated)
 
-MINOR_BANNED = ["kcal", "千卡", "大卡", "卡路里", "热量", "赤字", "减重", "减肥", "减脂",
-                "节食", "断食", "称重", "体重", "上秤", "腰围", "BMI", "身材照", "力竭",
-                "极限", "排名", "饮酒", "喝酒", "酒精", "啤酒", "咖啡", "代糖", "甜味剂",
-                "低钠盐"]
-SENIOR_BANNED = ["跳跃", "开合跳", "跳绳", "蹦", "闭眼", "屏息", "憋气", "力竭",
-                 "减重", "减肥", "减脂", "赤字", "节食", "断食"]
-# 全家版会给孩子分饭，不出现热量、节食类字眼
-FAMILY_BANNED = ["kcal", "千卡", "大卡", "卡路里", "热量赤字", "赤字", "减肥", "减脂",
-                 "节食", "断食", "力竭", "IU"]
-BANNED = {"a06": MINOR_BANNED, "a13": MINOR_BANNED, "a65": SENIOR_BANNED,
-          "fam": FAMILY_BANNED}
+import redlines  # noqa: E402
 
-# 否定语境白名单：这些原句允许出现（逐字匹配，先从文本中剔除再扫描）
-WHITELIST = {
-    "a06": [
-        "不称体重、不量腰围、不拍身材照",
-        "不给孩子称体重、量腰围、拍身材照",
-        "不要用减肥、节食来要求孩子",
-        "不和别的孩子排名",
-    ],
-    "a13": [
-        "每组留 2–3 次余力，不练到力竭",
-        "不做力竭测试",
-        "不称体重、不量腰围、不拍身材照",
-        "不称体重、不量腰围、不拍身材照做对比",
-        "不要节食、不要断食、不要为了减肥不吃饭",
-        "不和别人排名",
-        "体重、身材的变化交给时间",
-        "关于体重的疑问，去问校医或医生",
-    ],
-    "a65": [
-        "不做跳跃",
-        "不闭眼",
-        "不屏息、不憋气",
-        "用力时呼气，不憋气",
-        "不要为了减重少吃",
-        "不追求减重",
-    ],
-}
-
-REQUIRED_ALL = ["不能替代", "安全须知"]
-REQUIRED = {
-    "a06": ["家长", "未经专业审核", "先问医生", "过敏", "打 120", "生病"],
-    "a13": ["告诉家长", "未经专业审核", "先问医生", "12356"],
-    "a40": ["未经专业审核", "体检"],
-    "fam": ["未经专业审核", "先问医生", "过敏", "先盛出"],
-    "a65": ["先问医生", "扶", "未经专业审核", "跌倒", "摔倒了"],
-}
+# 禁用词、否定语境白名单、必备内容都在 content/params/红线词.md（一行一条），这里只读取
+RULES = redlines.load()
+BANNED = RULES["banned"]
+WHITELIST = RULES["whitelist"]
+REQUIRED_ALL = RULES["required_all"]
+REQUIRED = RULES["required"]
 
 ERR, WARN, INFO = [], [], []
 USED_FIGS = set()
@@ -234,12 +194,53 @@ def check_orphan_figures(used):
             err(f"img/{f.name}", "这张图没有被任何成品引用")
 
 
+def check_redline_cases():
+    """红线词.md 里的校验样例：判断和预期不一致，说明规则或样例写错了。"""
+    for c in redlines.failed_cases(RULES):
+        err("红线词.md", f"校验样例不符：{c['age']}·{c['scope']}「{c['text']}」应该{'拦下' if c['blocked'] else '通过'}")
+
+
+def _read_product(name):
+    return (DIST / f"{name}.md").read_text(encoding="utf-8")
+
+
+def check_exercises():
+    """动作索引：每个动作在登记的成品里都找得到；8 份训练成品里的每个动作都登记了；图号和短名合规。"""
+    import exercises
+    index, problems = exercises.with_usage(exercises.load(), load_products(), _read_product)
+    for where, msg in problems:
+        err(where, msg)
+    for e in index:
+        if not (DIST / "img" / f"{e['figure']}.svg").exists():
+            err("动作索引.md", f"{e['id']} 的图号 {e['figure']} 没有对应的示意图")
+        if not 0 < len(e["short"]) <= 24:
+            err("动作索引.md", f"{e['id']} 的短名要 1–24 个字")
+        for u in e["used_in"]:
+            if not u["breathing"]:
+                err(u["product"], f"动作「{u['title']}」没摘到呼吸节奏（第 {u['line']} 行）")
+
+
+def check_intake():
+    """入口问卷：每个年龄段的筛查项都能从对应成品里摘出来。"""
+    import intake
+    names = {p["文件名"] for p in load_products()}
+    data = intake.with_screening_items(intake.load(load_params()), _read_product)
+    for s in data["screening"]:
+        if s["product"] not in names:
+            err("入口问卷.md", f"{s['age']} 的筛查摘自不存在的成品「{s['product']}」")
+        elif len(s["items"]) < 3:
+            err("入口问卷.md", f"{s['age']}：在「{s['product']}」的「{s['heading']}」下只摘到 {len(s['items'])} 项，标题是不是改了？")
+
+
 def main():
     params = load_params()
     known = {f"{x['文件名']}.md" for x in load_products()} | {p.name for p in RECIPES.glob("*.md")}
     for f in DIST.glob("*.md"):
         if f.name not in known:
             err(f.name, "dist 里有不在 content/products.md 的旧成品，请删除")
+    check_redline_cases()
+    check_exercises()
+    check_intake()
     check_train_params(params)
     check_hardcoded(params)
     check_recipes()

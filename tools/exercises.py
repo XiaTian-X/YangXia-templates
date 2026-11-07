@@ -1,0 +1,147 @@
+"""动作索引：content/动作索引.md 是一张轻量对照表（ID、名称、别名、短名、方式、每侧、图号）。
+
+处方原文、呼吸节奏不在索引里重复写：构建时从每份成品的动作库里按标题摘出来，写进
+dist/manifest.json 的 exercises[].used_in，保证和使用者看到的成品一字不差。
+养夏课程核心库用它核对：课程里的动作在不在索引里、适不适用这份成品、节奏秒数在不在呼吸节奏原文里。
+"""
+import re
+
+from build import CONTENT, BuildError, md_tables
+
+PATH = CONTENT / "动作索引.md"
+
+# 动作标题的几种写法（成品正文里）
+TITLES = [
+    re.compile(r"^\*\*(?:[A-D]?\d+)\.\s*(?P<name>[^*]+?)\*\*\s*(?:—\s*(?P<rx>.*))?$"),   # **1. 名称** — 处方 / **A1. 名称**
+    re.compile(r"^\*\*选项\s*[A-Z]\s*·\s*(?P<name>[^*]+?)\*\*"),                        # **选项 A · 名称（…）**
+    re.compile(r"^\*\*第\s*\d\s*级\s*·\s*(?P<name>[^*]+?)(?:的做法)?\*\*"),            # **第 1 级 · 名称（的做法）**
+    re.compile(r"^#### \d+\.\s*(?P<name>.+?)\s*$"),                                     # #### 1. 名称（65 岁以上）
+]
+HEADING = re.compile(r"^#{2,4} ")
+FIG = re.compile(r"\(img/([a-z0-9-]+)\.svg\)")
+BREATH = re.compile(r"^(?:[->]\s*)?\*\*呼吸节奏\*\*[^：]*：\s*(?P<text>.+)$")
+COUNT = re.compile(r"^-\s*\*\*次数\*\*：\s*(?P<text>.+)$")
+PAREN = re.compile(r"[（(][^（）()]*[）)]\s*$")
+
+
+def base_name(name):
+    """去掉末尾的括号说明：'臀桥（练臀、大腿后侧）' → '臀桥'。"""
+    name = name.strip()
+    while PAREN.search(name):
+        name = PAREN.sub("", name).strip()
+    return name
+
+
+def parse_moves(text):
+    """从一份成品正文里找出所有动作条目：[{title, name, rx, figure, breathing, line}]。"""
+    lines = text.split("\n")
+    starts = []
+    for i, line in enumerate(lines):
+        s = line.strip()
+        for pat in TITLES:
+            m = pat.match(s)
+            if m:
+                starts.append((i, m.group("name").strip(), (m.groupdict().get("rx") or "").strip()))
+                break
+    out = []
+    for k, (i, title, rx) in enumerate(starts):
+        end = starts[k + 1][0] if k + 1 < len(starts) else len(lines)
+        fig, breath = "", ""
+        for j in range(i + 1, end):
+            s = lines[j].strip()
+            if HEADING.match(s):
+                break
+            if not fig:
+                m = FIG.search(s)
+                if m:
+                    fig = m.group(1)
+            if not breath:
+                m = BREATH.match(s)
+                if m:
+                    breath = m.group("text").strip()
+            if not rx:
+                m = COUNT.match(s)
+                if m:
+                    rx = m.group("text").strip()
+        out.append({"title": title, "name": base_name(title), "rx": rx, "figure": fig,
+                    "breathing": breath, "line": i + 1})
+    return out
+
+
+def load():
+    """读 content/动作索引.md：[{id, name, aliases, short, mode, per_side, figure, used}]。"""
+    rows = []
+    for head, rs in md_tables(PATH):
+        if "ID" not in head:
+            continue
+        for r in rs:
+            eid = r["ID"].strip("`")
+            if not re.fullmatch(r"[a-z0-9-]+", eid):
+                raise BuildError(f"动作索引.md：ID「{eid}」只能用小写字母、数字和 -")
+            if r["方式"] not in ("次数", "计时"):
+                raise BuildError(f"动作索引.md {eid}：方式只能是 次数 / 计时")
+            if r["每侧"] not in ("是", "否"):
+                raise BuildError(f"动作索引.md {eid}：每侧只能是 是 / 否")
+            rows.append({
+                "id": eid, "name": r["名称"],
+                "aliases": [a.strip() for a in r.get("别名", "").split("、") if a.strip()],
+                "short": r["短名"], "mode": "timed" if r["方式"] == "计时" else "reps",
+                "per_side": r["每侧"] == "是", "figure": r["图号"].strip("`"),
+                "used": [u.strip() for u in r["用在"].split("、") if u.strip()],
+            })
+    ids = [r["id"] for r in rows]
+    dup = {i for i in ids if ids.count(i) > 1}
+    if dup:
+        raise BuildError(f"动作索引.md：ID 重复：{'、'.join(sorted(dup))}")
+    return rows
+
+
+def group_titles():
+    """动作索引.md 第二张表：分组标题（下面是几个可选或分级动作，本身不是一个动作）。"""
+    for head, rs in md_tables(PATH):
+        if head[:1] == ["标题"]:
+            return {r["标题"] for r in rs}
+    return set()
+
+
+def product_code(p):
+    """products.md 的一行 → '年龄段·场地'，如 a18·home。"""
+    return f"{p['年龄段']}·{p['场地']}"
+
+
+def with_usage(index, products, read_product):
+    """给索引里每个动作填上 used_in：在每份成品里找到的标题、处方原文、呼吸节奏原文。
+    同时返回问题列表 [(成品名, 说明)]，给 check.py 报错用。"""
+    by_code = {product_code(p): p for p in products}
+    names = {}
+    for e in index:
+        for n in [e["name"], *e["aliases"]]:
+            names[n] = e
+    groups = group_titles()
+    problems = []
+    for e in index:
+        e["used_in"] = []
+    trained = {code for e in index for code in e["used"]}
+    for code in sorted(trained):
+        p = by_code.get(code)
+        if not p:
+            problems.append(("动作索引.md", f"用在里写了不存在的成品「{code}」"))
+            continue
+        found = set()
+        for mv in parse_moves(read_product(p["文件名"])):
+            if mv["name"] in groups:
+                continue
+            e = names.get(mv["name"])
+            if not e:
+                problems.append((p["文件名"], f"动作「{mv['title']}」（第 {mv['line']} 行）没有登记在动作索引里"))
+                continue
+            if code not in e["used"]:
+                problems.append((p["文件名"], f"动作「{mv['name']}」出现在这份成品里，但动作索引 {e['id']} 的用在没写 {code}"))
+                continue
+            found.add(e["id"])
+            e["used_in"].append({"product": p["文件名"], "code": code, "title": mv["title"],
+                                 "prescription": mv["rx"], "breathing": mv["breathing"], "line": mv["line"]})
+        for e in index:
+            if code in e["used"] and e["id"] not in found:
+                problems.append((p["文件名"], f"动作索引 {e['id']}（{e['name']}）写了用在 {code}，但成品里没找到"))
+    return index, problems

@@ -1,0 +1,91 @@
+"""入口问卷：content/入口问卷.md → dist/manifest.json 的 intake。
+
+问题、阶段和作息、筛查规则写在入口问卷.md 里；筛查项本身不重复写，
+构建时从每份成品"先问医生"那一节原样摘出来（参数已替换），保证和成品一字不差。
+"""
+import re
+
+from build import CONTENT, AUDIENCE, BuildError, md_tables
+
+PATH = CONTENT / "入口问卷.md"
+KINDS = {"任一项": "any", "所有人": "all"}
+PARAM_ID = re.compile(r"`([A-Z0-9_]+)`")
+
+
+def _minutes(text, what):
+    m = re.search(r"(\d+)\s*分钟", text)
+    if not m:
+        raise BuildError(f"入口问卷：{what} 读不出分钟数：{text}")
+    return int(m.group(1))
+
+
+def load(params):
+    """返回 intake 字典（筛查项还没摘，见 with_screening_items）。"""
+    questions, stages, screening, excluded = [], [], [], []
+    for head, rows in md_tables(PATH):
+        if head == ["序号", "问题", "选项", "用途"]:
+            questions = [{"id": r["序号"], "question": r["问题"],
+                          "options": [o.strip() for o in r["选项"].split("、") if o.strip()],
+                          "purpose": r["用途"]} for r in rows]
+        elif head == ["阶段", "年龄段", "目标睡眠（小时）", "官方最晚就寝"]:
+            for r in rows:
+                age = r["年龄段"]
+                if age == "不覆盖":
+                    stages.append({"stage": r["阶段"], "age": None})
+                    continue
+                if age not in AUDIENCE:
+                    raise BuildError(f"入口问卷：阶段「{r['阶段']}」的年龄段「{age}」不认识")
+                m = PARAM_ID.search(r["官方最晚就寝"])
+                if not m or m.group(1) not in params:
+                    raise BuildError(f"入口问卷：阶段「{r['阶段']}」的官方最晚就寝要写成已登记的参数 ID")
+                pid = m.group(1)
+                stages.append({"stage": r["阶段"], "age": age, "sleep_hours": float(r["目标睡眠（小时）"]),
+                               "official_bedtime": {"param": pid, "text": params[pid]["取值"]}})
+        elif head == ["年龄段", "摘自成品", "小节标题", "类型", "规则原话"]:
+            for r in rows:
+                if r["类型"] not in KINDS:
+                    raise BuildError(f"入口问卷：{r['年龄段']} 的类型只能是 任一项 / 所有人")
+                screening.append({"age": r["年龄段"], "product": r["摘自成品"], "heading": r["小节标题"],
+                                  "kind": KINDS[r["类型"]], "rule": r["规则原话"]})
+        elif head == ["人群", "说法"]:
+            excluded = [{"group": r["人群"], "advice": r["说法"]} for r in rows]
+        else:
+            raise BuildError(f"入口问卷.md 里有不认识的表格，表头：{head}")
+    if not (questions and stages and screening):
+        raise BuildError("入口问卷.md 缺少问题、阶段或筛查表")
+    return {
+        "questions": questions,
+        "bedtime": {"formula": "起床时间 − 目标睡眠 − 入睡缓冲",
+                    "buffer_minutes": _minutes(params["SLEEP_BUFFER"]["取值"], "SLEEP_BUFFER")},
+        "stages": stages,
+        "screening": screening,
+        "not_covered": excluded,
+    }
+
+
+def extract_items(text, heading):
+    """成品正文里 `### {heading}` 下面的第一组顶层列表项（去掉加粗记号）。找不到返回 []。"""
+    lines = text.split("\n")
+    try:
+        i = lines.index(f"### {heading}")
+    except ValueError:
+        return []
+    items, started = [], False
+    for line in lines[i + 1:]:
+        if line.startswith("#"):
+            break
+        if line.startswith("- "):
+            items.append(line[2:].replace("**", "").strip())
+            started = True
+        elif line.startswith("  ") and started:
+            continue                        # 二级列表（如全家餐饮里过敏的注意事项）不算单独一项
+        elif line.strip() and started:
+            break
+    return items
+
+
+def with_screening_items(intake, read_product):
+    """给每个筛查条目填上从成品摘出来的 items。read_product(成品名) 返回成品全文。"""
+    for s in intake["screening"]:
+        s["items"] = extract_items(read_product(s["product"]), s["heading"])
+    return intake

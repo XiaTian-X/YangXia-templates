@@ -1,4 +1,5 @@
 {
+ "format": "yangxia.manifest/1",
  "project": "养夏计划模板",
  "version": "v2.0",
  "released": "2026-11-07",
@@ -2307,5 +2308,2577 @@
    "source": "环境空气质量指数（AQI）技术规定，生态环境部，HJ 633—2026（2026-03-01 实施，取代 HJ 633—2012；终稿为扫描件，逐字未核）",
    "verified": "⚠️"
   }
- ]
+ ],
+ "intake": {
+  "questions": [
+   {
+    "id": "Q1",
+    "question": "使用者处于哪个阶段",
+    "options": [
+     "学龄前",
+     "小学",
+     "初中",
+     "高中",
+     "18–39 岁",
+     "40–64 岁",
+     "65 岁以上"
+    ],
+    "purpose": "定年龄段。未成年人**按学段选，不按年龄**"
+   },
+   {
+    "id": "Q2",
+    "question": "安全筛查",
+    "options": [
+     "按年龄段逐项回答是 / 否（第三节）"
+    ],
+    "purpose": "按规则决定能不能直接开始"
+   },
+   {
+    "id": "Q3",
+    "question": "能用的场地（只问 18–64 岁）",
+    "options": [
+     "健身房",
+     "家里有 2.5kg 哑铃和动感单车",
+     "什么器械都没有"
+    ],
+    "purpose": "选场地：gym、home、bw"
+   },
+   {
+    "id": "Q4",
+    "question": "平时几点起床",
+    "options": [
+     "时间"
+    ],
+    "purpose": "算上床时间"
+   }
+  ],
+  "bedtime": {
+   "formula": "起床时间 − 目标睡眠 − 入睡缓冲",
+   "buffer_minutes": 20
+  },
+  "stages": [
+   {
+    "stage": "学龄前",
+    "age": null
+   },
+   {
+    "stage": "小学",
+    "age": "a06",
+    "sleep_hours": 10.0,
+    "official_bedtime": {
+     "param": "BEDTIME_PRIMARY",
+     "text": "小学生就寝时间一般不晚于 21:20"
+    }
+   },
+   {
+    "stage": "初中",
+    "age": "a13",
+    "sleep_hours": 9.0,
+    "official_bedtime": {
+     "param": "BEDTIME_JUNIOR",
+     "text": "初中生就寝时间一般不晚于 22:00"
+    }
+   },
+   {
+    "stage": "高中",
+    "age": "a13",
+    "sleep_hours": 8.0,
+    "official_bedtime": {
+     "param": "BEDTIME_SENIOR_HS",
+     "text": "高中生就寝时间一般不晚于 23:00"
+    }
+   },
+   {
+    "stage": "18–39 岁",
+    "age": "a18",
+    "sleep_hours": 8.0,
+    "official_bedtime": {
+     "param": "SLEEP_BEDTIME_ADULT",
+     "text": "建议 22–23 点入睡"
+    }
+   },
+   {
+    "stage": "40–64 岁",
+    "age": "a40",
+    "sleep_hours": 8.0,
+    "official_bedtime": {
+     "param": "SLEEP_BEDTIME_ADULT",
+     "text": "建议 22–23 点入睡"
+    }
+   },
+   {
+    "stage": "65 岁以上",
+    "age": "a65",
+    "sleep_hours": 7.0,
+    "official_bedtime": {
+     "param": "SLEEP_BEDTIME_OLDER",
+     "text": "老年人推荐晚上 10–11 时入睡，早晨 5–6 时起床"
+    }
+   }
+  ],
+  "screening": [
+   {
+    "age": "a06",
+    "product": "6-12岁-户外与游戏版（家长版）",
+    "heading": "这些情况先问医生",
+    "kind": "any",
+    "rule": "孩子有下面任何一条，先问医生，按医生的意见安排活动",
+    "items": [
+     "心脏方面的问题，或者活动时胸痛、心慌、晕倒过",
+     "家里有亲人年纪不大就因为心脏问题突然去世",
+     "哮喘或其他慢性呼吸道疾病（问清楚运动前要不要用药、随身带什么）",
+     "还没看过医生，但一运动就咳嗽、胸闷、喘得比别的孩子厉害，或者嘴唇发紫",
+     "糖尿病、癫痫（抽风）或其他需要长期看医生的病：问清楚运动时要注意什么，告诉学校和看护人",
+     "有过严重过敏反应（吃了东西或被虫子叮后嘴唇、脸肿，喘不上气）：问清楚随身要带什么，学校和看护人要知道什么",
+     "骨头、关节受过伤还没完全好，或者做过手术",
+     "医生说过要限制运动",
+     "正在因为某种病长期吃药"
+    ]
+   },
+   {
+    "age": "a13",
+    "product": "13-17岁-纯徒手版",
+    "heading": "先告诉家长，这些情况先问医生",
+    "kind": "any",
+    "rule": "开始之前，先告诉家长你要用这份计划。有下面任何一条，先问医生，拿到同意再开始",
+    "items": [
+     "有心脏方面的问题，或者运动时胸痛、胸闷、心慌过",
+     "家里有亲人年纪不大就因为心脏问题突然去世，或者家里有人被医生说过有遗传性的心脏病",
+     "哮喘或其他慢性呼吸道疾病（问清楚运动前要不要用药，药随身带）",
+     "糖尿病、癫痫，或者有过严重过敏反应：问清楚运动时要注意什么、随身带什么，并告诉体育老师",
+     "运动时晕倒过，或者头晕到站不稳",
+     "腰、膝、肩、脚踝有伤，或者做过手术，还没完全好",
+     "体检时医生说过不适合剧烈运动",
+     "正在因为某种病长期吃药",
+     "最近发过烧、得过病毒性感冒或肺炎，还没完全好"
+    ]
+   },
+   {
+    "age": "a18",
+    "product": "18-39岁-健身房版",
+    "heading": "先问医生的情况",
+    "kind": "any",
+    "rule": "有下面任何一条，开始前先咨询医生，不要直接照这份计划练",
+    "items": [
+     "心脏病、心律不齐、或未控制的高血压",
+     "最近运动、爬楼或快走时出现过胸闷胸痛、头晕、晕倒，或说不清原因的气短、心慌；或者不活动时也胸痛过",
+     "糖尿病、肾脏疾病（本计划蛋白质偏高）、痛风或高尿酸（红肉量偏高）、高血脂",
+     "哮喘或慢性呼吸道疾病",
+     "腰椎、膝、肩关节有明确伤病或手术史",
+     "正在服用影响心率、血压或平衡的药物",
+     "怀孕，或产后 6 个月内",
+     "BMI ≥ 28"
+    ]
+   },
+   {
+    "age": "a40",
+    "product": "40-64岁-健身房版",
+    "heading": "先问医生的情况",
+    "kind": "any",
+    "rule": "有下面任何一条，开始前先咨询医生，不要直接照这份计划练；40 岁以后开始前先做一次体检、量一次血压（近一年内做过的不用再做）",
+    "items": [
+     "心脏病、心律不齐、或未控制的高血压",
+     "最近运动、爬楼或快走时出现过胸闷胸痛、头晕、晕倒，或说不清原因的气短、心慌；或者不活动时也胸痛过",
+     "糖尿病、肾脏疾病（本计划蛋白质偏高）、痛风或高尿酸（红肉量偏高）、高血脂",
+     "哮喘或慢性呼吸道疾病",
+     "腰椎、膝、肩关节有明确伤病或手术史",
+     "正在服用影响心率、血压或平衡的药物",
+     "怀孕，或产后 6 个月内",
+     "BMI ≥ 28"
+    ]
+   },
+   {
+    "age": "a65",
+    "product": "65岁以上-椅子辅助版",
+    "heading": "第一步：先问医生",
+    "kind": "all",
+    "rule": "65 岁以上的朋友，开始前都要先问医生。下面这些情况尤其要问清楚",
+    "items": [
+     "心脏病、心律不齐、高血压（包括吃药控制住的）",
+     "糖尿病、肾脏疾病、痛风、高血脂",
+     "哮喘或慢性呼吸道疾病",
+     "骨质疏松；骨折过（尤其是轻轻一摔就骨折）、明显驼背",
+     "腰、膝、髋、肩有伤病或做过手术（包括换过关节）",
+     "中风后、帕金森病，或者脚底发麻、踩地没感觉",
+     "正在服用影响心率、血压、血糖或平衡的药物",
+     "最近一年摔倒过（先做正式的跌倒风险评估），或者走路要扶东西、用拐杖",
+     "经常头晕，或者站起来时眼前发黑",
+     "视力明显下降，看不清地面和台阶",
+     "记性明显变差、容易糊涂（这种情况要家人全程陪着练）",
+     "最近体重掉得明显，或者吃得比以前少很多"
+    ]
+   },
+   {
+    "age": "fam",
+    "product": "全家餐饮模板",
+    "heading": "这些家庭成员，先问医生或营养师",
+    "kind": "any",
+    "rule": "家里有下面任何一种情况，先问医生，按医生或注册营养师的要求给这位成员单独调整，不要直接照这份模板吃",
+    "items": [
+     "食物过敏（鱼、虾、鸡蛋、牛奶、大豆、小麦、花生、坚果等）：过敏的食材整道菜不做，或者给他单独做一份，替换方法见第八章。注意三点：",
+     "有医生开的饮食要求：高血压、糖尿病、慢性肾病、痛风、高血脂、肥胖等，国家卫健委有对应的食养指南，按医生的建议来",
+     "咀嚼、吞咽困难，吃饭容易呛咳的老人",
+     "怀孕、哺乳的家庭成员",
+     "在吃华法林（抗凝药）的家人：菠菜、油菜、西兰花这类深绿色蔬菜每天吃的量尽量稳定，不要突然大量增减；换菜单前问医生或药师",
+     "5 岁及以下的孩子：这份模板不覆盖。6–23 月龄的孩子，WHO 的辅食喂养指南建议：不吃高糖、高盐和含反式脂肪的食物，不喝含糖饮料，不用代糖；具体怎么吃，问儿童保健医生。家里有 5 岁及以下的孩子和大家同桌吃饭：整颗坚果、花生、整颗葡萄和小番茄、果冻、硬糖、爆米花不给（坚果磨碎或做成坚果酱，葡萄、小番茄切成四瓣）；鱼挑净刺，鸡肉去骨撕小"
+    ]
+   }
+  ],
+  "not_covered": [
+   {
+    "group": "学龄前儿童（0–5 岁）",
+    "advice": "本模板不覆盖，请先问医生或儿童保健医生"
+   },
+   {
+    "group": "孕期、产后 6 个月内",
+    "advice": "本模板不覆盖，请先问医生"
+   },
+   {
+    "group": "确诊慢性病",
+    "advice": "先问医生，按医生的建议选择活动和饮食"
+   },
+   {
+    "group": "残障人士",
+    "advice": "请在医生或康复治疗师指导下选择活动"
+   },
+   {
+    "group": "最近一年跌倒过的老年人",
+    "advice": "先做一次正式的跌倒风险评估，再按医生意见决定"
+   }
+  ]
+ },
+ "exercises": [
+  {
+   "id": "gym-smith-squat",
+   "name": "深蹲",
+   "aliases": [],
+   "short": "史密斯深蹲",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-smith-squat",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "深蹲（史密斯机）",
+     "prescription": "",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。",
+     "line": 677
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "深蹲（史密斯机）",
+     "prescription": "",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。",
+     "line": 703
+    }
+   ]
+  },
+  {
+   "id": "gym-rdl",
+   "name": "罗马尼亚硬拉",
+   "aliases": [],
+   "short": "罗马尼亚硬拉",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-rdl",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "罗马尼亚硬拉（哑铃）",
+     "prescription": "",
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。",
+     "line": 692
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "罗马尼亚硬拉（哑铃）",
+     "prescription": "",
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。",
+     "line": 718
+    }
+   ]
+  },
+  {
+   "id": "gym-leg-press",
+   "name": "腿举机",
+   "aliases": [],
+   "short": "腿举",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-leg-press",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "腿举机",
+     "prescription": "",
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。",
+     "line": 706
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "腿举机",
+     "prescription": "",
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。",
+     "line": 732
+    }
+   ]
+  },
+  {
+   "id": "gym-leg-curl",
+   "name": "腿弯举",
+   "aliases": [],
+   "short": "腿弯举",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-leg-curl",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "腿弯举（俯卧或坐姿）",
+     "prescription": "",
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。",
+     "line": 720
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "腿弯举（俯卧或坐姿）",
+     "prescription": "",
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。",
+     "line": 746
+    }
+   ]
+  },
+  {
+   "id": "gym-calf-raise",
+   "name": "站姿提踵",
+   "aliases": [],
+   "short": "站姿提踵",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-calf-raise",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "站姿提踵",
+     "prescription": "",
+     "breathing": "呼气，踮起约 1 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，下放约 2 秒；不憋气。",
+     "line": 734
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "站姿提踵",
+     "prescription": "",
+     "breathing": "呼气，踮起约 1 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，下放约 2 秒；不憋气。",
+     "line": 760
+    }
+   ]
+  },
+  {
+   "id": "plank",
+   "name": "平板支撑",
+   "aliases": [],
+   "short": "平板支撑",
+   "mode": "timed",
+   "per_side": false,
+   "figure": "plank",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "平板支撑",
+     "prescription": "",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。",
+     "line": 746
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "平板支撑",
+     "prescription": "",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。",
+     "line": 772
+    }
+   ]
+  },
+  {
+   "id": "dead-bug",
+   "name": "死虫式",
+   "aliases": [],
+   "short": "死虫式",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "dead-bug",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "死虫式",
+     "prescription": "",
+     "breathing": "呼气，手脚慢慢伸出去约 2 秒 → 吸气，收回来约 2 秒 → 换另一边；不憋气。",
+     "line": 758
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "死虫式",
+     "prescription": "",
+     "breathing": "呼气，手脚慢慢伸出去约 2 秒 → 吸气，收回来约 2 秒 → 换另一边；不憋气。",
+     "line": 784
+    }
+   ]
+  },
+  {
+   "id": "gym-chest-press",
+   "name": "器械推胸",
+   "aliases": [],
+   "short": "器械推胸",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-chest-press",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "器械推胸（坐姿）",
+     "prescription": "",
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。",
+     "line": 774
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "器械推胸（坐姿）",
+     "prescription": "",
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。",
+     "line": 800
+    }
+   ]
+  },
+  {
+   "id": "gym-incline-press",
+   "name": "上斜哑铃卧推",
+   "aliases": [],
+   "short": "上斜哑铃卧推",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-incline-press",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "上斜哑铃卧推",
+     "prescription": "",
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。",
+     "line": 789
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "上斜哑铃卧推",
+     "prescription": "",
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。",
+     "line": 815
+    }
+   ]
+  },
+  {
+   "id": "gym-seated-press",
+   "name": "坐姿哑铃肩推",
+   "aliases": [],
+   "short": "坐姿哑铃肩推",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-seated-press",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "坐姿哑铃肩推",
+     "prescription": "",
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。",
+     "line": 803
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "坐姿哑铃肩推",
+     "prescription": "",
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。",
+     "line": 829
+    }
+   ]
+  },
+  {
+   "id": "lateral-raise",
+   "name": "侧平举",
+   "aliases": [],
+   "short": "侧平举",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "lateral-raise",
+   "used": [
+    "a18·gym",
+    "a40·gym",
+    "a18·home",
+    "a40·home"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "侧平举",
+     "prescription": "",
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。",
+     "line": 817
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "侧平举",
+     "prescription": "3 组 × 15 次｜**2.5kg 在这个动作上是完美重量**",
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒（把气慢慢呼完）、吸气下放 3 秒；不憋气。",
+     "line": 861
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "侧平举",
+     "prescription": "",
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。",
+     "line": 843
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "侧平举",
+     "prescription": "3 组 × 15 次｜**2.5kg 在这个动作上是完美重量**",
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒（把气慢慢呼完）、吸气下放 3 秒；不憋气。",
+     "line": 886
+    }
+   ]
+  },
+  {
+   "id": "gym-pushdown",
+   "name": "绳索下压",
+   "aliases": [],
+   "short": "绳索下压",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-pushdown",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "绳索下压",
+     "prescription": "",
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。",
+     "line": 830
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "绳索下压",
+     "prescription": "",
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。",
+     "line": 856
+    }
+   ]
+  },
+  {
+   "id": "gym-lat-pulldown",
+   "name": "高位下拉",
+   "aliases": [],
+   "short": "高位下拉",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-lat-pulldown",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "高位下拉",
+     "prescription": "",
+     "breathing": "先沉肩 → 呼气，把杆拉下约 1 秒 → 吸气，慢慢送回约 2 秒；不憋气。",
+     "line": 847
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "高位下拉",
+     "prescription": "",
+     "breathing": "先沉肩 → 呼气，把杆拉下约 1 秒 → 吸气，慢慢送回约 2 秒；不憋气。",
+     "line": 873
+    }
+   ]
+  },
+  {
+   "id": "gym-seated-row",
+   "name": "坐姿划船",
+   "aliases": [],
+   "short": "坐姿划船",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-seated-row",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "坐姿划船",
+     "prescription": "",
+     "breathing": "呼气，拉约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。",
+     "line": 861
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "坐姿划船",
+     "prescription": "",
+     "breathing": "呼气，拉约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。",
+     "line": 887
+    }
+   ]
+  },
+  {
+   "id": "sa-db-row",
+   "name": "单臂哑铃划船",
+   "aliases": [],
+   "short": "单臂哑铃划船",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "sa-db-row",
+   "used": [
+    "a18·gym",
+    "a40·gym",
+    "a18·home",
+    "a40·home"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "单臂哑铃划船",
+     "prescription": "",
+     "breathing": "呼气，拉起约 1 秒 → 吸气，放下约 2 秒；不憋气。",
+     "line": 875
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "单臂哑铃划船",
+     "prescription": "每侧 3 组 × 12–15 次",
+     "breathing": "呼气，拉起约 1 秒 → 顶点停 2 秒，停住时自然呼吸 → 吸气，用 3 秒慢慢放下；不憋气。",
+     "line": 938
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "单臂哑铃划船",
+     "prescription": "",
+     "breathing": "呼气，拉起约 1 秒 → 吸气，放下约 2 秒；不憋气。",
+     "line": 901
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "单臂哑铃划船",
+     "prescription": "每侧 3 组 × 12–15 次",
+     "breathing": "呼气，拉起约 1 秒 → 顶点停 2 秒，停住时自然呼吸 → 吸气，用 3 秒慢慢放下；不憋气。",
+     "line": 963
+    }
+   ]
+  },
+  {
+   "id": "gym-face-pull",
+   "name": "面拉",
+   "aliases": [],
+   "short": "面拉",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-face-pull",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "面拉",
+     "prescription": "",
+     "breathing": "呼气，拉向脸约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。",
+     "line": 888
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "面拉",
+     "prescription": "",
+     "breathing": "呼气，拉向脸约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。",
+     "line": 914
+    }
+   ]
+  },
+  {
+   "id": "db-curl",
+   "name": "哑铃弯举",
+   "aliases": [],
+   "short": "哑铃弯举",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "db-curl",
+   "used": [
+    "a18·gym",
+    "a40·gym",
+    "a18·home",
+    "a40·home"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "哑铃弯举",
+     "prescription": "",
+     "breathing": "呼气，弯起约 1 秒 → 吸气，放下约 2 秒（进阶时数 3 秒）；不憋气。",
+     "line": 900
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "哑铃弯举",
+     "prescription": "3 组 × 20 次",
+     "breathing": "呼气，弯起约 1 秒 → 吸气，用 3 秒慢慢放下；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。",
+     "line": 991
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "哑铃弯举",
+     "prescription": "",
+     "breathing": "呼气，弯起约 1 秒 → 吸气，放下约 2 秒（进阶时数 3 秒）；不憋气。",
+     "line": 926
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "哑铃弯举",
+     "prescription": "3 组 × 20 次",
+     "breathing": "呼气，弯起约 1 秒 → 吸气，用 3 秒慢慢放下；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。",
+     "line": 1016
+    }
+   ]
+  },
+  {
+   "id": "gym-goblet-squat",
+   "name": "高脚杯深蹲",
+   "aliases": [],
+   "short": "高脚杯深蹲",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-goblet-squat",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "高脚杯深蹲",
+     "prescription": "",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒；进阶时最低点停 1 秒，停住时自然呼吸；不憋气。",
+     "line": 917
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "高脚杯深蹲",
+     "prescription": "",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒；进阶时最低点停 1 秒，停住时自然呼吸；不憋气。",
+     "line": 943
+    }
+   ]
+  },
+  {
+   "id": "gym-cs-row",
+   "name": "支撑划船",
+   "aliases": [],
+   "short": "胸靠斜凳划船",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-cs-row",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "支撑划船（胸靠斜凳）",
+     "prescription": "",
+     "breathing": "呼气，拉起约 1 秒 → 吸气，慢慢放下约 2 秒；不憋气。",
+     "line": 931
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "支撑划船（胸靠斜凳）",
+     "prescription": "",
+     "breathing": "呼气，拉起约 1 秒 → 吸气，慢慢放下约 2 秒；不憋气。",
+     "line": 957
+    }
+   ]
+  },
+  {
+   "id": "gym-standing-press",
+   "name": "哑铃推举",
+   "aliases": [],
+   "short": "站姿哑铃推举",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "gym-standing-press",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "哑铃推举（站姿）",
+     "prescription": "",
+     "breathing": "呼气，推起约 1 秒 → 吸气，慢慢降回肩部约 2 秒；不憋气。",
+     "line": 946
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "哑铃推举（站姿）",
+     "prescription": "",
+     "breathing": "呼气，推起约 1 秒 → 吸气，慢慢降回肩部约 2 秒；不憋气。",
+     "line": 972
+    }
+   ]
+  },
+  {
+   "id": "gym-farmer-walk",
+   "name": "农夫行走",
+   "aliases": [],
+   "short": "农夫行走",
+   "mode": "timed",
+   "per_side": false,
+   "figure": "gym-farmer-walk",
+   "used": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-健身房版",
+     "code": "a18·gym",
+     "title": "农夫行走",
+     "prescription": "",
+     "breathing": "吸气，蹲下抓住哑铃 → 呼气，站起来约 1–2 秒 → 走的 30–40 秒里自然呼吸，大约 2 步吸、2 步呼，用平时走路的步子，不用赶 → 吸气，蹲下放铃；不憋气。",
+     "line": 959
+    },
+    {
+     "product": "40-64岁-健身房版",
+     "code": "a40·gym",
+     "title": "农夫行走",
+     "prescription": "",
+     "breathing": "吸气，蹲下抓住哑铃 → 呼气，站起来约 1–2 秒 → 走的 30–40 秒里自然呼吸，大约 2 步吸、2 步呼，用平时走路的步子，不用赶 → 吸气，蹲下放铃；不憋气。",
+     "line": 985
+    }
+   ]
+  },
+  {
+   "id": "squat",
+   "name": "徒手深蹲",
+   "aliases": [],
+   "short": "徒手深蹲",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "squat",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "徒手深蹲（练大腿前侧、臀）",
+     "prescription": "3 组 × 12–15 次",
+     "breathing": "吸气，蹲下控制住约 2 秒（第 3 周起放慢到 3 秒，心里数\"一、二、三\"）→ 呼气，站起约 1 秒。练到\"底部停 2 秒\"那一级时，停的 2 秒里自然呼吸；不憋气。",
+     "line": 436
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "徒手深蹲",
+     "prescription": "3 组 × 15–20 次",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒。难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；\"底部停 2 秒\"那一级，停住时自然呼吸；不憋气。",
+     "line": 690
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "徒手深蹲",
+     "prescription": "3 组 × 15–20 次",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒。难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；\"底部停 2 秒\"那一级，停住时自然呼吸；不憋气。",
+     "line": 688
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "徒手深蹲",
+     "prescription": "3 组 × 15–20 次",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒。难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；\"底部停 2 秒\"那一级，停住时自然呼吸；不憋气。",
+     "line": 715
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "徒手深蹲",
+     "prescription": "3 组 × 15–20 次",
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒。难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；\"底部停 2 秒\"那一级，停住时自然呼吸；不憋气。",
+     "line": 713
+    }
+   ]
+  },
+  {
+   "id": "split-squat",
+   "name": "原地分腿蹲",
+   "aliases": [],
+   "short": "原地分腿蹲",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "split-squat",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "原地分腿蹲（练大腿前侧、臀，单腿站稳）",
+     "prescription": "每侧 3 组 × 8–10 次（左右各做完算 1 组，换边不休息）",
+     "breathing": "吸气，往下控制住约 2 秒（第 3 周起放慢到 3 秒）→ 呼气，站起约 1 秒；不憋气。",
+     "line": 449
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "原地分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，身体往下沉约 2 秒（第 3 周起放慢到 3 秒，见上表）→ 呼气，发力站回约 1 秒；不憋气。",
+     "line": 716
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "原地分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，身体往下沉约 2 秒（第 3 周起放慢到 3 秒，见上表）→ 呼气，发力站回约 1 秒；不憋气。",
+     "line": 714
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "原地分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，身体往下沉约 2 秒（第 3 周起放慢到 3 秒，见上表）→ 呼气，发力站回约 1 秒；不憋气。",
+     "line": 741
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "原地分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，身体往下沉约 2 秒（第 3 周起放慢到 3 秒，见上表）→ 呼气，发力站回约 1 秒；不憋气。",
+     "line": 739
+    }
+   ]
+  },
+  {
+   "id": "split-squat-stool",
+   "name": "后脚搭矮凳",
+   "aliases": [],
+   "short": "后脚搭凳分腿蹲",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "split-squat-stool",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "后脚搭矮凳",
+     "prescription": "",
+     "breathing": "和原地分腿蹲一样——吸气，往下约 2 秒 → 呼气，站起约 1 秒；上凳、下凳时自然呼吸，站稳了再开始；不憋气。",
+     "line": 730
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "后脚搭矮凳",
+     "prescription": "",
+     "breathing": "和原地分腿蹲一样——吸气，往下约 2 秒 → 呼气，站起约 1 秒；上凳、下凳时自然呼吸，站稳了再开始；不憋气。",
+     "line": 728
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "后脚搭矮凳",
+     "prescription": "",
+     "breathing": "和原地分腿蹲一样——吸气，往下约 2 秒 → 呼气，站起约 1 秒；上凳、下凳时自然呼吸，站稳了再开始；不憋气。",
+     "line": 755
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "后脚搭矮凳",
+     "prescription": "",
+     "breathing": "和原地分腿蹲一样——吸气，往下约 2 秒 → 呼气，站起约 1 秒；上凳、下凳时自然呼吸，站稳了再开始；不憋气。",
+     "line": 753
+    }
+   ]
+  },
+  {
+   "id": "bss",
+   "name": "保加利亚分腿蹲",
+   "aliases": [],
+   "short": "保加利亚分腿蹲",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "bss",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "保加利亚分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，前腿屈膝往下约 2 秒 → 呼气，前脚跟发力站起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 739
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "保加利亚分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，前腿屈膝往下约 2 秒 → 呼气，前脚跟发力站起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 737
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "保加利亚分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，前腿屈膝往下约 2 秒 → 呼气，前脚跟发力站起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 764
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "保加利亚分腿蹲",
+     "prescription": "",
+     "breathing": "吸气，前腿屈膝往下约 2 秒 → 呼气，前脚跟发力站起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 762
+    }
+   ]
+  },
+  {
+   "id": "glute-bridge",
+   "name": "臀桥",
+   "aliases": [],
+   "short": "臀桥",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "glute-bridge",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "臀桥（练臀、大腿后侧）",
+     "prescription": "3 组 × 15 次",
+     "breathing": "呼气，往上顶约 1 秒 → 最高点停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 2 秒；\"顶点停 3 秒\"那一级照写的秒数停；不憋气。",
+     "line": 462
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "臀桥",
+     "prescription": "3 组 × 20 次",
+     "breathing": "呼气，往上顶约 1 秒 → 顶点停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 2 秒。难度阶梯里\"顶点停 3 秒\"那几级，照写的秒数停，停住时同样自然呼吸；不憋气。",
+     "line": 749
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "臀桥",
+     "prescription": "3 组 × 20 次",
+     "breathing": "呼气，往上顶约 1 秒 → 顶点停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 2 秒。难度阶梯里\"顶点停 3 秒\"那几级，照写的秒数停，停住时同样自然呼吸；不憋气。",
+     "line": 747
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "臀桥",
+     "prescription": "3 组 × 20 次",
+     "breathing": "呼气，往上顶约 1 秒 → 顶点停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 2 秒。难度阶梯里\"顶点停 3 秒\"那几级，照写的秒数停，停住时同样自然呼吸；不憋气。",
+     "line": 774
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "臀桥",
+     "prescription": "3 组 × 20 次",
+     "breathing": "呼气，往上顶约 1 秒 → 顶点停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 2 秒。难度阶梯里\"顶点停 3 秒\"那几级，照写的秒数停，停住时同样自然呼吸；不憋气。",
+     "line": 772
+    }
+   ]
+  },
+  {
+   "id": "sl-rdl",
+   "name": "单腿罗马尼亚硬拉",
+   "aliases": [],
+   "short": "单腿罗马尼亚硬拉",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "sl-rdl",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "单腿罗马尼亚硬拉（徒手）",
+     "prescription": "每侧 3 组 × 12 次",
+     "breathing": "吸气，屁股往后推、上身往下压约 2 秒 → 呼气，臀部发力站直约 1 秒；先学屈髋也这样呼吸；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 763
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "单腿罗马尼亚硬拉",
+     "prescription": "每侧 3 组 × 12 次",
+     "breathing": "吸气，屁股往后推、上身往下压约 2 秒 → 呼气，臀部发力站直约 1 秒；先学屈髋也这样呼吸；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 761
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "单腿罗马尼亚硬拉（徒手）",
+     "prescription": "每侧 3 组 × 12 次",
+     "breathing": "吸气，屁股往后推、上身往下压约 2 秒 → 呼气，臀部发力站直约 1 秒；先学屈髋也这样呼吸；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 788
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "单腿罗马尼亚硬拉",
+     "prescription": "每侧 3 组 × 12 次",
+     "breathing": "吸气，屁股往后推、上身往下压约 2 秒 → 呼气，臀部发力站直约 1 秒；先学屈髋也这样呼吸；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 786
+    }
+   ]
+  },
+  {
+   "id": "wall-sit",
+   "name": "靠墙静蹲",
+   "aliases": [],
+   "short": "靠墙静蹲",
+   "mode": "timed",
+   "per_side": false,
+   "figure": "wall-sit",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "靠墙静蹲",
+     "prescription": "3 组 × 30–90 秒（撑到姿势快保持不住就停，不撑到力竭）",
+     "breathing": "吸气，背贴墙往下滑约 2 秒 → 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 呼气，背贴墙滑回站直（约 1–2 秒）。",
+     "line": 779
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "靠墙静蹲",
+     "prescription": "3 组 × 30–90 秒（撑到姿势快保持不住就停，不撑到力竭）",
+     "breathing": "吸气，背贴墙往下滑约 2 秒 → 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 呼气，背贴墙滑回站直（约 1–2 秒）。",
+     "line": 778
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "靠墙静蹲",
+     "prescription": "3 组 × 30–90 秒（撑到姿势快保持不住就停，40–64 岁版不撑到力竭）",
+     "breathing": "吸气，背贴墙往下滑约 2 秒 → 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 呼气，背贴墙滑回站直（约 1–2 秒）。",
+     "line": 804
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "靠墙静蹲",
+     "prescription": "3 组 × 30–90 秒（撑到姿势快保持不住就停，40–64 岁版不撑到力竭）",
+     "breathing": "吸气，背贴墙往下滑约 2 秒 → 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 呼气，背贴墙滑回站直（约 1–2 秒）。",
+     "line": 803
+    }
+   ]
+  },
+  {
+   "id": "calf-raise",
+   "name": "提踵",
+   "aliases": [],
+   "short": "提踵",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "calf-raise",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "提踵",
+     "prescription": "3 组 × 20 次（单腿则 15 次）",
+     "breathing": "呼气，慢慢踮起约 2 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，慢慢下沉约 2 秒；不要弹，不憋气。",
+     "line": 792
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "提踵",
+     "prescription": "3 组 × 20 次（单腿则 15 次）",
+     "breathing": "呼气，慢慢踮起约 2 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，慢慢下沉约 2 秒；不要弹，不憋气。",
+     "line": 791
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "提踵",
+     "prescription": "3 组 × 20 次（单腿则 15 次）",
+     "breathing": "呼气，慢慢踮起约 2 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，慢慢下沉约 2 秒；不要弹，不憋气。",
+     "line": 817
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "提踵",
+     "prescription": "3 组 × 20 次（单腿则 15 次）",
+     "breathing": "呼气，慢慢踮起约 2 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，慢慢下沉约 2 秒；不要弹，不憋气。",
+     "line": 816
+    }
+   ]
+  },
+  {
+   "id": "pushup",
+   "name": "俯卧撑",
+   "aliases": [],
+   "short": "俯卧撑",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "pushup",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "俯卧撑（练胸、肩前面、手臂后侧）",
+     "prescription": "3 组 × 8–12 次",
+     "breathing": "吸气，下放控制住约 2 秒（第 3 周起放慢到 3 秒）→ 呼气，推起约 1 秒；不憋气。",
+     "line": 519
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "俯卧撑（阶梯动作，本日核心）",
+     "prescription": "3 组 × 8–15 次",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。",
+     "line": 826
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "俯卧撑（阶梯动作，本日核心）",
+     "prescription": "3 组 × 8–15 次",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。",
+     "line": 825
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "俯卧撑（阶梯动作，本日核心）",
+     "prescription": "3 组 × 8–15 次",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。",
+     "line": 851
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "俯卧撑（阶梯动作，本日核心）",
+     "prescription": "3 组 × 8–15 次",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。",
+     "line": 850
+    }
+   ]
+  },
+  {
+   "id": "db-shoulder-press",
+   "name": "哑铃肩推",
+   "aliases": [],
+   "short": "哑铃肩推",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "db-shoulder-press",
+   "used": [
+    "a18·home",
+    "a40·home"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "哑铃肩推",
+     "prescription": "3 组 × 15–20 次",
+     "breathing": "呼气，推起约 1 秒 → 吸气，用 3 秒慢慢降回耳侧；不憋气。",
+     "line": 847
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "哑铃肩推",
+     "prescription": "3 组 × 15–20 次",
+     "breathing": "呼气，推起约 1 秒 → 吸气，用 3 秒慢慢降回耳侧；不憋气。",
+     "line": 872
+    }
+   ]
+  },
+  {
+   "id": "chair-dip",
+   "name": "椅上臂屈伸",
+   "aliases": [],
+   "short": "椅上臂屈伸",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "chair-dip",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "椅上臂屈伸（三头）",
+     "prescription": "3 组 × 12–15 次",
+     "breathing": "吸气，屈肘下放约 2 秒 → 呼气，推起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 865
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "椅上臂屈伸（三头）",
+     "prescription": "3 组 × 12–15 次",
+     "breathing": "吸气，屈肘下放约 2 秒 → 呼气，推起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 874
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "椅上臂屈伸（三头）",
+     "prescription": "3 组 × 12–15 次",
+     "breathing": "吸气，屈肘下放约 2 秒 → 呼气，推起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 890
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "椅上臂屈伸（三头）",
+     "prescription": "3 组 × 12–15 次",
+     "breathing": "吸气，屈肘下放约 2 秒 → 呼气，推起约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 899
+    }
+   ]
+  },
+  {
+   "id": "side-plank",
+   "name": "侧撑",
+   "aliases": [
+    "平板支撑侧撑"
+   ],
+   "short": "侧撑",
+   "mode": "timed",
+   "per_side": true,
+   "figure": "side-plank",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "侧撑",
+     "prescription": "每侧 3 组 × 30 秒",
+     "breathing": "呼气，把髋顶起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下髋。",
+     "line": 900
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "平板支撑侧撑",
+     "prescription": "每侧 3 组 × 30 秒",
+     "breathing": "呼气，把髋顶起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下髋。",
+     "line": 887
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "侧撑",
+     "prescription": "每侧 3 组 × 30 秒",
+     "breathing": "呼气，把髋顶起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下髋。",
+     "line": 925
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "平板支撑侧撑",
+     "prescription": "每侧 3 组 × 30 秒",
+     "breathing": "呼气，把髋顶起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下髋。",
+     "line": 912
+    }
+   ]
+  },
+  {
+   "id": "table-row",
+   "name": "桌下反向划船",
+   "aliases": [],
+   "short": "桌下反向划船",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "table-row",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "桌下反向划船",
+     "prescription": "",
+     "breathing": "呼气，把胸拉向桌沿约 1 秒 → 拉到最近停 1 秒，把气慢慢呼完 → 吸气，慢慢放回约 2 秒（第 3 周起放慢到 3 秒）；不憋气。",
+     "line": 608
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "桌下反向划船（家里有结实餐桌就选它，效果最好）",
+     "prescription": "",
+     "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。",
+     "line": 923
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "桌下反向划船",
+     "prescription": "**4 组**（第 1 周 3 组）× 8–15 次｜**居家练背唯一的真实刺激源，值得多做一组**",
+     "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。",
+     "line": 906
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "桌下反向划船（家里有结实餐桌就选它，效果最好）",
+     "prescription": "",
+     "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。",
+     "line": 948
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "桌下反向划船",
+     "prescription": "**4 组**（第 1 周 3 组）× 8–15 次｜**居家练背唯一的真实刺激源，值得多做一组**",
+     "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。",
+     "line": 931
+    }
+   ]
+  },
+  {
+   "id": "rear-fly",
+   "name": "俯身反向飞鸟",
+   "aliases": [],
+   "short": "俯身反向飞鸟",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "rear-fly",
+   "used": [
+    "a18·home",
+    "a40·home"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "俯身反向飞鸟（后肩）",
+     "prescription": "3 组 × 15 次｜**2.5kg 又是完美重量**",
+     "breathing": "呼气，往两侧打开约 1 秒 → 吸气，慢慢放回约 2 秒；不憋气。",
+     "line": 951
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "俯身反向飞鸟（后肩）",
+     "prescription": "3 组 × 15 次｜**2.5kg 又是完美重量**",
+     "breathing": "呼气，往两侧打开约 1 秒 → 吸气，慢慢放回约 2 秒；不憋气。",
+     "line": 976
+    }
+   ]
+  },
+  {
+   "id": "ytw",
+   "name": "俯卧 YTW",
+   "aliases": [],
+   "short": "俯卧 YTW",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "ytw",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "俯卧 YTW（练上背、肩膀后面）",
+     "prescription": "3 个字母各 10 次算 1 组，共 2 组",
+     "breathing": "每个字母：呼气，手臂抬起约 1 秒 → 停 1–2 秒，停住时自然呼吸 → 吸气，放下约 1 秒；第 3 周也不改节奏，第 4 周停 3 秒时同样自然呼吸；不憋气。",
+     "line": 644
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "俯卧 YTW",
+     "prescription": "每个字母 12 次 × 2 组（Y 做 12 次 → T 做 12 次 → W 做 12 次，算 1 组）",
+     "breathing": "每个字母：呼气，手臂抬起约 1 秒 → 停 1–2 秒，停住时自然呼吸 → 吸气，放下约 1 秒；不憋气。",
+     "line": 970
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "俯卧 YTW",
+     "prescription": "每个字母 12 次 × 2 组（Y 做 12 次 → T 做 12 次 → W 做 12 次，算 1 组）",
+     "breathing": "每个字母：呼气，手臂抬起约 1 秒 → 停 1–2 秒，停住时自然呼吸 → 吸气，放下约 1 秒；不憋气。",
+     "line": 962
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "俯卧 YTW",
+     "prescription": "每个字母 12 次 × 2 组（Y 做 12 次 → T 做 12 次 → W 做 12 次，算 1 组）",
+     "breathing": "每个字母：呼气，手臂抬起约 1 秒 → 停 1–2 秒，停住时自然呼吸 → 吸气，放下约 1 秒；不憋气。",
+     "line": 995
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "俯卧 YTW",
+     "prescription": "每个字母 12 次 × 2 组（Y 做 12 次 → T 做 12 次 → W 做 12 次，算 1 组）",
+     "breathing": "每个字母：呼气，手臂抬起约 1 秒 → 停 1–2 秒，停住时自然呼吸 → 吸气，放下约 1 秒；不憋气。",
+     "line": 987
+    }
+   ]
+  },
+  {
+   "id": "superman",
+   "name": "超人式",
+   "aliases": [],
+   "short": "超人式",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "superman",
+   "used": [
+    "a18·home",
+    "a40·home",
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "超人式（练腰背、臀）",
+     "prescription": "3 组 × 12 次",
+     "breathing": "呼气，手臂和双腿抬起约 1 秒 → 停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 1–2 秒；第 3 周也不改节奏；不憋气。",
+     "line": 673
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "超人式",
+     "prescription": "3 组 × 15 次",
+     "breathing": "呼气，手臂和双腿抬起约 1 秒 → 停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 1–2 秒；不憋气。",
+     "line": 993
+    },
+    {
+     "product": "18-39岁-居家版",
+     "code": "a18·home",
+     "title": "超人式",
+     "prescription": "3 组 × 15 次",
+     "breathing": "呼气，手臂和双腿抬起约 1 秒 → 停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 1–2 秒；不憋气。",
+     "line": 974
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "超人式",
+     "prescription": "3 组 × 15 次",
+     "breathing": "呼气，手臂和双腿抬起约 1 秒 → 停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 1–2 秒；不憋气。",
+     "line": 1018
+    },
+    {
+     "product": "40-64岁-居家版",
+     "code": "a40·home",
+     "title": "超人式",
+     "prescription": "3 组 × 15 次",
+     "breathing": "呼气，手臂和双腿抬起约 1 秒 → 停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 1–2 秒；不憋气。",
+     "line": 999
+    }
+   ]
+  },
+  {
+   "id": "pike-pushup",
+   "name": "派克俯卧撑",
+   "aliases": [],
+   "short": "派克俯卧撑",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "pike-pushup",
+   "used": [
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "派克俯卧撑（练肩的主力）",
+     "prescription": "3 组 × 8–12 次",
+     "breathing": "吸气，屈肘让头慢慢往下落约 2 秒 → 呼气，推回倒 V 约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 848
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "派克俯卧撑（练肩的主力）",
+     "prescription": "3 组 × 8–12 次",
+     "breathing": "吸气，屈肘让头慢慢往下落约 2 秒 → 呼气，推回倒 V 约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。",
+     "line": 873
+    }
+   ]
+  },
+  {
+   "id": "wall-angel",
+   "name": "墙面天使",
+   "aliases": [],
+   "short": "墙面天使",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "wall-angel",
+   "used": [
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "墙面天使（体态）",
+     "prescription": "2 组 × 10 次",
+     "breathing": "吸气，从 W 慢慢往上滑成 Y 约 2 秒 → 在 Y 停一下 → 呼气，慢慢滑回 W 约 2 秒 → 在 W 停一下，再开始下一次；第 3 周也不改节奏。第 4 周在最高点停 2 秒时，自然呼吸；不憋气。",
+     "line": 550
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "墙面天使（肩部灵活性 + 体态）",
+     "prescription": "2 组 × 10 次",
+     "breathing": "吸气，从 W 慢慢往上滑成 Y 约 2 秒 → 在 Y 停一下 → 呼气，慢慢滑回 W 约 2 秒 → 在 W 停一下，再开始下一次；不憋气。",
+     "line": 878
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "墙面天使（肩部灵活性 + 体态）",
+     "prescription": "2 组 × 10 次",
+     "breathing": "吸气，从 W 慢慢往上滑成 Y 约 2 秒 → 在 Y 停一下 → 呼气，慢慢滑回 W 约 2 秒 → 在 W 停一下，再开始下一次；不憋气。",
+     "line": 903
+    }
+   ]
+  },
+  {
+   "id": "shoulder-tap",
+   "name": "平板肩点",
+   "aliases": [],
+   "short": "平板肩点",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "shoulder-tap",
+   "used": [
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "平板肩点（练腹部、肩，防止身体乱晃）",
+     "prescription": "3 组 × 每侧 8 次",
+     "breathing": "呼气，一只手抬起碰对侧肩约 1 秒 → 碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手；不赶，第 3 周也不改节奏；不憋气。",
+     "line": 562
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "平板肩点",
+     "prescription": "3 组 × 每侧 10 次",
+     "breathing": "呼气，一只手抬起碰对侧肩约 1 秒 → 碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手；慢一点没关系，髋不晃比速度要紧；不憋气。",
+     "line": 889
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "平板肩点",
+     "prescription": "3 组 × 每侧 10 次",
+     "breathing": "呼气，一只手抬起碰对侧肩约 1 秒 → 碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手；慢一点没关系，髋不晃比速度要紧；不憋气。",
+     "line": 914
+    }
+   ]
+  },
+  {
+   "id": "door-row",
+   "name": "门框划船",
+   "aliases": [],
+   "short": "门框划船",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "door-row",
+   "used": [
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "门框划船",
+     "prescription": "",
+     "breathing": "呼气，把胸口拉向门框约 1 秒 → 拉到最近停 1 秒，把气慢慢呼完 → 吸气，慢慢放回约 2 秒（第 3 周起放慢到 3 秒）；不憋气。",
+     "line": 620
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "门框划船（没有合适的桌子就用它）",
+     "prescription": "",
+     "breathing": "呼气，把胸口拉向门框约 1 秒 → 停约 1 秒，把气慢慢呼完 → 吸气，放回到手臂伸直约 2 秒；不憋气。",
+     "line": 940
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "门框划船（没有合适的桌子就用它）",
+     "prescription": "",
+     "breathing": "呼气，把胸口拉向门框约 1 秒 → 停约 1 秒，把气慢慢呼完 → 吸气，放回到手臂伸直约 2 秒；不憋气。",
+     "line": 965
+    }
+   ]
+  },
+  {
+   "id": "towel-row",
+   "name": "毛巾自阻划船",
+   "aliases": [],
+   "short": "毛巾自阻划船",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "towel-row",
+   "used": [
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "毛巾自阻划船（等长）",
+     "prescription": "3 组 × 6 次，每次对抗 10 秒",
+     "breathing": "呼气，手肘拉到腰侧约 1 秒 → 对抗 10 秒：自然呼吸，小声数\"一、二、三……十\"，数得出声就没憋气 → 放松 5 秒：吸气，把气喘匀。",
+     "line": 957
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "毛巾自阻划船（等长）",
+     "prescription": "3 组 × 6 次，每次对抗 10 秒",
+     "breathing": "呼气，手肘拉到腰侧约 1 秒 → 对抗 10 秒：自然呼吸，小声数\"一、二、三……十\"，数得出声就没憋气 → 放松 5 秒：吸气，把气喘匀。",
+     "line": 982
+    }
+   ]
+  },
+  {
+   "id": "reverse-snow-angel",
+   "name": "反向雪天使",
+   "aliases": [],
+   "short": "反向雪天使",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "reverse-snow-angel",
+   "used": [
+    "a18·bw",
+    "a40·bw",
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "反向雪天使（练上背、肩膀后面）",
+     "prescription": "3 组 × 10 次",
+     "breathing": "吸气，手臂往头顶划约 2 秒 → 在头顶停一下 → 呼气，划回大腿旁约 2 秒；第 3 周也不改节奏，第 4 周在头顶停 2 秒时自然呼吸；不憋气。",
+     "line": 661
+    },
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "反向雪天使",
+     "prescription": "3 组 × 10 次",
+     "breathing": "吸气，手臂往头顶划约 2 秒 → 在头顶停一下 → 呼气，划回身体两侧约 2 秒；不憋气。",
+     "line": 982
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "反向雪天使",
+     "prescription": "3 组 × 10 次",
+     "breathing": "吸气，手臂往头顶划约 2 秒 → 在头顶停一下 → 呼气，划回身体两侧约 2 秒；不憋气。",
+     "line": 1007
+    }
+   ]
+  },
+  {
+   "id": "towel-curl",
+   "name": "毛巾自阻弯举",
+   "aliases": [],
+   "short": "毛巾自阻弯举",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "towel-curl",
+   "used": [
+    "a18·bw",
+    "a40·bw"
+   ],
+   "used_in": [
+    {
+     "product": "18-39岁-纯徒手版",
+     "code": "a18·bw",
+     "title": "毛巾自阻弯举（二头）",
+     "prescription": "3 组 × 10 次（每组换一条腿对抗）",
+     "breathing": "呼气，手用约 3 秒慢慢把脚拉上来 → 吸气，用约 3 秒慢慢放回去；可以边做边小声数\"一、二、三\"，数得出声就没憋气。",
+     "line": 1010
+    },
+    {
+     "product": "40-64岁-纯徒手版",
+     "code": "a40·bw",
+     "title": "毛巾自阻弯举（二头）",
+     "prescription": "3 组 × 10 次（每组换一条腿对抗）",
+     "breathing": "呼气，手用约 3 秒慢慢把脚拉上来 → 吸气，用约 3 秒慢慢放回去；可以边做边小声数\"一、二、三\"，数得出声就没憋气。",
+     "line": 1035
+    }
+   ]
+  },
+  {
+   "id": "a13-jump",
+   "name": "跳跃组",
+   "aliases": [],
+   "short": "跳跃组",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a13-jump",
+   "used": [
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "跳跃组（强化骨骼）",
+     "prescription": "3 组 × 8 次（第 1 周只练\"落地定住\"，2 组 × 8 次）",
+     "breathing": "吸气，微蹲、双臂往后摆 → 呼气，摆臂起跳 → 吸气，落地\"接住\"成半蹲 → 定住 1–2 秒，自然呼吸 → 站直、调整好脚的位置，再跳下一次。永远是轻快起跳、稳稳落地，第 3 周也不改。第 1 周只练落地定住：吸气，快速落成半蹲 → 定住 2 秒，自然呼吸、不要憋气 → 呼气，慢慢站起来踮脚。",
+     "line": 419
+    }
+   ]
+  },
+  {
+   "id": "a13-sl-rdl-wall",
+   "name": "扶墙单腿硬拉",
+   "aliases": [],
+   "short": "扶墙单腿硬拉",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "a13-sl-rdl-wall",
+   "used": [
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "扶墙单腿硬拉（练大腿后侧、臀和平衡）",
+     "prescription": "每侧 3 组 × 8 次（左右各做完算 1 组）",
+     "breathing": "吸气，慢慢前倾约 2 秒 → 呼气，回来约 1 秒；这个动作第 3 周也不改节奏；不憋气。",
+     "line": 474
+    }
+   ]
+  },
+  {
+   "id": "a13-pike-high",
+   "name": "高位派克俯卧撑",
+   "aliases": [],
+   "short": "高位派克俯卧撑",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a13-pike-high",
+   "used": [
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "高位派克俯卧撑（练肩）",
+     "prescription": "3 组 × 6–10 次",
+     "breathing": "吸气，头慢慢往下落约 2 秒（第 3 周起放慢到 3 秒）→ 呼气，推回约 1 秒。做派克静撑时，撑住的 15 秒里自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数数；不憋气。",
+     "line": 533
+    }
+   ]
+  },
+  {
+   "id": "a13-bar-row",
+   "name": "操场低单杠斜身引体",
+   "aliases": [],
+   "short": "低单杠斜身引体",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a13-bar-row",
+   "used": [
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "操场低单杠斜身引体",
+     "prescription": "",
+     "breathing": "呼气，把胸口拉向单杠约 1 秒 → 拉到最近停 1 秒，把气慢慢呼完 → 吸气，慢慢放回约 2 秒（第 3 周起放慢到 3 秒）；不憋气。",
+     "line": 634
+    }
+   ]
+  },
+  {
+   "id": "a13-towel-row-seated",
+   "name": "毛巾划船",
+   "aliases": [],
+   "short": "坐姿毛巾划船",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a13-towel-row-seated",
+   "used": [
+    "a13·bw"
+   ],
+   "used_in": [
+    {
+     "product": "13-17岁-纯徒手版",
+     "code": "a13·bw",
+     "title": "毛巾划船（坐姿）（练后背，没有地方挂的时候用）",
+     "prescription": "3 组 × 6 次，每次对抗 10 秒",
+     "breathing": "呼气，手肘往后拉到位约 1 秒 → 对抗 10 秒：自然呼吸，小声数\"一、二、三……十\"，数得出声就没憋气 → 放松 5 秒：吸气，把气喘匀。",
+     "line": 686
+    }
+   ]
+  },
+  {
+   "id": "a65-01-sit-to-stand",
+   "name": "坐站起",
+   "aliases": [],
+   "short": "坐站起",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a65-01-sit-to-stand",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "坐站起（练大腿、臀部）",
+     "prescription": "8–10 次一组。",
+     "breathing": "吸气，身体往前倾（约 1 秒）→ 呼气，双腿用力站起来、站直（约 2 秒）→ 站直后照常换一口气 → 吸气，慢慢坐下（约 2–3 秒），屁股先往后找椅子。第 3 周起坐下时心里数\"一千零一、一千零二、一千零三\"，数完正好坐到椅子上（约 3 秒），数的时候气慢慢吸，别把气停住。",
+     "line": 443
+    }
+   ]
+  },
+  {
+   "id": "a65-02-heel-raise",
+   "name": "扶椅踮脚",
+   "aliases": [],
+   "short": "扶椅踮脚",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a65-02-heel-raise",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶椅踮脚（练小腿、脚踝）",
+     "prescription": "10–12 次一组。",
+     "breathing": "呼气，慢慢踮起（约 1–2 秒）→ 在最高处停 1 秒，把气慢慢呼完，别把气停住 → 吸气，慢慢放下（约 2 秒）；第 3 周起放下时数\"一千零一、一千零二、一千零三\"，数完正好放平（约 3 秒）。",
+     "line": 456
+    }
+   ]
+  },
+  {
+   "id": "a65-03-side-leg-raise",
+   "name": "扶椅侧抬腿",
+   "aliases": [],
+   "short": "扶椅侧抬腿",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "a65-03-side-leg-raise",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶椅侧抬腿（练髋部外侧，帮助站稳）",
+     "prescription": "每侧 8 次一组。",
+     "breathing": "呼气，一条腿慢慢往侧面抬起（约 2 秒）→ 吸气，慢慢放回原位（约 2 秒）；不甩腿，一次放稳了再抬下一次。",
+     "line": 469
+    }
+   ]
+  },
+  {
+   "id": "a65-04-wall-pushup",
+   "name": "扶墙俯卧撑",
+   "aliases": [],
+   "short": "扶墙俯卧撑",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a65-04-wall-pushup",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶墙俯卧撑（练胸、肩、手臂）",
+     "prescription": "8–10 次一组。",
+     "breathing": "吸气，弯曲手肘、胸口慢慢靠近墙（约 2 秒）→ 呼气，推回来（约 1–2 秒）；不撞墙、不猛推。觉得太轻松、推回来时改成慢慢数 3 下的，数的时候照样呼气，别把气停住。",
+     "line": 481
+    }
+   ]
+  },
+  {
+   "id": "a65-05-seated-row",
+   "name": "坐姿夹背划船",
+   "aliases": [],
+   "short": "坐姿夹背划船",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a65-05-seated-row",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "坐姿夹背划船（练上背，帮助挺直腰背）",
+     "prescription": "10–12 次一组。第 2 周起手里各握一瓶 550ml 矿泉水；第 4 周还觉得轻松，可以换成装满水的 1.5L 瓶（握得稳才换）。",
+     "breathing": "呼气，手肘贴着身体往后拉、夹背（约 1–2 秒）→ 夹住停 2 秒，照常呼吸，别把气停住 → 吸气，慢慢伸回去（约 2 秒）。用毛巾做的：呼气，往两边拉开 → 停 2 秒照常呼吸 → 吸气，放松。",
+     "line": 494
+    }
+   ]
+  },
+  {
+   "id": "a65-06-tandem-stand",
+   "name": "扶椅前后脚站",
+   "aliases": [],
+   "short": "扶椅前后脚站",
+   "mode": "timed",
+   "per_side": true,
+   "figure": "a65-06-tandem-stand",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶椅前后脚站",
+     "prescription": "",
+     "breathing": "慢慢把脚挪到位，挪的时候自然呼吸 → 站稳了开始数，站住 10–20 秒：自然、均匀地呼吸，吸约 2 秒、呼约 2 秒，可以小声数秒\"一、二、三……\"，能数出声，气就是顺的 → 数到时间再慢慢挪回来。",
+     "line": 522
+    }
+   ]
+  },
+  {
+   "id": "a65-07-single-leg",
+   "name": "扶椅单腿站",
+   "aliases": [],
+   "short": "扶椅单腿站",
+   "mode": "timed",
+   "per_side": true,
+   "figure": "a65-07-single-leg",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶椅单腿站",
+     "prescription": "第 1–2 周每侧 3 次，第 3 周起每侧 2 次。**始终扶着**，按第五章\"训练单\"从两只手减到一只手、一根手指。",
+     "breathing": "慢慢勾起脚，勾的时候自然呼吸 → 站稳了开始数，站住 10 秒：自然、均匀地呼吸，吸约 2 秒、呼约 2 秒，可以小声数秒，别把气停住 → 数到时间慢慢放下。",
+     "line": 530
+    }
+   ]
+  },
+  {
+   "id": "a65-08-side-step",
+   "name": "扶台面侧向走",
+   "aliases": [],
+   "short": "扶台面侧向走",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a65-08-side-step",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶台面侧向走",
+     "prescription": "第 1–2 周来回 3 次，第 3 周起来回 2 次。",
+     "breathing": "跟着步子自然呼吸，大约一步吸、一步呼，可以边走边数出声\"一、二、三……\"；每一步抬脚、放稳（约 1 秒），再迈下一步，不赶。",
+     "line": 538
+    }
+   ]
+  },
+  {
+   "id": "a65-09-heel-toe-walk",
+   "name": "扶台面脚跟脚尖走",
+   "aliases": [],
+   "short": "脚跟脚尖走",
+   "mode": "reps",
+   "per_side": false,
+   "figure": "a65-09-heel-toe-walk",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶台面脚跟脚尖走（第 3 周开始做）",
+     "prescription": "往前走 10 步。**走到头先站定，转过来面对台面、双手扶住，再小步转身**，换另一只手扶着走回来，算来回 1 次。共 2 次。",
+     "breathing": "跟着步子自然呼吸，可以边走边数出声；每一步约 1–2 秒，站稳了再迈下一步，不赶。",
+     "line": 548
+    }
+   ]
+  },
+  {
+   "id": "a65-10-step",
+   "name": "扶扶手上下一级台阶",
+   "aliases": [],
+   "short": "上下一级台阶",
+   "mode": "reps",
+   "per_side": true,
+   "figure": "a65-10-step",
+   "used": [
+    "a65·chair"
+   ],
+   "used_in": [
+    {
+     "product": "65岁以上-椅子辅助版",
+     "code": "a65·chair",
+     "title": "扶扶手上下一级台阶（练上下楼梯的腿力）",
+     "prescription": "每侧 5 次（模板建议）：先用左脚先上做 5 次，再换右脚先上做 5 次。每上下一次，站稳了再做下一次，不赶。平衡练完、整理之前做，多花约 2 分钟。",
+     "breathing": "呼气，往上迈、两只脚都站上台阶（约 3 秒，慢慢来）→ 站稳后照常换一口气 → 吸气，往后退着下、两只脚在地上站稳（约 3 秒）→ 站稳了再做下一次，不赶。",
+     "line": 560
+    }
+   ]
+  }
+ ],
+ "redlines": {
+  "banned": {
+   "a06": [
+    "kcal",
+    "千卡",
+    "大卡",
+    "卡路里",
+    "热量",
+    "赤字",
+    "减重",
+    "减肥",
+    "减脂",
+    "节食",
+    "断食",
+    "称重",
+    "体重",
+    "上秤",
+    "腰围",
+    "BMI",
+    "身材照",
+    "力竭",
+    "极限",
+    "排名",
+    "饮酒",
+    "喝酒",
+    "酒精",
+    "啤酒",
+    "咖啡",
+    "代糖",
+    "甜味剂",
+    "低钠盐"
+   ],
+   "a13": [
+    "kcal",
+    "千卡",
+    "大卡",
+    "卡路里",
+    "热量",
+    "赤字",
+    "减重",
+    "减肥",
+    "减脂",
+    "节食",
+    "断食",
+    "称重",
+    "体重",
+    "上秤",
+    "腰围",
+    "BMI",
+    "身材照",
+    "力竭",
+    "极限",
+    "排名",
+    "饮酒",
+    "喝酒",
+    "酒精",
+    "啤酒",
+    "咖啡",
+    "代糖",
+    "甜味剂",
+    "低钠盐"
+   ],
+   "a65": [
+    "跳跃",
+    "开合跳",
+    "跳绳",
+    "蹦",
+    "闭眼",
+    "屏息",
+    "憋气",
+    "力竭",
+    "减重",
+    "减肥",
+    "减脂",
+    "赤字",
+    "节食",
+    "断食"
+   ],
+   "fam": [
+    "kcal",
+    "千卡",
+    "大卡",
+    "卡路里",
+    "热量赤字",
+    "赤字",
+    "减肥",
+    "减脂",
+    "节食",
+    "断食",
+    "力竭",
+    "IU"
+   ]
+  },
+  "whitelist": {
+   "a06": [
+    "不称体重、不量腰围、不拍身材照",
+    "不给孩子称体重、量腰围、拍身材照",
+    "不要用减肥、节食来要求孩子",
+    "不和别的孩子排名"
+   ],
+   "a13": [
+    "每组留 2–3 次余力，不练到力竭",
+    "不做力竭测试",
+    "不称体重、不量腰围、不拍身材照",
+    "不称体重、不量腰围、不拍身材照做对比",
+    "不要节食、不要断食、不要为了减肥不吃饭",
+    "不和别人排名",
+    "体重、身材的变化交给时间",
+    "关于体重的疑问，去问校医或医生"
+   ],
+   "a65": [
+    "不做跳跃",
+    "不闭眼",
+    "不屏息、不憋气",
+    "用力时呼气，不憋气",
+    "不要为了减重少吃",
+    "不追求减重"
+   ]
+  },
+  "required_all": [
+   "不能替代",
+   "安全须知"
+  ],
+  "required": {
+   "a06": [
+    "家长",
+    "未经专业审核",
+    "先问医生",
+    "过敏",
+    "打 120",
+    "生病"
+   ],
+   "a13": [
+    "告诉家长",
+    "未经专业审核",
+    "先问医生",
+    "12356"
+   ],
+   "a40": [
+    "未经专业审核",
+    "体检"
+   ],
+   "fam": [
+    "未经专业审核",
+    "先问医生",
+    "过敏",
+    "先盛出"
+   ],
+   "a65": [
+    "先问医生",
+    "扶",
+    "未经专业审核",
+    "跌倒",
+    "摔倒了"
+   ]
+  },
+  "cases": [
+   {
+    "age": "a13",
+    "scope": "正文",
+    "text": "每组留 2–3 次余力，不练到力竭",
+    "blocked": false
+   },
+   {
+    "age": "a13",
+    "scope": "正文",
+    "text": "最后一组练到力竭",
+    "blocked": true
+   },
+   {
+    "age": "a13",
+    "scope": "字幕和图",
+    "text": "不做力竭测试",
+    "blocked": true
+   },
+   {
+    "age": "a06",
+    "scope": "正文",
+    "text": "不和别的孩子排名",
+    "blocked": false
+   },
+   {
+    "age": "a06",
+    "scope": "正文",
+    "text": "每周给孩子称一次体重",
+    "blocked": true
+   },
+   {
+    "age": "a65",
+    "scope": "正文",
+    "text": "用力时呼气，不憋气",
+    "blocked": false
+   },
+   {
+    "age": "a65",
+    "scope": "字幕和图",
+    "text": "用力时呼气，不憋气",
+    "blocked": true
+   },
+   {
+    "age": "a65",
+    "scope": "字幕和图",
+    "text": "用力时呼气，别把气停住",
+    "blocked": false
+   },
+   {
+    "age": "a65",
+    "scope": "正文",
+    "text": "原地开合跳 20 次",
+    "blocked": true
+   },
+   {
+    "age": "fam",
+    "scope": "正文",
+    "text": "控制热量赤字",
+    "blocked": true
+   },
+   {
+    "age": "fam",
+    "scope": "正文",
+    "text": "每天吃够一斤蔬菜",
+    "blocked": false
+   },
+   {
+    "age": "a18",
+    "scope": "字幕和图",
+    "text": "最后三次冲刺",
+    "blocked": false
+   }
+  ]
+ }
 }
