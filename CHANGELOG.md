@@ -4,6 +4,29 @@
 
 ---
 
+## 未发布
+
+> 开发中的改动先记在这里。这一行不是 `## vX · 日期` 格式，构建会跳过它，所以封面日期和版本暂时不变；验收后改成 `## v2.1 · 日期`。
+
+**改名为「养夏计划模板」，并入养夏项目（YangXia），作为独立的模板仓库 YangXia-templates。** 用户要求把模板、课程编排器合成一个由 agent 驱动的项目，模板单独建库、被主仓库忽略。
+
+### 名称
+- 目录 `guilv-life/` → `templates/`（放在主仓库 `YangXia/` 里，主仓库用 `.gitignore` 排除）；命令入口 `guilv.py` → `tpl.py`。
+- 「规律生活」→「养夏计划模板」：README 标题、PDF 手册封面和页脚、`manifest.json` 的 `project`、维护指南、架构说明、调研报告的用途说明。10 份成品和菜谱手册的正文里本来就没有这个名字，不变。
+- PDF 手册用 Playwright 1.64.1（Chromium 156）重新生成：仍是 89 页；文件从 4.1 MB 变为 5.5 MB（新版 Chromium 嵌入字体的方式不同，内容没变）。生成 PDF 的工具装在 `.venv/`（不提交）：`python3 -m venv .venv && .venv/bin/pip install playwright==1.64.1 && .venv/bin/python -m playwright install chromium`，再运行 `.venv/bin/python tpl.py manual`。
+
+### 构建结果跨 Python 版本一致
+- 示意图坐标在格式化前先规整到 6 位小数（`figures3d.project`、`figures._q`）。原因：Python 3.14 重建时，`d-circuit-bw`、`d-circuit-home` 各有一个坐标末位差 0.1——三角函数末位不同，刚好落在四舍五入边界上。
+- 改完后 Python 3.9.6 与 3.14 的构建结果（10 份成品、菜谱手册、87 张图、manifest.json）逐字节相同。和改动前相比，成品 `.md` 逐字节相同；6 张 SVG（`a13-towel-row-seated`、`d-circuit-bw`、`d-circuit-home`、`d-jump-land`、`gym-farmer-walk`、`side-plank`）有个别坐标差 0.1。
+- `verify` 新增 `--svg-tol N`：SVG 只有数字不同、每处相差不超过 N 时算一致。
+
+### 提交规则
+- `.gitignore` 补齐：系统和编辑器文件、临时和缓存、密钥和凭据、Claude Code 个人设置、压缩包、`.venv/`。
+- 新增提交前检查 `.githooks/pre-commit`（个人数据、密钥、令牌、超过 5 MB 的文件不能提交）；`python3 tpl.py setup` 启用。
+- 新增 `AGENTS.md`（给 AI agent 看的维护规则）和 `CLAUDE.md`。
+
+---
+
 ## v2.0 · 2026-11-07
 
 **新项目 guilv-life：结构重做，内容与 v1.9 相同。** 用户要求"将本项目整合为另一个项目，先重新梳理项目结构，重新设计架构，内容保留最新版本"，选择新建独立项目、保留并重新设计构建机制。旧的 `living` 文件夹原样保留；v1.0–v1.9 的压缩包留在那里，不进新项目。
