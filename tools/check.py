@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验 dist/ 成品。先构建（python3 guilv.py build），再运行本脚本；python3 guilv.py all 会依次执行。
+"""校验 dist/ 成品。先构建（python3 tpl.py build），再运行本脚本；python3 tpl.py all 会依次执行。
 
 错误（任一出现即返回非零）：
   1. 示意图：引用的图要存在、是合法 SVG、图里文字不含红线词；每张生成的图都要被某份成品引用
@@ -249,7 +249,7 @@ def main():
         path = DIST / f"{name}.md"
         if not path.exists():
             if (audience_dir(age) / "_layout.txt").exists():
-                err(name, "成品不存在，请先构建（python3 guilv.py build）")
+                err(name, "成品不存在，请先构建（python3 tpl.py build）")
             continue
         n += 1
         text = path.read_text(encoding="utf-8")

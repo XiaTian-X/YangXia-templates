@@ -4,6 +4,11 @@
 """
 import math
 
+
+def _q(v):
+    """格式化前规整到 6 位小数，让不同 Python 版本的三角函数末位差异不影响输出（见 figures3d.project）。"""
+    return round(v, 6)
+
 L = dict(torso=62, neck=9, head=12, uarm=31, farm=29, hand=6, thigh=45, shin=43, foot=15)
 INK = "#1f2937"      # 近侧
 FAR = "#9ca3af"      # 远侧
@@ -64,7 +69,7 @@ class Pose:
 
     def svg(self, dx=0, dy=0, ghost=False, hide_far_arm=False, hide_far_leg=False):
         op = ' opacity="0.28"' if ghost else ""
-        t = lambda p: f"{p[0]+dx:.1f},{p[1]+dy:.1f}"
+        t = lambda p: f"{_q(p[0]+dx):.1f},{_q(p[1]+dy):.1f}"
         out = [f'<g{op} fill="none" stroke-linecap="round" stroke-linejoin="round">']
 
         def poly(pts, col, w):
@@ -81,13 +86,13 @@ class Pose:
             nx, ny = (y2 - y1), -(x2 - x1)
             d = math.hypot(nx, ny) or 1
             cx, cy = mx + nx / d * c, my + ny / d * c
-            out.append(f'<path d="M{t(self.hip)} Q{cx+dx:.1f},{cy+dy:.1f} {t(self.sh)} L{t(self.neck)}" stroke="{INK}" stroke-width="8"/>')
+            out.append(f'<path d="M{t(self.hip)} Q{_q(cx+dx):.1f},{_q(cy+dy):.1f} {t(self.sh)} L{t(self.neck)}" stroke="{INK}" stroke-width="8"/>')
         else:
             poly([self.hip, self.sh, self.neck], INK, 8)
         poly([self.hip, n["kn"], n["an"], n["toe"]], INK, 7)
         poly([self.sh, n["el"], n["wr"]], INK, 6)
         hc = self.headc
-        out.append(f'<circle cx="{hc[0]+dx:.1f}" cy="{hc[1]+dy:.1f}" r="{L["head"]}" fill="#fff" stroke="{INK}" stroke-width="5"/>')
+        out.append(f'<circle cx="{_q(hc[0]+dx):.1f}" cy="{_q(hc[1]+dy):.1f}" r="{L["head"]}" fill="#fff" stroke="{INK}" stroke-width="5"/>')
         out.append("</g>")
         return "\n".join(out)
 
@@ -104,19 +109,19 @@ def arrow(p1, p2, col=ACC, curve=0, w=3):
     h = 10
     a1 = (x2 - h * math.cos(ang - 0.45), y2 - h * math.sin(ang - 0.45))
     a2 = (x2 - h * math.cos(ang + 0.45), y2 - h * math.sin(ang + 0.45))
-    return (f'<path d="M{x1:.1f},{y1:.1f} Q{cx:.1f},{cy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round"/>'
-            f'<polygon points="{x2:.1f},{y2:.1f} {a1[0]:.1f},{a1[1]:.1f} {a2[0]:.1f},{a2[1]:.1f}" fill="{col}"/>')
+    return (f'<path d="M{_q(x1):.1f},{_q(y1):.1f} Q{_q(cx):.1f},{_q(cy):.1f} {_q(x2):.1f},{_q(y2):.1f}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round"/>'
+            f'<polygon points="{_q(x2):.1f},{_q(y2):.1f} {_q(a1[0]):.1f},{_q(a1[1]):.1f} {_q(a2[0]):.1f},{_q(a2[1]):.1f}" fill="{col}"/>')
 
 
 def label(x, y, text, col=INK, size=13, anchor="start", weight="normal"):
     text = str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{text}</text>'
+    return f'<text x="{_q(x):.1f}" y="{_q(y):.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{text}</text>'
 
 
 def callout(pt, tx, ty, text, col=OK):
     """从身体某点引线到文字。"""
-    return (f'<line x1="{pt[0]:.1f}" y1="{pt[1]:.1f}" x2="{tx:.1f}" y2="{ty-4:.1f}" stroke="{col}" stroke-width="1.5" stroke-dasharray="3 3"/>'
-            f'<circle cx="{pt[0]:.1f}" cy="{pt[1]:.1f}" r="3.5" fill="{col}"/>' + label(tx, ty, text, col, 12))
+    return (f'<line x1="{_q(pt[0]):.1f}" y1="{_q(pt[1]):.1f}" x2="{_q(tx):.1f}" y2="{_q(ty-4):.1f}" stroke="{col}" stroke-width="1.5" stroke-dasharray="3 3"/>'
+            f'<circle cx="{_q(pt[0]):.1f}" cy="{_q(pt[1]):.1f}" r="3.5" fill="{col}"/>' + label(tx, ty, text, col, 12))
 
 
 def ground(x1, x2, y):
@@ -143,8 +148,8 @@ def dumbbell(p, ang=0):
     x, y = p
     a = math.radians(ang)
     dx, dy = 9 * math.cos(a), -9 * math.sin(a)
-    return (f'<line x1="{x-dx:.1f}" y1="{y-dy:.1f}" x2="{x+dx:.1f}" y2="{y+dy:.1f}" stroke="{PROP}" stroke-width="3"/>'
-            f'<circle cx="{x-dx:.1f}" cy="{y-dy:.1f}" r="5" fill="{PROP}"/><circle cx="{x+dx:.1f}" cy="{y+dy:.1f}" r="5" fill="{PROP}"/>')
+    return (f'<line x1="{_q(x-dx):.1f}" y1="{_q(y-dy):.1f}" x2="{_q(x+dx):.1f}" y2="{_q(y+dy):.1f}" stroke="{PROP}" stroke-width="3"/>'
+            f'<circle cx="{_q(x-dx):.1f}" cy="{_q(y-dy):.1f}" r="5" fill="{PROP}"/><circle cx="{_q(x+dx):.1f}" cy="{_q(y+dy):.1f}" r="5" fill="{PROP}"/>')
 
 
 def panel(title, body, w, h, x0=0):
@@ -173,8 +178,8 @@ def figure(panels, title, w=280, h=250, note=None):
 # ---------- v2：编号标记 + 面板下方要点 ----------
 def marker(pt, n, col=OK):
     x, y = pt
-    return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{col}"/>'
-            f'<text x="{x:.1f}" y="{y+4.5:.1f}" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">{n}</text>')
+    return (f'<circle cx="{_q(x):.1f}" cy="{_q(y):.1f}" r="9" fill="{col}"/>'
+            f'<text x="{_q(x):.1f}" y="{_q(y+4.5):.1f}" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">{n}</text>')
 
 
 def cross(x, y, s=12):
@@ -298,7 +303,7 @@ class Front:
 
     def svg(self, ghost=False):
         op = ' opacity="0.28"' if ghost else ""
-        t = lambda p: f"{p[0]:.1f},{p[1]:.1f}"
+        t = lambda p: f"{_q(p[0]):.1f},{_q(p[1]):.1f}"
         o = [f'<g{op} fill="none" stroke="{INK}" stroke-linecap="round" stroke-linejoin="round">']
         o.append(f'<polyline points="{t(self.shL)} {t(self.shR)}" stroke-width="7"/>')
         o.append(f'<polyline points="{t(self.hipL)} {t(self.hipR)}" stroke-width="7"/>')
@@ -307,7 +312,7 @@ class Front:
             o.append(f'<polyline points="{t(a)} {t(b)} {t(c)}" stroke-width="6"/>')
         for a, b, c in [(self.hipL, self.knL, self.anL), (self.hipR, self.knR, self.anR)]:
             o.append(f'<polyline points="{t(a)} {t(b)} {t(c)}" stroke-width="7"/>')
-        o.append(f'<circle cx="{self.headc[0]:.1f}" cy="{self.headc[1]:.1f}" r="{L["head"]}" fill="#fff" stroke-width="5"/>')
+        o.append(f'<circle cx="{_q(self.headc[0]):.1f}" cy="{_q(self.headc[1]):.1f}" r="{L["head"]}" fill="#fff" stroke-width="5"/>')
         o.append('</g>')
         return "\n".join(o)
 
@@ -318,7 +323,7 @@ def _g(inner, w=4, col=PROP, fill="none"):
 
 
 def line(x1, y1, x2, y2):
-    return f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>'
+    return f'<line x1="{_q(x1):.1f}" y1="{_q(y1):.1f}" x2="{_q(x2):.1f}" y2="{_q(y2):.1f}"/>'
 
 
 def bench(x1, x2, y, h=40, incline=0):
@@ -359,13 +364,13 @@ def bar(x1, y1, x2, y2, w=5):
 
 
 def plate(x, y, r=14):
-    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{PROP}"/>'
+    return f'<circle cx="{_q(x):.1f}" cy="{_q(y):.1f}" r="{r}" fill="{PROP}"/>'
 
 
 def cable(x_top, y_top, x_end, y_end):
     """绳索：从滑轮拉到手。"""
     return (f'<circle cx="{x_top}" cy="{y_top}" r="6" fill="none" stroke="{PROP}" stroke-width="3"/>'
-            f'<line x1="{x_top}" y1="{y_top}" x2="{x_end:.1f}" y2="{y_end:.1f}" stroke="{PROP}" stroke-width="2" stroke-dasharray="5 3"/>')
+            f'<line x1="{x_top}" y1="{y_top}" x2="{_q(x_end):.1f}" y2="{_q(y_end):.1f}" stroke="{PROP}" stroke-width="2" stroke-dasharray="5 3"/>')
 
 
 def stack(x, y, h=170, w=26):
@@ -375,7 +380,7 @@ def stack(x, y, h=170, w=26):
 
 
 def towel(p1, p2):
-    return f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>'
+    return f'<line x1="{_q(p1[0]):.1f}" y1="{_q(p1[1]):.1f}" x2="{_q(p2[0]):.1f}" y2="{_q(p2[1]):.1f}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>'
 
 
 def backpack(x, y):

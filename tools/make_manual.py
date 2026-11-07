@@ -1,9 +1,9 @@
 """生成可打印的《动作图解手册》PDF：dist/动作图解手册.pdf
 
-先运行 guilv.py build（生成 dist/img 和各份模板），再运行本脚本。
+先运行 tpl.py build（生成 dist/img 和各份模板），再运行本脚本。
 需要 Python 包 playwright 和 Chromium（只有生成 PDF 才需要，build.py 不依赖它）：
     pip install playwright && python3 -m playwright install chromium
-用法：python3 guilv.py manual [--html]  或  python3 tools/make_manual.py [--html 只输出 HTML]
+用法：python3 tpl.py manual [--html]  或  python3 tools/make_manual.py [--html 只输出 HTML]
 """
 import re
 import sys
@@ -126,7 +126,7 @@ def build_html():
         raise SystemExit(f"这些图没有归到任何一章：{missing}")
     h = [f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><title>动作图解手册</title><style>{CSS}</style></head><body>"]
     h.append("<section class='cover'><h1>动作图解手册</h1>"
-             f"<div class='sub'>规律生活 · 全年龄段模板 {ver} 配套　｜　共 {n} 张示意图</div>"
+             f"<div class='sub'>养夏计划模板 {ver} 配套　｜　共 {n} 张示意图</div>"
              "<div class='legend'><b>怎么看图</b><ul>"
              "<li>每个动作上排是<b>两个视角</b>（侧面 + 最能看清要点的正面、斜前方、背面或俯视）。"
              "在电脑、手机上打开模板 md 文件或 SVG 图片时，上排是<b>循环动图</b>；本手册是印刷版，只印出动作的起始姿势（拉伸印的是拉伸到位的姿势）。</li>"
@@ -177,7 +177,7 @@ def main(argv):
     pdf = DIST / "动作图解手册.pdf"
     footer = ("<div style='width:100%;font-size:8px;color:#9ca3af;text-align:center;"
               "font-family:Noto Sans CJK SC,PingFang SC,sans-serif'>"
-              f"动作图解手册 · 规律生活 {ver}　—　第 <span class='pageNumber'></span> / <span class='totalPages'></span> 页</div>")
+              f"动作图解手册 · 养夏计划模板 {ver}　—　第 <span class='pageNumber'></span> / <span class='totalPages'></span> 页</div>")
     with sync_playwright() as p:
         kw = {}
         exe = Path("/opt/pw-browsers/chromium")

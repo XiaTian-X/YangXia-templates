@@ -4,7 +4,7 @@
 用法：
     python3 tools/build.py                      构建全部成品
     python3 tools/build.py 18-39岁-健身房版 ...   只构建指定成品
-    （日常用根目录的 python3 guilv.py all）
+    （日常用根目录的 python3 tpl.py all）
 
 规则（详见 docs/架构说明.md）：
 - 每份成品属于一个"读者"文件夹：content/adult（18–39、40–64 × 健身房 / 居家 / 徒手）、
@@ -330,7 +330,7 @@ def write_manifest(products, params, built, docs, figs):
             "params_used": used, "params_related": [x for x in related if x not in used],
         })
     data = {
-        "project": "规律生活", "version": products[0]["版本"] if products else "", "released": TODAY,
+        "project": "养夏计划模板", "version": products[0]["版本"] if products else "", "released": TODAY,
         "products": items,
         "documents": [{"file": d} for d in docs],
         "figures": [{"id": fid, "title": figs[fid][0], "file": f"img/{fid}.svg", "used_by": use.get(fid, [])}

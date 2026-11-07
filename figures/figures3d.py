@@ -200,6 +200,12 @@ Q34 = 40    # 斜前方：从人的右前方多少度看
 
 
 def project(J, view, X0, GY, s=1.0):
+    """投影到画面坐标。结果先规整到 6 位小数：不同 Python 版本或系统数学库的三角函数末位可能不同，
+    规整后会落到同一个浮点数上，后面格式化成 1 位小数时结果就一致（不能从数学上保证，但常见情况稳定）。"""
+    return {k: (round(x, 6), round(y, 6)) for k, (x, y) in _project(J, view, X0, GY, s).items()}
+
+
+def _project(J, view, X0, GY, s=1.0):
     if view == "top":    # 从上往下看，人面朝右，人的右手在画面下方
         return {k: (X0 + v[0] * s, GY + v[2] * s) for k, v in J.items()}
     if view == "side":   # 从人的右侧看，人面朝右
