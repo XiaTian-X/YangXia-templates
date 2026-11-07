@@ -1,0 +1,2311 @@
+{
+ "project": "规律生活",
+ "version": "v2.0",
+ "released": "2026-11-07",
+ "products": [
+  {
+   "file": "18-39岁-健身房版.md",
+   "name": "18-39岁-健身房版",
+   "audience": "adult",
+   "age": "a18",
+   "venue": "gym",
+   "for": "18–39 岁健康成年人",
+   "venue_note": "健身房",
+   "version": "v2.0",
+   "review": "原健身房版（多轮自查）经 v1.2 独立审查修订",
+   "figures": [
+    "wu-activate",
+    "wu-mobility-gym",
+    "wu-greatest",
+    "wu-gym-extra",
+    "st-a",
+    "st-b",
+    "st-neck",
+    "st-c",
+    "gym-smith-squat",
+    "gym-rdl",
+    "gym-leg-press",
+    "gym-leg-curl",
+    "gym-calf-raise",
+    "plank",
+    "dead-bug",
+    "gym-chest-press",
+    "gym-incline-press",
+    "gym-seated-press",
+    "lateral-raise",
+    "gym-pushdown",
+    "gym-lat-pulldown",
+    "gym-seated-row",
+    "sa-db-row",
+    "gym-face-pull",
+    "db-curl",
+    "gym-goblet-squat",
+    "gym-cs-row",
+    "gym-standing-press",
+    "gym-farmer-walk",
+    "gym-treadmill"
+   ],
+   "params_used": [
+    "BMI_CN",
+    "SLEEP_ADULT",
+    "SED_ADULT_WHO",
+    "SED_ALL_CN",
+    "WATER_CN",
+    "PA_STEPS",
+    "EGG_CN",
+    "SALT_CN",
+    "LOW_NA_SALT_CAUTION",
+    "VEG_CN",
+    "FRUIT_CN",
+    "MILK_CN",
+    "MILK_PAGODA_CN",
+    "GRAIN_CN",
+    "ANIMAL_CN",
+    "ANIMAL_WEEK_CN",
+    "SOY_NUT_CN",
+    "OIL_CN",
+    "SUGAR_CN",
+    "NSS_WHO",
+    "ALCOHOL_WHO",
+    "ALCOHOL_CN"
+   ],
+   "params_related": [
+    "PA_ADULT_AEROBIC",
+    "PA_ADULT_STRENGTH",
+    "SLEEP_BEDTIME_ADULT",
+    "SUGAR_WHO",
+    "FIBER_WHO",
+    "WAIST_CN",
+    "LOSS_REF"
+   ]
+  },
+  {
+   "file": "18-39岁-居家版.md",
+   "name": "18-39岁-居家版",
+   "audience": "adult",
+   "age": "a18",
+   "venue": "home",
+   "for": "18–39 岁健康成年人",
+   "venue_note": "居家：徒手 + 2.5kg 哑铃 + 动感单车",
+   "version": "v2.0",
+   "review": "原居家版（多轮自查）经 v1.2 独立审查修订",
+   "figures": [
+    "wu-activate",
+    "wu-mobility",
+    "wu-greatest",
+    "wu-home-extra",
+    "st-a",
+    "st-b",
+    "st-wrist",
+    "st-c",
+    "squat",
+    "split-squat",
+    "split-squat-stool",
+    "bss",
+    "glute-bridge",
+    "hip-hinge-wall",
+    "sl-rdl",
+    "wall-sit",
+    "calf-raise",
+    "plank",
+    "dead-bug",
+    "pushup",
+    "pushup-ladder",
+    "db-shoulder-press",
+    "lateral-raise",
+    "chair-dip",
+    "side-plank",
+    "table-row",
+    "door-row",
+    "sa-db-row",
+    "rear-fly",
+    "ytw",
+    "superman",
+    "bird-dog",
+    "db-curl",
+    "d-circuit-home",
+    "d-bike-setup"
+   ],
+   "params_used": [
+    "BMI_CN",
+    "SLEEP_ADULT",
+    "SED_ADULT_WHO",
+    "SED_ALL_CN",
+    "WATER_CN",
+    "PA_STEPS",
+    "EGG_CN",
+    "SALT_CN",
+    "LOW_NA_SALT_CAUTION",
+    "VEG_CN",
+    "FRUIT_CN",
+    "MILK_CN",
+    "MILK_PAGODA_CN",
+    "GRAIN_CN",
+    "ANIMAL_CN",
+    "ANIMAL_WEEK_CN",
+    "SOY_NUT_CN",
+    "OIL_CN",
+    "SUGAR_CN",
+    "NSS_WHO",
+    "ALCOHOL_WHO",
+    "ALCOHOL_CN"
+   ],
+   "params_related": [
+    "PA_ADULT_AEROBIC",
+    "PA_ADULT_STRENGTH",
+    "SLEEP_BEDTIME_ADULT",
+    "SUGAR_WHO",
+    "FIBER_WHO",
+    "WAIST_CN",
+    "LOSS_REF"
+   ]
+  },
+  {
+   "file": "18-39岁-纯徒手版.md",
+   "name": "18-39岁-纯徒手版",
+   "audience": "adult",
+   "age": "a18",
+   "venue": "bw",
+   "for": "18–39 岁健康成年人",
+   "venue_note": "纯徒手，零器械",
+   "version": "v2.0",
+   "review": "原纯徒手版（多轮自查）经 v1.2 独立审查修订",
+   "figures": [
+    "wu-activate",
+    "wu-mobility",
+    "wu-greatest",
+    "wu-home-extra",
+    "st-a",
+    "st-b",
+    "st-wrist",
+    "st-c",
+    "squat",
+    "split-squat",
+    "split-squat-stool",
+    "bss",
+    "glute-bridge",
+    "hip-hinge-wall",
+    "sl-rdl",
+    "wall-sit",
+    "calf-raise",
+    "plank",
+    "dead-bug",
+    "pushup",
+    "pushup-ladder",
+    "pike-pushup",
+    "chair-dip",
+    "wall-angel",
+    "shoulder-tap",
+    "side-plank",
+    "table-row",
+    "door-row",
+    "towel-row",
+    "ytw",
+    "reverse-snow-angel",
+    "superman",
+    "bird-dog",
+    "towel-curl",
+    "d-cardio-low",
+    "d-circuit-bw",
+    "d-jump-land"
+   ],
+   "params_used": [
+    "BMI_CN",
+    "SLEEP_ADULT",
+    "SED_ADULT_WHO",
+    "SED_ALL_CN",
+    "WATER_CN",
+    "PA_STEPS",
+    "EGG_CN",
+    "SALT_CN",
+    "LOW_NA_SALT_CAUTION",
+    "VEG_CN",
+    "FRUIT_CN",
+    "MILK_CN",
+    "MILK_PAGODA_CN",
+    "GRAIN_CN",
+    "ANIMAL_CN",
+    "ANIMAL_WEEK_CN",
+    "SOY_NUT_CN",
+    "OIL_CN",
+    "SUGAR_CN",
+    "NSS_WHO",
+    "ALCOHOL_WHO",
+    "ALCOHOL_CN"
+   ],
+   "params_related": [
+    "PA_ADULT_AEROBIC",
+    "PA_ADULT_STRENGTH",
+    "SLEEP_BEDTIME_ADULT",
+    "SUGAR_WHO",
+    "FIBER_WHO",
+    "WAIST_CN",
+    "LOSS_REF"
+   ]
+  },
+  {
+   "file": "40-64岁-健身房版.md",
+   "name": "40-64岁-健身房版",
+   "audience": "adult",
+   "age": "a40",
+   "venue": "gym",
+   "for": "40–64 岁健康成年人",
+   "venue_note": "健身房",
+   "version": "v2.0",
+   "review": "在 18–39 岁版基础上调整，未经专业审核",
+   "figures": [
+    "wu-activate",
+    "wu-mobility-gym",
+    "wu-greatest",
+    "wu-gym-extra",
+    "st-a",
+    "st-b",
+    "st-neck",
+    "st-c",
+    "wu-balance",
+    "gym-smith-squat",
+    "gym-rdl",
+    "gym-leg-press",
+    "gym-leg-curl",
+    "gym-calf-raise",
+    "plank",
+    "dead-bug",
+    "gym-chest-press",
+    "gym-incline-press",
+    "gym-seated-press",
+    "lateral-raise",
+    "gym-pushdown",
+    "gym-lat-pulldown",
+    "gym-seated-row",
+    "sa-db-row",
+    "gym-face-pull",
+    "db-curl",
+    "gym-goblet-squat",
+    "gym-cs-row",
+    "gym-standing-press",
+    "gym-farmer-walk",
+    "gym-treadmill"
+   ],
+   "params_used": [
+    "BMI_CN",
+    "SLEEP_ADULT",
+    "SED_ADULT_WHO",
+    "SED_ALL_CN",
+    "WATER_CN",
+    "PA_STEPS",
+    "EGG_CN",
+    "SALT_CN",
+    "LOW_NA_SALT_CAUTION",
+    "VEG_CN",
+    "FRUIT_CN",
+    "MILK_CN",
+    "MILK_PAGODA_CN",
+    "GRAIN_CN",
+    "ANIMAL_CN",
+    "ANIMAL_WEEK_CN",
+    "SOY_NUT_CN",
+    "OIL_CN",
+    "SUGAR_CN",
+    "NSS_WHO",
+    "ALCOHOL_WHO",
+    "ALCOHOL_CN"
+   ],
+   "params_related": [
+    "PA_ADULT_AEROBIC",
+    "PA_ADULT_STRENGTH",
+    "SLEEP_BEDTIME_ADULT",
+    "SUGAR_WHO",
+    "FIBER_WHO",
+    "WAIST_CN",
+    "LOSS_REF"
+   ]
+  },
+  {
+   "file": "40-64岁-居家版.md",
+   "name": "40-64岁-居家版",
+   "audience": "adult",
+   "age": "a40",
+   "venue": "home",
+   "for": "40–64 岁健康成年人",
+   "venue_note": "居家：徒手 + 2.5kg 哑铃 + 动感单车",
+   "version": "v2.0",
+   "review": "在 18–39 岁版基础上调整，未经专业审核",
+   "figures": [
+    "wu-activate",
+    "wu-mobility",
+    "wu-greatest",
+    "wu-home-extra",
+    "st-a",
+    "st-b",
+    "st-wrist",
+    "st-c",
+    "wu-balance",
+    "squat",
+    "split-squat",
+    "split-squat-stool",
+    "bss",
+    "glute-bridge",
+    "hip-hinge-wall",
+    "sl-rdl",
+    "wall-sit",
+    "calf-raise",
+    "plank",
+    "dead-bug",
+    "pushup",
+    "pushup-ladder",
+    "db-shoulder-press",
+    "lateral-raise",
+    "chair-dip",
+    "side-plank",
+    "table-row",
+    "door-row",
+    "sa-db-row",
+    "rear-fly",
+    "ytw",
+    "superman",
+    "bird-dog",
+    "db-curl",
+    "d-circuit-home",
+    "d-bike-setup"
+   ],
+   "params_used": [
+    "BMI_CN",
+    "SLEEP_ADULT",
+    "SED_ADULT_WHO",
+    "SED_ALL_CN",
+    "WATER_CN",
+    "PA_STEPS",
+    "EGG_CN",
+    "SALT_CN",
+    "LOW_NA_SALT_CAUTION",
+    "VEG_CN",
+    "FRUIT_CN",
+    "MILK_CN",
+    "MILK_PAGODA_CN",
+    "GRAIN_CN",
+    "ANIMAL_CN",
+    "ANIMAL_WEEK_CN",
+    "SOY_NUT_CN",
+    "OIL_CN",
+    "SUGAR_CN",
+    "NSS_WHO",
+    "ALCOHOL_WHO",
+    "ALCOHOL_CN"
+   ],
+   "params_related": [
+    "PA_ADULT_AEROBIC",
+    "PA_ADULT_STRENGTH",
+    "SLEEP_BEDTIME_ADULT",
+    "SUGAR_WHO",
+    "FIBER_WHO",
+    "WAIST_CN",
+    "LOSS_REF"
+   ]
+  },
+  {
+   "file": "40-64岁-纯徒手版.md",
+   "name": "40-64岁-纯徒手版",
+   "audience": "adult",
+   "age": "a40",
+   "venue": "bw",
+   "for": "40–64 岁健康成年人",
+   "venue_note": "纯徒手，零器械",
+   "version": "v2.0",
+   "review": "在 18–39 岁版基础上调整，未经专业审核",
+   "figures": [
+    "wu-activate",
+    "wu-mobility",
+    "wu-greatest",
+    "wu-home-extra",
+    "st-a",
+    "st-b",
+    "st-wrist",
+    "st-c",
+    "wu-balance",
+    "squat",
+    "split-squat",
+    "split-squat-stool",
+    "bss",
+    "glute-bridge",
+    "hip-hinge-wall",
+    "sl-rdl",
+    "wall-sit",
+    "calf-raise",
+    "plank",
+    "dead-bug",
+    "pushup",
+    "pushup-ladder",
+    "pike-pushup",
+    "chair-dip",
+    "wall-angel",
+    "shoulder-tap",
+    "side-plank",
+    "table-row",
+    "door-row",
+    "towel-row",
+    "ytw",
+    "reverse-snow-angel",
+    "superman",
+    "bird-dog",
+    "towel-curl",
+    "d-cardio-low",
+    "d-circuit-bw"
+   ],
+   "params_used": [
+    "BMI_CN",
+    "SLEEP_ADULT",
+    "SED_ADULT_WHO",
+    "SED_ALL_CN",
+    "WATER_CN",
+    "PA_STEPS",
+    "EGG_CN",
+    "SALT_CN",
+    "LOW_NA_SALT_CAUTION",
+    "VEG_CN",
+    "FRUIT_CN",
+    "MILK_CN",
+    "MILK_PAGODA_CN",
+    "GRAIN_CN",
+    "ANIMAL_CN",
+    "ANIMAL_WEEK_CN",
+    "SOY_NUT_CN",
+    "OIL_CN",
+    "SUGAR_CN",
+    "NSS_WHO",
+    "ALCOHOL_WHO",
+    "ALCOHOL_CN"
+   ],
+   "params_related": [
+    "PA_ADULT_AEROBIC",
+    "PA_ADULT_STRENGTH",
+    "SLEEP_BEDTIME_ADULT",
+    "SUGAR_WHO",
+    "FIBER_WHO",
+    "WAIST_CN",
+    "LOSS_REF"
+   ]
+  },
+  {
+   "file": "65岁以上-椅子辅助版.md",
+   "name": "65岁以上-椅子辅助版",
+   "audience": "senior",
+   "age": "a65",
+   "venue": "chair",
+   "for": "65 岁以上、能独立行走的老年人",
+   "venue_note": "家里两把稳固的椅子 + 厨房台面 + 户外平路步行",
+   "version": "v2.0",
+   "review": "未经专业审核",
+   "figures": [
+    "a65-warmup",
+    "a65-cooldown",
+    "a65-01-sit-to-stand",
+    "a65-02-heel-raise",
+    "a65-03-side-leg-raise",
+    "a65-04-wall-pushup",
+    "a65-05-seated-row",
+    "a65-06-tandem-stand",
+    "a65-07-single-leg",
+    "a65-08-side-step",
+    "a65-09-heel-toe-walk",
+    "a65-10-step"
+   ],
+   "params_used": [
+    "PA_OLDER_BALANCE",
+    "FALL_ASSESS",
+    "ORAL_CHECK_OLDER",
+    "SLEEP_OLDER",
+    "SLEEP_BEDTIME_OLDER",
+    "PA_ADULT_AEROBIC",
+    "PA_OLDER_CN",
+    "WATER_OLDER",
+    "SED_OLDER_WHO",
+    "SED_ALL_CN",
+    "ORAL_BRUSH",
+    "MH_HOTLINE",
+    "PA_ADULT_STRENGTH",
+    "FALL_TRAIN",
+    "RT_SARCO",
+    "SALT_CN",
+    "OIL_CN",
+    "LOW_NA_SALT_CAUTION",
+    "MILK_CN",
+    "VEG_CN",
+    "FRUIT_CN",
+    "WHOLEGRAIN_CN",
+    "ALCOHOL_WHO",
+    "ALCOHOL_CN",
+    "BMI_80PLUS",
+    "PROTEIN_RNI_65",
+    "PROTEIN_SARCO"
+   ],
+   "params_related": []
+  },
+  {
+   "file": "13-17岁-纯徒手版.md",
+   "name": "13-17岁-纯徒手版",
+   "audience": "teen",
+   "age": "a13",
+   "venue": "bw",
+   "for": "初中生、高中生",
+   "venue_note": "纯徒手，零器械（家里或操场）",
+   "version": "v2.0",
+   "review": "未经专业审核",
+   "figures": [
+    "wu-a13-activate",
+    "st-a13-a",
+    "st-a13-b",
+    "st-a13-c",
+    "a13-jump",
+    "a13-jump-land",
+    "squat",
+    "split-squat",
+    "glute-bridge",
+    "a13-sl-rdl-wall",
+    "plank",
+    "dead-bug",
+    "pushup",
+    "pushup-ladder",
+    "a13-pike-high",
+    "wall-angel",
+    "shoulder-tap",
+    "side-plank",
+    "table-row",
+    "door-row",
+    "a13-bar-row",
+    "ytw",
+    "reverse-snow-angel",
+    "superman",
+    "bird-dog",
+    "a13-towel-row-seated"
+   ],
+   "params_used": [
+    "SPINE_SCREEN",
+    "PA_YOUTH_BONE",
+    "SLEEP_JUNIOR",
+    "SLEEP_SENIOR_HS",
+    "SLEEP_13_17",
+    "BEDTIME_JUNIOR",
+    "BEDTIME_SENIOR_HS",
+    "EYE_READ_40",
+    "PA_YOUTH_SED_CN",
+    "EYE_202020",
+    "HOMEWORK_BEDTIME",
+    "PA_YOUTH_MVPA",
+    "PA_SCHOOL_TOTAL",
+    "EYE_DAYLIGHT_60",
+    "PA_YOUTH_SCREEN_CN",
+    "PA_YOUTH_SCREEN_WHO",
+    "EYE_SCREEN_LEISURE",
+    "EYE_POSTURE",
+    "EYE_CHECK_SCHOOL",
+    "YOUTH_LINE",
+    "MH_HOTLINE",
+    "MILK_YOUTH_CN",
+    "BREAKFAST_YOUTH_CN",
+    "SSB_YOUTH_CN",
+    "WATER_11_13",
+    "WATER_14_17",
+    "ORAL_BRUSH",
+    "ORAL_CHECK_CHILD",
+    "ORAL_SEALANT"
+   ],
+   "params_related": []
+  },
+  {
+   "file": "6-12岁-户外与游戏版（家长版）.md",
+   "name": "6-12岁-户外与游戏版（家长版）",
+   "audience": "child",
+   "age": "a06",
+   "venue": "play",
+   "for": "小学生（由家长使用）",
+   "venue_note": "户外、家里、学校，不需要器械",
+   "version": "v2.0",
+   "review": "未经专业审核",
+   "figures": [],
+   "params_used": [
+    "PA_YOUTH_SCREEN_CN",
+    "EYE_SCREEN_LEISURE",
+    "BEDTIME_PRIMARY",
+    "SLEEP_PRIMARY",
+    "SLEEP_6_12",
+    "EYE_READ_40",
+    "HOMEWORK_BEDTIME",
+    "PA_YOUTH_SED_CN",
+    "EYE_202020",
+    "PA_YOUTH_MVPA",
+    "PA_YOUTH_BONE",
+    "PA_PRIMARY_OUTDOOR",
+    "PA_SCHOOL_TOTAL",
+    "EYE_DAYLIGHT_60",
+    "EYE_POSTURE",
+    "EYE_CHECK_SCHOOL",
+    "SPINE_SCREEN",
+    "PA_YOUTH_SCREEN_WHO",
+    "MH_HOTLINE",
+    "YOUTH_LINE",
+    "BREAKFAST_YOUTH_CN",
+    "MILK_YOUTH_CN",
+    "SALT_6_10",
+    "SSB_YOUTH_CN",
+    "WATER_6_10",
+    "WATER_11_13",
+    "ORAL_BRUSH",
+    "ORAL_BRUSH_HELP",
+    "ORAL_CHECK_CHILD",
+    "ORAL_SEALANT"
+   ],
+   "params_related": []
+  },
+  {
+   "file": "全家餐饮模板.md",
+   "name": "全家餐饮模板",
+   "audience": "family",
+   "age": "fam",
+   "venue": "meal",
+   "for": "全家（小学生、初高中生、成人、老人同桌吃饭）",
+   "venue_note": "家里的厨房",
+   "version": "v2.0",
+   "review": "未经专业审核",
+   "figures": [],
+   "params_used": [
+    "COMPFEED_WHO",
+    "LOW_NA_SALT_CAUTION",
+    "WHOLEGRAIN_CN",
+    "VEG_CN",
+    "FRUIT_CN",
+    "MILK_CN",
+    "SOY_NUT_CN",
+    "SALT_CN",
+    "SALT_6_10",
+    "OIL_CN",
+    "SUGAR_CN",
+    "MILK_PAGODA_CN",
+    "ANIMAL_CN",
+    "ANIMAL_WEEK_CN",
+    "EGG_CN"
+   ],
+   "params_related": [
+    "SALT_WHO",
+    "FIBER_WHO"
+   ]
+  }
+ ],
+ "documents": [
+  {
+   "file": "三餐菜谱手册.md"
+  }
+ ],
+ "figures": [
+  {
+   "id": "gym-smith-squat",
+   "title": "深蹲（史密斯机）",
+   "file": "img/gym-smith-squat.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-rdl",
+   "title": "罗马尼亚硬拉（哑铃）",
+   "file": "img/gym-rdl.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-leg-press",
+   "title": "腿举机",
+   "file": "img/gym-leg-press.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-leg-curl",
+   "title": "腿弯举",
+   "file": "img/gym-leg-curl.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-calf-raise",
+   "title": "站姿提踵",
+   "file": "img/gym-calf-raise.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-chest-press",
+   "title": "器械推胸（坐姿）",
+   "file": "img/gym-chest-press.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-incline-press",
+   "title": "上斜哑铃卧推",
+   "file": "img/gym-incline-press.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-seated-press",
+   "title": "坐姿哑铃肩推",
+   "file": "img/gym-seated-press.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-pushdown",
+   "title": "绳索下压",
+   "file": "img/gym-pushdown.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-lat-pulldown",
+   "title": "高位下拉",
+   "file": "img/gym-lat-pulldown.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-seated-row",
+   "title": "坐姿划船",
+   "file": "img/gym-seated-row.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-face-pull",
+   "title": "面拉",
+   "file": "img/gym-face-pull.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-goblet-squat",
+   "title": "高脚杯深蹲",
+   "file": "img/gym-goblet-squat.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-cs-row",
+   "title": "支撑划船（胸靠斜凳）",
+   "file": "img/gym-cs-row.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-standing-press",
+   "title": "哑铃推举（站姿）",
+   "file": "img/gym-standing-press.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-farmer-walk",
+   "title": "农夫行走",
+   "file": "img/gym-farmer-walk.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "gym-treadmill",
+   "title": "跑步机坡度快走",
+   "file": "img/gym-treadmill.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "squat",
+   "title": "徒手深蹲",
+   "file": "img/squat.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "split-squat",
+   "title": "原地分腿蹲",
+   "file": "img/split-squat.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "split-squat-stool",
+   "title": "分腿蹲第 2 级：后脚搭矮凳",
+   "file": "img/split-squat-stool.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "bss",
+   "title": "保加利亚分腿蹲",
+   "file": "img/bss.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "glute-bridge",
+   "title": "臀桥",
+   "file": "img/glute-bridge.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "hip-hinge-wall",
+   "title": "先学屈髋",
+   "file": "img/hip-hinge-wall.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "sl-rdl",
+   "title": "单腿罗马尼亚硬拉",
+   "file": "img/sl-rdl.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wall-sit",
+   "title": "靠墙静蹲",
+   "file": "img/wall-sit.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "calf-raise",
+   "title": "提踵",
+   "file": "img/calf-raise.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "plank",
+   "title": "平板支撑",
+   "file": "img/plank.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "side-plank",
+   "title": "侧撑",
+   "file": "img/side-plank.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "dead-bug",
+   "title": "死虫式",
+   "file": "img/dead-bug.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "superman",
+   "title": "超人式",
+   "file": "img/superman.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "bird-dog",
+   "title": "鸟狗式",
+   "file": "img/bird-dog.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "a65-01-sit-to-stand",
+   "title": "坐站起",
+   "file": "img/a65-01-sit-to-stand.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-02-heel-raise",
+   "title": "扶椅踮脚",
+   "file": "img/a65-02-heel-raise.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-03-side-leg-raise",
+   "title": "扶椅侧抬腿",
+   "file": "img/a65-03-side-leg-raise.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-04-wall-pushup",
+   "title": "扶墙俯卧撑",
+   "file": "img/a65-04-wall-pushup.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-05-seated-row",
+   "title": "坐姿夹背划船",
+   "file": "img/a65-05-seated-row.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-06-tandem-stand",
+   "title": "扶椅前后脚站",
+   "file": "img/a65-06-tandem-stand.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-07-single-leg",
+   "title": "扶椅单腿站",
+   "file": "img/a65-07-single-leg.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-08-side-step",
+   "title": "扶台面侧向走",
+   "file": "img/a65-08-side-step.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-09-heel-toe-walk",
+   "title": "扶台面脚跟脚尖走",
+   "file": "img/a65-09-heel-toe-walk.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-10-step",
+   "title": "扶扶手上下一级台阶",
+   "file": "img/a65-10-step.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-warmup",
+   "title": "热身：先坐后站",
+   "file": "img/a65-warmup.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a65-cooldown",
+   "title": "整理：拉伸与数呼吸",
+   "file": "img/a65-cooldown.svg",
+   "used_by": [
+    "65岁以上-椅子辅助版"
+   ]
+  },
+  {
+   "id": "a13-jump",
+   "title": "跳跃组",
+   "file": "img/a13-jump.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "a13-jump-land",
+   "title": "跳跃组：落地定住",
+   "file": "img/a13-jump-land.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "a13-sl-rdl-wall",
+   "title": "扶墙单腿硬拉",
+   "file": "img/a13-sl-rdl-wall.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "a13-pike-high",
+   "title": "高位派克俯卧撑",
+   "file": "img/a13-pike-high.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "a13-bar-row",
+   "title": "操场低单杠斜身引体",
+   "file": "img/a13-bar-row.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "a13-towel-row-seated",
+   "title": "坐姿毛巾划船",
+   "file": "img/a13-towel-row-seated.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "d-cardio-low",
+   "title": "低冲击有氧 6 个动作",
+   "file": "img/d-cardio-low.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "d-circuit-bw",
+   "title": "全身循环（桌下 / 门框划船）",
+   "file": "img/d-circuit-bw.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "d-circuit-home",
+   "title": "全身循环（单臂哑铃划船）",
+   "file": "img/d-circuit-home.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "40-64岁-居家版"
+   ]
+  },
+  {
+   "id": "d-bike-setup",
+   "title": "动感单车调车",
+   "file": "img/d-bike-setup.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "40-64岁-居家版"
+   ]
+  },
+  {
+   "id": "d-jump-land",
+   "title": "跳跃落地",
+   "file": "img/d-jump-land.svg",
+   "used_by": [
+    "18-39岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "pushup",
+   "title": "俯卧撑",
+   "file": "img/pushup.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "pushup-ladder",
+   "title": "俯卧撑难度阶梯",
+   "file": "img/pushup-ladder.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "pike-pushup",
+   "title": "派克俯卧撑",
+   "file": "img/pike-pushup.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "chair-dip",
+   "title": "椅上臂屈伸",
+   "file": "img/chair-dip.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wall-angel",
+   "title": "墙面天使",
+   "file": "img/wall-angel.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "shoulder-tap",
+   "title": "平板肩点",
+   "file": "img/shoulder-tap.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "db-shoulder-press",
+   "title": "哑铃肩推",
+   "file": "img/db-shoulder-press.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "40-64岁-居家版"
+   ]
+  },
+  {
+   "id": "lateral-raise",
+   "title": "侧平举",
+   "file": "img/lateral-raise.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版"
+   ]
+  },
+  {
+   "id": "table-row",
+   "title": "桌下反向划船",
+   "file": "img/table-row.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "door-row",
+   "title": "门框划船",
+   "file": "img/door-row.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "towel-row",
+   "title": "毛巾自阻划船（等长）",
+   "file": "img/towel-row.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "sa-db-row",
+   "title": "单臂哑铃划船",
+   "file": "img/sa-db-row.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版"
+   ]
+  },
+  {
+   "id": "rear-fly",
+   "title": "俯身反向飞鸟",
+   "file": "img/rear-fly.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "40-64岁-居家版"
+   ]
+  },
+  {
+   "id": "ytw",
+   "title": "俯卧 YTW",
+   "file": "img/ytw.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "reverse-snow-angel",
+   "title": "反向雪天使",
+   "file": "img/reverse-snow-angel.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版",
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "db-curl",
+   "title": "哑铃弯举",
+   "file": "img/db-curl.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版"
+   ]
+  },
+  {
+   "id": "towel-curl",
+   "title": "毛巾自阻弯举",
+   "file": "img/towel-curl.svg",
+   "used_by": [
+    "18-39岁-纯徒手版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wu-activate",
+   "title": "动态激活：颈部侧屈、肩绕环、扩胸 + 交叉",
+   "file": "img/wu-activate.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wu-mobility",
+   "title": "动态激活：猫牛式、髋绕环、前后摆腿",
+   "file": "img/wu-mobility.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wu-mobility-gym",
+   "title": "动态激活：躯干旋转、猫牛式、髋绕环、摆腿（健身房版）",
+   "file": "img/wu-mobility-gym.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "wu-greatest",
+   "title": "世界最伟大的拉伸",
+   "file": "img/wu-greatest.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wu-gym-extra",
+   "title": "健身房版专项热身：绳索外旋、肩胛下拉",
+   "file": "img/wu-gym-extra.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "wu-home-extra",
+   "title": "侧向摆腿、空手肩外旋",
+   "file": "img/wu-home-extra.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wu-balance",
+   "title": "刷牙时单腿站（40–64 岁）",
+   "file": "img/wu-balance.svg",
+   "used_by": [
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "st-a",
+   "title": "A 日拉伸",
+   "file": "img/st-a.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "st-b",
+   "title": "B 日拉伸",
+   "file": "img/st-b.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "st-wrist",
+   "title": "B 日拉伸：手腕",
+   "file": "img/st-wrist.svg",
+   "used_by": [
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "st-neck",
+   "title": "B 日拉伸：颈侧",
+   "file": "img/st-neck.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "40-64岁-健身房版"
+   ]
+  },
+  {
+   "id": "st-c",
+   "title": "C 日拉伸",
+   "file": "img/st-c.svg",
+   "used_by": [
+    "18-39岁-健身房版",
+    "18-39岁-居家版",
+    "18-39岁-纯徒手版",
+    "40-64岁-健身房版",
+    "40-64岁-居家版",
+    "40-64岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "wu-a13-activate",
+   "title": "13–17 岁动态激活",
+   "file": "img/wu-a13-activate.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "st-a13-a",
+   "title": "13–17 岁 A 日拉伸",
+   "file": "img/st-a13-a.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "st-a13-b",
+   "title": "13–17 岁 B 日拉伸",
+   "file": "img/st-a13-b.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  },
+  {
+   "id": "st-a13-c",
+   "title": "13–17 岁 C 日拉伸",
+   "file": "img/st-a13-c.svg",
+   "used_by": [
+    "13-17岁-纯徒手版"
+   ]
+  }
+ ],
+ "params": [
+  {
+   "id": "PA_YOUTH_MVPA",
+   "meaning": "儿童青少年每日活动量",
+   "value": "平均每天至少 60 分钟中高强度身体活动",
+   "short": "每天 60 分钟",
+   "applies_to": "a06、a13",
+   "source": "WHO 身体活动和久坐行为指南（2020）；中国人群身体活动指南（2021）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_YOUTH_BONE",
+   "meaning": "儿童青少年强化肌肉骨骼",
+   "value": "每周至少 3 天高强度有氧活动和强化肌肉骨骼的活动",
+   "short": "每周至少 3 天",
+   "applies_to": "a06、a13",
+   "source": "WHO 身体活动和久坐行为指南（2020）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_YOUTH_SCREEN_CN",
+   "meaning": "儿童青少年视屏时间",
+   "value": "视屏时间每天少于 2 小时",
+   "short": "每天少于 2 小时",
+   "applies_to": "a06、a13",
+   "source": "中国人群身体活动指南（2021）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_YOUTH_SED_CN",
+   "meaning": "儿童青少年久坐",
+   "value": "每次静态行为不超过 1 小时",
+   "short": "每次不超过 1 小时",
+   "applies_to": "a06、a13",
+   "source": "中国人群身体活动指南（2021）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_YOUTH_SCREEN_WHO",
+   "meaning": "儿童青少年娱乐屏幕（WHO）",
+   "value": "限制久坐时间，特别是娱乐性屏幕时间",
+   "short": "限制娱乐性屏幕",
+   "applies_to": "a06、a13",
+   "source": "WHO 身体活动和久坐行为指南（2020）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_SCHOOL_TOTAL",
+   "meaning": "中小学生综合体育活动",
+   "value": "中小学生每天综合体育活动时间不低于 2 小时",
+   "short": "每天不低于 2 小时",
+   "applies_to": "a06、a13",
+   "source": "儿童青少年\"五健\"促进行动计划（2026—2030 年），国卫妇幼发〔2025〕21 号；全民健身计划（2026—2030 年），国务院，国发〔2026〕26 号，2026-07-19（https://www.gov.cn/zhengce/content/202607/content_7076420.htm）",
+   "verified": "✅"
+  },
+  {
+   "id": "PA_PRIMARY_OUTDOOR",
+   "meaning": "小学生户外活动",
+   "value": "保障小学生每天 2 小时户外活动时间",
+   "short": "每天户外 2 小时",
+   "applies_to": "a06",
+   "source": "关于科学保护儿童远视储备量的通知，教体艺厅函〔2025〕40 号；教育部办公厅等，2025-10-28 成文（http://www.moe.gov.cn/srcsite/A17/moe_943/s3285/202511/t20251107_1419599.html）",
+   "verified": "✅"
+  },
+  {
+   "id": "EYE_202020",
+   "meaning": "20-20-20 用眼法则",
+   "value": "每次近距离用眼 20 分钟，抬头远眺 20 英尺（约 6 米）外不少于 20 秒",
+   "short": "20-20-20",
+   "applies_to": "a06、a13",
+   "source": "关于科学保护儿童远视储备量的通知，教体艺厅函〔2025〕40 号，2025-10-28（http://www.moe.gov.cn/srcsite/A17/moe_943/s3285/202511/t20251107_1419599.html）",
+   "verified": "✅"
+  },
+  {
+   "id": "PA_ADULT_AEROBIC",
+   "meaning": "成人有氧活动量",
+   "value": "每周 150–300 分钟中等强度，或 75–150 分钟高强度有氧活动",
+   "short": "每周 150–300 分钟中等强度",
+   "applies_to": "a18、a40、a65",
+   "source": "WHO 身体活动和久坐行为指南（2020）；中国人群身体活动指南（2021）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_ADULT_STRENGTH",
+   "meaning": "成人肌力练习",
+   "value": "每周至少 2 天肌肉力量练习",
+   "short": "每周至少 2 天",
+   "applies_to": "a18、a40、a65",
+   "source": "WHO 身体活动和久坐行为指南（2020）；中国人群身体活动指南（2021）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_OLDER_BALANCE",
+   "meaning": "老年人平衡和力量",
+   "value": "每周至少 3 天多成分身体活动，以功能性平衡和力量训练为主",
+   "short": "每周至少 3 天平衡和力量",
+   "applies_to": "a65",
+   "source": "WHO 身体活动和久坐行为指南（2020）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_OLDER_CN",
+   "meaning": "老年人做不到推荐量时",
+   "value": "做不到 150 分钟，也要尽量多动",
+   "short": "尽量多动",
+   "applies_to": "a65",
+   "source": "中国人群身体活动指南（2021）",
+   "verified": "☑️"
+  },
+  {
+   "id": "PA_STEPS",
+   "meaning": "成人每日步数",
+   "value": "每天 6000–10000 步",
+   "short": "6000–10000 步",
+   "applies_to": "a18、a40",
+   "source": "健康中国行动（2019—2030 年）",
+   "verified": "✅"
+  },
+  {
+   "id": "FALL_ASSESS",
+   "meaning": "老年人跌倒风险评估",
+   "value": "每年至少做一次跌倒风险评估；高风险者 1–3 个月内复评",
+   "short": "每年至少评估一次",
+   "applies_to": "a65",
+   "source": "WS/T 887—2026《社区老年人跌倒预防控制技术标准》",
+   "verified": "✅"
+  },
+  {
+   "id": "FALL_TRAIN",
+   "meaning": "跌倒预防措施",
+   "value": "做平衡、力量、太极等训练，并做居家适老化改造",
+   "short": "平衡、力量、太极训练",
+   "applies_to": "a65",
+   "source": "WS/T 887—2026《社区老年人跌倒预防控制技术标准》",
+   "verified": "✅"
+  },
+  {
+   "id": "SED_ADULT_WHO",
+   "meaning": "成人久坐（WHO）",
+   "value": "成年人应限制久坐时间；用任何强度（包括低强度）的身体活动替代久坐，都有益于健康",
+   "short": "少坐，动一动都有益",
+   "applies_to": "a18、a40",
+   "source": "WHO 身体活动和久坐行为指南，WHO，2020-11（NCBI Bookshelf NBK566048；BJSM 2020;54:1451）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SED_OLDER_WHO",
+   "meaning": "老年人久坐（WHO）",
+   "value": "老年人应限制久坐时间；用任何强度（包括低强度）的身体活动替代久坐，都有益于健康",
+   "short": "少坐，动一动都有益",
+   "applies_to": "a65",
+   "source": "WHO 身体活动和久坐行为指南，WHO，2020-11（NCBI Bookshelf NBK566048；BJSM 2020;54:1451）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SED_ALL_CN",
+   "meaning": "减少静态行为（中国）",
+   "value": "减少静态行为，每天保持身体活跃状态",
+   "short": "减少静态行为",
+   "applies_to": "a18、a40、a65",
+   "source": "中国人群身体活动指南（2021）总则，国家卫健委疾控局指导编制，2021-12（《中国公共卫生》2022;38(2)）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SLEEP_PRIMARY",
+   "meaning": "小学生睡眠",
+   "value": "小学生每天睡眠不少于 10 小时",
+   "short": "不少于 10 小时",
+   "applies_to": "a06",
+   "source": "健康中国行动（2019—2030 年）",
+   "verified": "✅"
+  },
+  {
+   "id": "SLEEP_6_12",
+   "meaning": "6–12 岁睡眠",
+   "value": "6–12 岁每天睡 9–12 小时",
+   "short": "9–12 小时",
+   "applies_to": "a06",
+   "source": "体重管理指导原则（2024 年版）",
+   "verified": "✅"
+  },
+  {
+   "id": "SLEEP_JUNIOR",
+   "meaning": "初中生睡眠",
+   "value": "初中生每天睡眠不少于 9 小时",
+   "short": "不少于 9 小时",
+   "applies_to": "a13",
+   "source": "健康中国行动（2019—2030 年）",
+   "verified": "✅"
+  },
+  {
+   "id": "SLEEP_SENIOR_HS",
+   "meaning": "高中生睡眠",
+   "value": "高中生每天睡眠不少于 8 小时",
+   "short": "不少于 8 小时",
+   "applies_to": "a13",
+   "source": "健康中国行动（2019—2030 年）",
+   "verified": "✅"
+  },
+  {
+   "id": "SLEEP_13_17",
+   "meaning": "13–17 岁睡眠",
+   "value": "13–17 岁每天睡 8–10 小时",
+   "short": "8–10 小时",
+   "applies_to": "a13",
+   "source": "体重管理指导原则（2024 年版）",
+   "verified": "✅"
+  },
+  {
+   "id": "SLEEP_ADULT",
+   "meaning": "成人睡眠",
+   "value": "成人每天睡 7–8 小时",
+   "short": "7–8 小时",
+   "applies_to": "a18、a40",
+   "source": "健康中国行动（2019—2030 年）；睡眠健康核心信息及释义（2025）",
+   "verified": "✅ ☑️"
+  },
+  {
+   "id": "SLEEP_BEDTIME_ADULT",
+   "meaning": "成人入睡时间",
+   "value": "建议 22–23 点入睡",
+   "short": "22–23 点入睡",
+   "applies_to": "a18、a40",
+   "source": "睡眠健康核心信息及释义（2025）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SLEEP_OLDER",
+   "meaning": "老年人睡眠",
+   "value": "老年人每天睡 6–7 小时",
+   "short": "6–7 小时",
+   "applies_to": "a65",
+   "source": "睡眠健康核心信息及释义（2025）；全国爱卫办，2025-03（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202504/t20250417_6901525.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SLEEP_BEDTIME_OLDER",
+   "meaning": "老年人作息",
+   "value": "老年人推荐晚上 10–11 时入睡，早晨 5–6 时起床",
+   "short": "22–23 点睡、5–6 点起",
+   "applies_to": "a65",
+   "source": "睡眠健康核心信息及释义，全国爱卫办，2025-03（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202504/t20250417_6901525.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "BEDTIME_PRIMARY",
+   "meaning": "小学生就寝",
+   "value": "小学生就寝时间一般不晚于 21:20",
+   "short": "不晚于 21:20",
+   "applies_to": "a06",
+   "source": "关于进一步加强中小学生睡眠管理工作的通知，教育部办公厅，2021-03-30，教基厅函〔2021〕11 号（http://www.moe.gov.cn/srcsite/A06/s3321/202104/t20210401_523901.html）",
+   "verified": "✅"
+  },
+  {
+   "id": "BEDTIME_JUNIOR",
+   "meaning": "初中生就寝",
+   "value": "初中生就寝时间一般不晚于 22:00",
+   "short": "不晚于 22:00",
+   "applies_to": "a13",
+   "source": "关于进一步加强中小学生睡眠管理工作的通知，教育部办公厅，2021-03-30，教基厅函〔2021〕11 号（http://www.moe.gov.cn/srcsite/A06/s3321/202104/t20210401_523901.html）",
+   "verified": "✅"
+  },
+  {
+   "id": "BEDTIME_SENIOR_HS",
+   "meaning": "高中生就寝",
+   "value": "高中生就寝时间一般不晚于 23:00",
+   "short": "不晚于 23:00",
+   "applies_to": "a13",
+   "source": "关于进一步加强中小学生睡眠管理工作的通知，教育部办公厅，2021-03-30，教基厅函〔2021〕11 号（http://www.moe.gov.cn/srcsite/A06/s3321/202104/t20210401_523901.html）",
+   "verified": "✅"
+  },
+  {
+   "id": "HOMEWORK_BEDTIME",
+   "meaning": "作业与就寝",
+   "value": "个别学生经努力到就寝时间仍未完成作业的，家长应督促按时就寝不熬夜，确保充足睡眠",
+   "short": "按时就寝不熬夜",
+   "applies_to": "a06、a13",
+   "source": "关于进一步加强中小学生睡眠管理工作的通知，教育部办公厅，2021-03-30，教基厅函〔2021〕11 号（http://www.moe.gov.cn/srcsite/A06/s3321/202104/t20210401_523901.html）",
+   "verified": "✅"
+  },
+  {
+   "id": "SALT_CN",
+   "meaning": "盐（中国）",
+   "value": "成人每天食盐不超过 5g",
+   "short": "≤ 5g",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm；内蒙古自治区卫健委转载 https://wjw.nmg.gov.cn/xwzx/jkzs/tw/202206/t20220616_2072361.html）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SALT_WHO",
+   "meaning": "盐（WHO）",
+   "value": "成人每天食盐少于 5g（钠少于 2g）",
+   "short": "< 5g",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "WHO 健康饮食事实清单（2026-01）；钠摄入指南（2012）",
+   "verified": "✅"
+  },
+  {
+   "id": "OIL_CN",
+   "meaning": "烹调油",
+   "value": "每天烹调油 25–30g",
+   "short": "25–30g",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm；内蒙古自治区卫健委转载 https://wjw.nmg.gov.cn/xwzx/jkzs/tw/202206/t20220616_2072361.html）；健康中国行动（2019—2030 年）",
+   "verified": "☑️ ✅"
+  },
+  {
+   "id": "SUGAR_CN",
+   "meaning": "添加糖（中国）",
+   "value": "添加糖每天不超过 50g，最好少于 25g",
+   "short": "≤ 50g，最好 < 25g",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SUGAR_WHO",
+   "meaning": "游离糖（WHO）",
+   "value": "游离糖少于总能量的 10%（约 50g），少于 5% 有额外益处",
+   "short": "< 10% 能量",
+   "applies_to": "a18、a40、a65",
+   "source": "WHO 糖摄入指南（2015）",
+   "verified": "✅"
+  },
+  {
+   "id": "VEG_CN",
+   "meaning": "蔬菜",
+   "value": "每天蔬菜至少 300g，深色蔬菜占一半",
+   "short": "≥ 300g",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "FRUIT_CN",
+   "meaning": "水果",
+   "value": "每天水果 200–350g",
+   "short": "200–350g",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "MILK_CN",
+   "meaning": "奶类",
+   "value": "每天奶类至少 300ml",
+   "short": "≥ 300ml",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "FIBER_WHO",
+   "meaning": "膳食纤维",
+   "value": "10 岁以上每天膳食纤维至少 25g",
+   "short": "≥ 25g",
+   "applies_to": "a13、a18、a40、a65、fam",
+   "source": "WHO 健康饮食事实清单（2026-01）",
+   "verified": "✅"
+  },
+  {
+   "id": "ALCOHOL_WHO",
+   "meaning": "饮酒（WHO）",
+   "value": "没有对健康安全的饮酒量",
+   "short": "没有安全饮酒量",
+   "applies_to": "a18、a40、a65",
+   "source": "WHO 酒精事实清单（2024）；WHO 欧洲区域办事处声明（2023）",
+   "verified": "✅"
+  },
+  {
+   "id": "ALCOHOL_CN",
+   "meaning": "饮酒（中国）",
+   "value": "成人如饮酒，每天酒精不超过 15g",
+   "short": "酒精 ≤ 15g",
+   "applies_to": "a18、a40、a65",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "NSS_WHO",
+   "meaning": "代糖",
+   "value": "不建议用代糖（非糖甜味剂）来控制体重或降低慢性病风险（有糖尿病的人除外；有条件推荐）",
+   "short": "不用代糖控体重",
+   "applies_to": "a18、a40、a65",
+   "source": "WHO 非糖甜味剂指南（2023）；WHO 新闻稿（2023-05-15）",
+   "verified": "✅"
+  },
+  {
+   "id": "LOW_NA_SALT_CAUTION",
+   "meaning": "低钠盐的适用范围",
+   "value": "WHO 建议成人如果用盐，可以换成含钾的低钠盐（有条件推荐）；但不适用于孕妇、儿童，也不适用于肾功能受损或其他可能影响排钾的人",
+   "short": "孕妇、儿童、肾功能受损或排钾受影响者不适用",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "WHO 低钠盐替代品指南（2025）；WHO 发布会材料（cdn.who.int）",
+   "verified": "✅"
+  },
+  {
+   "id": "WHOLEGRAIN_CN",
+   "meaning": "全谷物和杂豆",
+   "value": "每天全谷物和杂豆 50–150g",
+   "short": "50–150g",
+   "applies_to": "a18、a40、a65、fam",
+   "source": "中国居民膳食指南（2022）（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "COMPFEED_WHO",
+   "meaning": "6–23 月龄辅食禁忌",
+   "value": "不吃高糖、高盐和含反式脂肪的食物，不喝含糖饮料，不用代糖",
+   "short": "不吃高糖、高盐食物",
+   "applies_to": "fam",
+   "source": "WHO 6–23 月龄婴幼儿辅食喂养指南（2023）",
+   "verified": "☑️"
+  },
+  {
+   "id": "GRAIN_CN",
+   "meaning": "谷薯类",
+   "value": "每天谷类 200–300g，其中全谷物和杂豆类 50–150g；薯类 50–100g",
+   "short": "谷类 200–300g",
+   "applies_to": "a18、a40、fam",
+   "source": "中国居民膳食指南（2022）准则一（福建省卫健委转载）",
+   "verified": "☑️"
+  },
+  {
+   "id": "ANIMAL_CN",
+   "meaning": "鱼禽蛋肉合计",
+   "value": "鱼、禽、蛋类和瘦肉摄入要适量，平均每天 120–200g",
+   "short": "每天 120–200g",
+   "applies_to": "a18、a40、fam",
+   "source": "中国居民膳食指南（2022）准则四，中国营养学会（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "ANIMAL_WEEK_CN",
+   "meaning": "鱼、蛋、畜禽肉每周量",
+   "value": "每周最好吃鱼 2 次或 300–500g，蛋类 300–350g，畜禽肉 300–500g",
+   "short": "鱼每周 2 次",
+   "applies_to": "a18、a40、fam",
+   "source": "中国居民膳食指南（2022）准则四，中国营养学会（福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "EGG_CN",
+   "meaning": "鸡蛋",
+   "value": "每天 1 个鸡蛋（相当于 50g 左右），吃鸡蛋不能丢弃蛋黄",
+   "short": "每天 1 个",
+   "applies_to": "a18、a40、fam",
+   "source": "中国居民平衡膳食宝塔（2022）图示修订和解析说明，中国营养学会（内蒙古自治区卫健委转载 https://wjw.nmg.gov.cn/xwzx/jkzs/tw/202206/t20220616_2072361.html）",
+   "verified": "☑️"
+  },
+  {
+   "id": "MILK_PAGODA_CN",
+   "meaning": "宝塔奶量区间",
+   "value": "奶及奶制品每天 300–500g",
+   "short": "300–500g",
+   "applies_to": "a18、a40、fam",
+   "source": "中国居民平衡膳食宝塔（2022），中国营养学会（长治市卫健委转载 https://wjw.changzhi.gov.cn/zwfw/jkzx/202205/t20220520_2525802.html）",
+   "verified": "☑️"
+  },
+  {
+   "id": "SOY_NUT_CN",
+   "meaning": "大豆和坚果",
+   "value": "大豆和坚果每天共 25–35g；坚果每周 70g 左右",
+   "short": "25–35g",
+   "applies_to": "a18、a40、fam",
+   "source": "中国居民平衡膳食宝塔（2022）解析说明（内蒙古卫健委转载）",
+   "verified": "☑️"
+  },
+  {
+   "id": "WATER_CN",
+   "meaning": "成人饮水量",
+   "value": "温和气候下，低身体活动水平成年男性每天喝水 1700ml，成年女性每天喝水 1500ml；少量多次",
+   "short": "男 1700ml、女 1500ml",
+   "applies_to": "a18、a40、fam",
+   "source": "中国居民膳食指南（2022）准则六，中国营养学会，2022-04（湖北省卫健委转载 https://wjw.hubei.gov.cn/bmdt/jkhb/spyy/202205/t20220520_4135831.shtml；福建省卫健委转载 https://wjw.fujian.gov.cn/ztzl/jkjy/jkzgxd/202206/t20220615_5930367.htm）",
+   "verified": "☑️"
+  },
+  {
+   "id": "MILK_YOUTH_CN",
+   "meaning": "学龄儿童奶量",
+   "value": "天天喝奶，每天 300ml 及以上液态奶或相当量的奶制品",
+   "short": "≥300ml",
+   "applies_to": "a06、a13、fam",
+   "source": "中国学龄儿童膳食指南（2022），中国营养学会，2022-05（北京市西城区政府转载 https://www.bjxch.gov.cn/zt/kpzc/xxxq/pnidpv915625.html）；儿童青少年肥胖食养指南（2024 年版），国家卫健委办公厅（nhc.gov.cn PDF 原句\"学龄儿童（6～17 岁）每天摄入 300mL 以上或相当量的奶及奶制品\" https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128961_34845.pdf）",
+   "verified": "☑️ ✅"
+  },
+  {
+   "id": "SSB_YOUTH_CN",
+   "meaning": "学龄儿童饮料",
+   "value": "足量饮水，首选白水；不喝或少喝含糖饮料，更不能用含糖饮料代替水",
+   "short": "不喝含糖饮料",
+   "applies_to": "a06、a13",
+   "source": "中国学龄儿童膳食指南（2022）（北京市西城区政府转载 https://www.bjxch.gov.cn/zt/kpzc/xxxq/pnidpv915625.html）",
+   "verified": "☑️"
+  },
+  {
+   "id": "BREAKFAST_YOUTH_CN",
+   "meaning": "学龄儿童早餐",
+   "value": "一日三餐定时定量；早餐应包括谷薯类、蔬菜水果、动物性食物、奶类大豆和坚果等四类食物中的三类及以上",
+   "short": "早餐四类里有三类",
+   "applies_to": "a06、a13",
+   "source": "中国学龄儿童膳食指南（2022）（北京市西城区政府转载 https://www.bjxch.gov.cn/zt/kpzc/xxxq/pnidpv915625.html）",
+   "verified": "☑️"
+  },
+  {
+   "id": "WATER_6_10",
+   "meaning": "6–10 岁饮水",
+   "value": "6–10 岁儿童每天饮水 800–1000ml",
+   "short": "800–1000ml",
+   "applies_to": "a06、fam",
+   "source": "儿童青少年肥胖食养指南（2024 年版）附录表 1.1\"正常体重儿童青少年各类食物建议摄入量\"，国家卫健委办公厅（nhc.gov.cn PDF https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128961_34845.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "WATER_11_13",
+   "meaning": "11–13 岁饮水",
+   "value": "11–13 岁儿童每天饮水 1100–1300ml",
+   "short": "1100–1300ml",
+   "applies_to": "a06、a13、fam",
+   "source": "儿童青少年肥胖食养指南（2024 年版）附录表 1.1\"正常体重儿童青少年各类食物建议摄入量\"，国家卫健委办公厅（nhc.gov.cn PDF https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128961_34845.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "WATER_14_17",
+   "meaning": "14–17 岁饮水",
+   "value": "14–17 岁青少年每天饮水 1200–1400ml",
+   "short": "1200–1400ml",
+   "applies_to": "a13、fam",
+   "source": "儿童青少年肥胖食养指南（2024 年版）附录表 1.1\"正常体重儿童青少年各类食物建议摄入量\"，国家卫健委办公厅（nhc.gov.cn PDF https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128961_34845.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "SALT_6_10",
+   "meaning": "6–10 岁食盐",
+   "value": "6–10 岁儿童每天食盐少于 4g",
+   "short": "<4g",
+   "applies_to": "a06、fam",
+   "source": "儿童青少年肥胖食养指南（2024 年版）附录表 1.1\"正常体重儿童青少年各类食物建议摄入量\"，国家卫健委办公厅（nhc.gov.cn PDF https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128961_34845.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "BMI_CN",
+   "meaning": "成人 BMI 切点",
+   "value": "成人 BMI 24.0–27.9 为超重，28.0 及以上为肥胖",
+   "short": "BMI ≥ 28",
+   "applies_to": "a18、a40、a65",
+   "source": "体重管理指导原则（2024 年版），国卫办医急函〔2024〕469 号",
+   "verified": "✅"
+  },
+  {
+   "id": "WAIST_CN",
+   "meaning": "中心型肥胖",
+   "value": "腰围男性 ≥ 90cm、女性 ≥ 85cm 为中心型肥胖",
+   "short": "男 ≥ 90cm、女 ≥ 85cm",
+   "applies_to": "a18、a40",
+   "source": "体重管理指导原则（2024 年版），国卫办医急函〔2024〕469 号",
+   "verified": "✅"
+  },
+  {
+   "id": "BMI_80PLUS",
+   "meaning": "80 岁以上 BMI",
+   "value": "80 岁及以上老年人适宜 BMI 为 22.0–26.9",
+   "short": "22.0–26.9",
+   "applies_to": "a65",
+   "source": "WS/T 868—2025《高龄老年人体质指数适宜范围与体重管理标准》",
+   "verified": "✅"
+  },
+  {
+   "id": "LOSS_REF",
+   "meaning": "减重推荐区间",
+   "value": "6 个月减重 5%–15%，每周 0.5–1kg，每天少摄入 500–1000 kcal",
+   "short": "每周 0.5–1kg",
+   "applies_to": "a18、a40",
+   "source": "体重管理指导原则（2024 年版）",
+   "verified": "✅"
+  },
+  {
+   "id": "PROTEIN_SARCO",
+   "meaning": "肌少症人群蛋白质",
+   "value": "肌少症人群每天蛋白质 1.2–1.5g/kg 体重，每餐 20–25g",
+   "short": "每餐 20–25g",
+   "applies_to": "a65",
+   "source": "成人肌少症食养指南（2026 年版）",
+   "verified": "✅"
+  },
+  {
+   "id": "RT_SARCO",
+   "meaning": "肌少症人群抗阻运动",
+   "value": "肌少症人群抗阻运动每周 2–3 次，每次 30–60 分钟",
+   "short": "每周 2–3 次",
+   "applies_to": "a65",
+   "source": "成人肌少症食养指南（2026 年版）",
+   "verified": "✅"
+  },
+  {
+   "id": "WATER_OLDER",
+   "meaning": "老年人饮水",
+   "value": "主动、少量多次饮水，推荐每日饮水量 1.5–1.7L，以温热白开水为主",
+   "short": "1.5–1.7L",
+   "applies_to": "a65、fam",
+   "source": "WS/T 556—2017《老年人膳食指导》5.6，原国家卫生和计划生育委员会，2017-08-01 发布、2018-02-01 实施（nhc.gov.cn PDF https://www.nhc.gov.cn/wjw/yingyang/201708/bdceab829b3b4f539d5e2234d3b27281/files/1739783531936_97495.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "PROTEIN_RNI_65",
+   "meaning": "65 岁以上蛋白质推荐量",
+   "value": "65 岁及以上老年人蛋白质推荐摄入量每天每公斤体重 1.17g",
+   "short": "1.17g/kg",
+   "applies_to": "a65",
+   "source": "成人肌少症食养指南（2026 年版），国家卫健委，2026-04（引《中国居民膳食营养素参考摄入量（2023 版）》；nhc.gov.cn PDF https://www.nhc.gov.cn/sps/c100087/202604/a69d2fce21e040dc96cbc40b923a06d3/files/附件5.成人肌少症食养指南（2026年版）.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "MILK_OLDER",
+   "meaning": "老年人奶量",
+   "value": "每日饮用 300–400ml 牛奶",
+   "short": "300–400ml",
+   "applies_to": "a65",
+   "source": "中国老年人膳食指南（2022），中国营养学会（重庆市疾控中心转载 https://www.cqcdc.org/index.php?a=shows&catid=252&id=2651）",
+   "verified": "⚠️"
+  },
+  {
+   "id": "ANIMAL_OLDER",
+   "meaning": "老年人动物性食物",
+   "value": "每天平均 120–150g，其中鱼 40–50g、畜禽肉 40–50g、蛋类 40–50g",
+   "short": "每天 120–150g",
+   "applies_to": "a65",
+   "source": "中国老年人膳食指南（2022），中国营养学会（重庆市疾控中心转载 https://www.cqcdc.org/index.php?a=shows&catid=252&id=2651）",
+   "verified": "⚠️"
+  },
+  {
+   "id": "MH_HOTLINE",
+   "meaning": "全国统一心理援助热线",
+   "value": "全国统一心理援助热线 12356",
+   "short": "12356",
+   "applies_to": "a06、a13、a65",
+   "source": "国家卫生健康委关于应用\"12356\"全国统一心理援助热线电话号码的通知，国卫医政函〔2024〕259 号，国家卫生健康委，2024-12-06（中国政府网政策文件库 https://www.gov.cn/zhengce/zhengceku/202412/content_6994470.htm）",
+   "verified": "✅"
+  },
+  {
+   "id": "YOUTH_LINE",
+   "meaning": "青少年服务热线",
+   "value": "12355 青少年服务台：共青团主办，面向青少年提供成长咨询和权益服务（法律、心理）",
+   "short": "12355",
+   "applies_to": "a06、a13",
+   "source": "关于加强新时代12355青少年服务台建设的意见，共青团中央，2020-04-02，中青发〔2020〕7 号（https://www.gqt.org.cn/xxgk/tngz_gfxwj/gfxwj/202210/t20221013_790065.htm）",
+   "verified": "✅"
+  },
+  {
+   "id": "EYE_POSTURE",
+   "meaning": "读写姿势",
+   "value": "坚持\"一尺一拳一寸\"：眼睛与书本距离应约为一尺、胸前与课桌距离应约为一拳、握笔的手指与笔尖距离应约为一寸",
+   "short": "一尺一拳一寸",
+   "applies_to": "a06、a13",
+   "source": "关于科学保护儿童远视储备量的通知，教育部办公厅等，2025-10-28，教体艺厅函〔2025〕40 号（http://www.moe.gov.cn/srcsite/A17/moe_943/s3285/202511/t20251107_1419599.html）",
+   "verified": "✅"
+  },
+  {
+   "id": "EYE_READ_40",
+   "meaning": "连续读写",
+   "value": "读写连续用眼时间不宜超过 40 分钟，每 40 分钟左右要休息 10 分钟",
+   "short": "每 40 分钟歇 10 分钟",
+   "applies_to": "a06、a13",
+   "source": "儿童青少年近视防控适宜技术指南（更新版），国家卫健委，2021-10（辽宁省卫健委转载 https://wsjk.ln.gov.cn/wsjk/index/syxwxx/zcjd/2F3FC42E7E364903B65ABB9AF7AB32A3/index.shtml）",
+   "verified": "☑️"
+  },
+  {
+   "id": "EYE_SCREEN_LEISURE",
+   "meaning": "非学习用电子产品",
+   "value": "非学习目的使用电子产品每次不超过 15 分钟",
+   "short": "每次 ≤15 分钟",
+   "applies_to": "a06、a13",
+   "source": "儿童青少年近视防控适宜技术指南（更新版），国家卫健委，2021-10（辽宁省卫健委转载 https://wsjk.ln.gov.cn/wsjk/index/syxwxx/zcjd/2F3FC42E7E364903B65ABB9AF7AB32A3/index.shtml）",
+   "verified": "☑️"
+  },
+  {
+   "id": "EYE_CHECK_SCHOOL",
+   "meaning": "学校视力检测",
+   "value": "中小学校落实每学期 2 次学生视力检测",
+   "short": "每学期 2 次",
+   "applies_to": "a06、a13",
+   "source": "儿童青少年\"五健\"促进行动计划（2026—2030 年），国家卫健委等 13 部门，2025-12-25，国卫妇幼发〔2025〕21 号（https://www.gov.cn/zhengce/zhengceku/202512/content_7053270.htm）；教体艺厅函〔2025〕40 号",
+   "verified": "✅"
+  },
+  {
+   "id": "EYE_DAYLIGHT_60",
+   "meaning": "在家接触自然光",
+   "value": "家长积极引导孩子加强户外活动，每天接触自然光时长不少于 60 分钟",
+   "short": "自然光 ≥60 分钟",
+   "applies_to": "a06、a13",
+   "source": "五健计划，国卫妇幼发〔2025〕21 号（https://www.gov.cn/zhengce/zhengceku/202512/content_7053270.htm）",
+   "verified": "✅"
+  },
+  {
+   "id": "SPINE_SCREEN",
+   "meaning": "脊柱筛查",
+   "value": "学校每年为 10–16 岁儿童青少年开展 1 次脊柱弯曲异常筛查和评估",
+   "short": "每年 1 次",
+   "applies_to": "a06、a13",
+   "source": "五健计划，国卫妇幼发〔2025〕21 号（https://www.gov.cn/zhengce/zhengceku/202512/content_7053270.htm）",
+   "verified": "✅"
+  },
+  {
+   "id": "ORAL_BRUSH",
+   "meaning": "刷牙",
+   "value": "每天使用含氟牙膏刷牙两次，每次至少两分钟",
+   "short": "每天 2 次、每次 ≥2 分钟",
+   "applies_to": "a06、a13、a18、a40、a65、fam",
+   "source": "2026 年全国爱牙日重点人群口腔健康核心信息，国家卫健委办公厅，2026-09（通知附件 3，nhc.gov.cn PDF https://www.nhc.gov.cn/ylyjs/gzdt/202609/a5d831441714460fb70d96791abd0553/files/3.2026年全国爱牙日重点人群口腔健康核心信息.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "ORAL_BRUSH_HELP",
+   "meaning": "家长帮刷",
+   "value": "6 岁以后，家长也要继续监督和帮助孩子刷牙；儿童应由家长帮助使用牙线",
+   "short": "家长监督帮刷",
+   "applies_to": "a06、fam",
+   "source": "2026 年全国爱牙日重点人群口腔健康核心信息，国家卫健委办公厅，2026-09（通知附件 3，nhc.gov.cn PDF https://www.nhc.gov.cn/ylyjs/gzdt/202609/a5d831441714460fb70d96791abd0553/files/3.2026年全国爱牙日重点人群口腔健康核心信息.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "ORAL_SEALANT",
+   "meaning": "窝沟封闭年龄",
+   "value": "6–8 岁可以进行第一恒磨牙的窝沟封闭，11–13 岁可以进行第二恒磨牙的窝沟封闭",
+   "short": "6–8 岁、11–13 岁",
+   "applies_to": "a06、a13",
+   "source": "2026 年全国爱牙日重点人群口腔健康核心信息，国家卫健委办公厅，2026-09（通知附件 3，nhc.gov.cn PDF https://www.nhc.gov.cn/ylyjs/gzdt/202609/a5d831441714460fb70d96791abd0553/files/3.2026年全国爱牙日重点人群口腔健康核心信息.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "ORAL_CHECK_CHILD",
+   "meaning": "儿童口腔检查",
+   "value": "建议儿童每六个月进行一次口腔健康检查",
+   "short": "每半年一次",
+   "applies_to": "a06、a13",
+   "source": "2026 年全国爱牙日重点人群口腔健康核心信息，国家卫健委办公厅，2026-09（通知附件 3，nhc.gov.cn PDF https://www.nhc.gov.cn/ylyjs/gzdt/202609/a5d831441714460fb70d96791abd0553/files/3.2026年全国爱牙日重点人群口腔健康核心信息.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "ORAL_CHECK_OLDER",
+   "meaning": "老年人口腔检查",
+   "value": "建议老年人每年至少进行一次口腔健康检查，提倡每年洁牙一次",
+   "short": "每年一次",
+   "applies_to": "a65",
+   "source": "2026 年全国爱牙日重点人群口腔健康核心信息，国家卫健委办公厅，2026-09（通知附件 3，nhc.gov.cn PDF https://www.nhc.gov.cn/ylyjs/gzdt/202609/a5d831441714460fb70d96791abd0553/files/3.2026年全国爱牙日重点人群口腔健康核心信息.pdf）",
+   "verified": "✅"
+  },
+  {
+   "id": "AQI_SENSITIVE",
+   "meaning": "空气污染时的户外锻炼",
+   "value": "AQI 101–150（轻度污染）时儿童、老年人及心脏病、呼吸系统疾病患者应减少长时间、高强度的户外锻炼",
+   "short": "AQI>100 少练户外",
+   "applies_to": "a06、a13、a65",
+   "source": "环境空气质量指数（AQI）技术规定，生态环境部，HJ 633—2026（2026-03-01 实施，取代 HJ 633—2012；终稿为扫描件，逐字未核）",
+   "verified": "⚠️"
+  }
+ ]
+}

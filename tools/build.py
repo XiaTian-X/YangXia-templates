@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""把 content/ 里的内容拼成 dist/ 里的成品。
+
+用法：
+    python3 tools/build.py                      构建全部成品
+    python3 tools/build.py 18-39岁-健身房版 ...   只构建指定成品
+    （日常用根目录的 python3 guilv.py all）
+
+规则（详见 docs/架构说明.md）：
+- 每份成品属于一个"读者"文件夹：content/adult（18–39、40–64 × 健身房 / 居家 / 徒手）、
+  teen（13–17）、child（6–12 家长版）、senior（65 岁以上）、family（全家餐饮）
+- 章节顺序：content/<读者>/_layout.txt，每行一个章节名
+- 章节文件：<章节>.<年龄段>.<场地>.md > <章节>.<年龄段>.md > <章节>.<场地>.md > <章节>.md，取第一个存在的
+- 内容只有 <!-- remove --> 的文件表示"本成品不要这一节"
+- 版本块：<!-- 版本：健身房、40-64·居家 --> …… <!-- /版本 -->，只有符合条件的成品保留中间的内容。
+  条件词：健身房 / 居家 / 徒手（或 gym / home / bw）、18-39 / 40-64（或 a18 / a40），
+  "年龄·场地"表示两者都要满足；用"、"分隔的多个条件是"或"
+- {{ID}} / {{ID:短}} 替换成官方参数的"取值" / "短写"（content/params/官方参数.md）
+- 引用不存在的参数、引用 ⚠️ 参数、引用设计值、版本块写错 → 构建失败
+"""
+import datetime
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True   # 不在 tools/ 下留 __pycache__
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+SRC = CONTENT                     # 兼容旧名
+DIST = ROOT / "dist"
+REMOVE = "<!-- remove -->"
+INCLUDE = re.compile(r"^\{\{> ([^}]+)\}\}$")
+BLOCK_START = re.compile(r"^<!-- 版本：(.+?) -->$")
+BLOCK_END = "<!-- /版本 -->"
+AUDIENCE = {"a18": "adult", "a40": "adult", "a13": "teen", "a06": "child", "a65": "senior", "fam": "family"}
+TOKEN = {"健身房": "gym", "居家": "home", "徒手": "bw", "gym": "gym", "home": "home", "bw": "bw",
+         "18-39": "a18", "40-64": "a40", "a18": "a18", "a40": "a40"}
+PARAM = re.compile(r"\{\{([A-Z0-9_]+)(:短)?\}\}")
+URL = re.compile(r"https?://[^\s|<>]+")
+
+
+def release_date():
+    """封面和依据页写"版本发布日期"（CHANGELOG 第一条 `## vX · 日期`），而不是构建当天：
+    内容没变时换一天重新构建，成品也不会变。读不到时退回今天。"""
+    try:
+        for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n"):
+            m = re.match(r"## v[\d.]+ · (\d{4}-\d{2}-\d{2})", line)
+            if m:
+                return m.group(1)
+    except OSError:
+        pass
+    return datetime.date.today().isoformat()
+
+
+TODAY = release_date()
+
+
+def autolink(cell):
+    """裸 URL 包成 <...>：GitHub 等渲染器会把紧跟的全角"）"吞进链接，点开是 404。
+    紧跟的全角标点留在链接外；URL 自身含成对（）时保留。"""
+    def fix(m):
+        u, tail = m.group(0), ""
+        while u and u[-1] in "）。，；、" and (u[-1] != "）" or u.count("）") > u.count("（")):
+            u, tail = u[:-1], u[-1] + tail
+        return "<%s>%s" % (u, tail)
+    return URL.sub(fix, cell)
+
+AGE_LABEL = {"a06": "6–12 岁", "a13": "13–17 岁", "a18": "18–39 岁",
+             "a40": "40–64 岁", "a65": "65 岁以上", "fam": "全家"}
+
+
+class BuildError(Exception):
+    pass
+
+
+def read_lines(path):
+    """约定：每行以换行结尾；空文件 = 零行"""
+    text = path.read_text(encoding="utf-8")
+    if not text:
+        return []
+    if not text.endswith("\n"):
+        raise BuildError(f"{path} 末尾缺少换行")
+    return text[:-1].split("\n")
+
+
+def md_tables(path):
+    """解析 md 文件里的所有表格，返回 [(表头, 行字典列表)]"""
+    tables, cur = [], None
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if cur is None:
+                cur = (cells, [])
+            elif set("".join(cells)) <= set("-: "):
+                continue
+            else:
+                cur[1].append(dict(zip(cur[0], cells)))
+        else:
+            if cur:
+                tables.append(cur)
+            cur = None
+    if cur:
+        tables.append(cur)
+    return tables
+
+
+def load_params():
+    params = {}
+    tables = []
+    for name in ("官方参数.md", "设计值.md"):
+        tables += md_tables(CONTENT / "params" / name)
+    for head, rows in tables:
+        if "ID" not in head:
+            continue
+        for r in rows:
+            pid = r["ID"].strip("`")
+            if not re.fullmatch(r"[A-Z0-9_]+", pid):
+                raise BuildError(f"参数表里有不合法的 ID 行（多余的表头？）：{r}")
+            if pid in params:
+                raise BuildError(f"参数 {pid} 重复定义")
+            params[pid] = r
+    return params
+
+
+def load_products():
+    rows = []
+    for head, rs in md_tables(CONTENT / "products.md"):
+        if "文件名" in head:
+            rows.extend(rs)
+    return rows
+
+
+def audience_dir(age):
+    return CONTENT / AUDIENCE[age]
+
+
+def pick(key, age, venue):
+    folder = audience_dir(age)
+    for name in (f"{key}.{age}.{venue}.md", f"{key}.{age}.md", f"{key}.{venue}.md", f"{key}.md"):
+        p = folder / name
+        if p.exists():
+            return p
+    return None
+
+
+def block_match(cond, age, venue, where):
+    """版本块条件：用"、"分隔的任一项满足即可；"40-64·徒手"要两者都满足。"""
+    for alt in cond.split("、"):
+        need = []
+        for t in alt.split("·"):
+            t = t.strip()
+            if t not in TOKEN:
+                raise BuildError(f"{where}：版本块里有不认识的条件「{t}」（可用：健身房、居家、徒手、18-39、40-64）")
+            need.append(TOKEN[t])
+        if all(x in (age, venue) for x in need):
+            return True
+    return False
+
+
+def filter_blocks(lines, age, venue, where):
+    out, cond = [], None
+    for i, ln in enumerate(lines, 1):
+        m = BLOCK_START.match(ln)
+        if m:
+            if cond is not None:
+                raise BuildError(f"{where} 第 {i} 行：版本块不能嵌套")
+            cond = block_match(m.group(1), age, venue, f"{where} 第 {i} 行")
+            continue
+        if ln != BLOCK_END and ("<!-- 版本" in ln or "<!-- /版本" in ln):
+            raise BuildError(f"{where} 第 {i} 行：版本块标记写法不对（要单独占一行，前后不留空格）：{ln.strip()[:40]}")
+        if ln == BLOCK_END:
+            if cond is None:
+                raise BuildError(f"{where} 第 {i} 行：多了一个 {BLOCK_END}")
+            cond = None
+            continue
+        if cond is None or cond:
+            out.append(ln)
+    if cond is not None:
+        raise BuildError(f"{where}：版本块没有结束（缺 {BLOCK_END}）")
+    return out
+
+
+class Builder:
+    def __init__(self, product, params):
+        self.p = product
+        self.age, self.venue = product["年龄段"], product["场地"]
+        self.params = params
+        self.used = []          # 引用过的参数（按首次出现顺序）
+        self.sources = []       # 用到的源文件
+
+    def expand(self, lines, where):
+        for i, ln in enumerate(lines, 1):
+            if INCLUDE.match(ln):
+                raise BuildError(f"{where} 第 {i} 行：v2.0 起不再用 {{{{> 片段}}}}，请改成版本块")
+        return filter_blocks(lines, self.age, self.venue, where)
+
+    def subst(self, text):
+        def rep(m):
+            pid, short = m.group(1), m.group(2)
+            if pid not in self.params:
+                raise BuildError(f"参数 {pid} 未定义")
+            r = self.params[pid]
+            if r.get("类型") != "官方":
+                raise BuildError(f"{pid} 是设计值，不能用 {{{{}}}} 引用（设计值直接写在正文里）")
+            if "⚠️" in r.get("核实", ""):
+                raise BuildError(f"参数 {pid} 核实为 ⚠️，禁止进入成品")
+            if pid not in self.used:
+                self.used.append(pid)
+            return r["短写"] if short else r["取值"]
+        return PARAM.sub(rep, text)
+
+    def body(self):
+        layout = audience_dir(self.age) / "_layout.txt"
+        if not layout.exists():
+            raise BuildError(f"缺少章节顺序文件 {layout}")
+        lines = []
+        for key in read_lines(layout):
+            key = key.strip()
+            if not key:
+                continue
+            path = pick(key, self.age, self.venue)
+            if path is None:
+                raise BuildError(f"找不到章节 {key}（{self.age}.{self.venue}）")
+            self.sources.append(path)
+            sec = read_lines(path)
+            if sec == [REMOVE]:
+                continue
+            lines.extend(self.expand(sec, str(path.relative_to(ROOT))))
+        text = self.subst("\n".join(lines))
+        if "{{" in text or "}}" in text:
+            raise BuildError("成品中残留 {{ }} 标记")
+        return text
+
+    def cover(self):
+        p = self.p
+        review = p["审核"]
+        warn = "未经专业审核" in review
+        lines = ["<!-- cover:start -->", "",
+                 f"> **本份适用**：{p['适用人群']}｜**场地**：{p['场地说明']}｜**版本**：{p['版本']}（{TODAY} 发布）",
+                 f"> **审核状态**：{'⚠️ ' if warn else ''}{review}｜其他年龄段和场地的版本见 `README.md`",
+                 "", "<!-- cover:end -->"]
+        return lines
+
+    def design_examples(self):
+        if self.age in ("a18", "a40"):
+            return "训练组数、达标线、热量估算等"
+        if self.age == "a06":
+            return "每天三件事、达标线、目标睡眠时长等"
+        if self.age == "fam":
+            return "手估份量、一周菜单的安排次数、采购量、菜谱用量等"
+        return "训练组数、达标线、目标睡眠时长等"
+
+    def basis(self):
+        def row(pid):
+            r = self.params[pid]
+            return f"| {r['取值']} | {autolink(r['依据'])} | {r['核实']} |"
+        lines = ["", "<!-- basis:start -->", "", "---", "",
+                 "## 附：依据版本", "",
+                 f"> 本页由构建脚本根据 `content/params/官方参数.md` 自动生成（{self.p['版本']}，{TODAY}）。"
+                 f"只列**官方**数字；模板自己定的数字（{self.design_examples()}）是设计值，理由登记在 `content/params/设计值.md`。",
+                 ""]
+        if self.used:
+            lines += ["### 本文件正文引用的官方数字", "",
+                      "| 内容 | 依据 | 核实 |", "|---|---|---|"]
+            lines += [row(pid) for pid in self.used]
+            lines.append("")
+        related = [x.strip() for x in self.p["相关官方参数"].split("、") if x.strip()]
+        related = [x for x in related if x not in self.used]
+        for pid in related:
+            if pid not in self.params:
+                raise BuildError(f"成品清单引用了未定义参数 {pid}")
+            if "⚠️" in self.params[pid]["核实"]:
+                raise BuildError(f"成品清单引用了 ⚠️ 参数 {pid}")
+        if related:
+            lines += [f"### {AGE_LABEL[self.age]}的其他官方推荐（供参考）", "",
+                      "| 内容 | 依据 | 核实 |", "|---|---|---|"]
+            lines += [row(pid) for pid in related]
+            lines.append("")
+        lines += ["> 核实标记：✅ 已核对官方原文｜☑️ 官方网页无法访问，经官方附件、期刊原文或省级卫健委转载核对。"
+                  "完整出处和链接见《官方健康指南调研（WHO × 国家卫健委）》。指南更新后的复核结果登记在 `CHANGELOG.md`。",
+                  "", "<!-- basis:end -->", ""]
+        return lines
+
+    def build(self):
+        text = self.body()
+        first, _, rest = text.partition("\n")
+        if not first.startswith("# "):
+            raise BuildError("成品第一行必须是一级标题")
+        out = first + "\n" + "\n".join(self.cover()) + "\n" + rest
+        if not out.endswith("\n"):
+            out += "\n"
+        return out + "\n".join(self.basis())
+
+
+def strip_generated(text):
+    """去掉封面和依据页，用于与原文比对"""
+    text = re.sub(r"<!-- cover:start -->\n.*?<!-- cover:end -->\n", "", text, flags=re.S)
+    return text.partition("\n<!-- basis:start -->")[0]
+
+
+def build_docs(params):
+    """content/recipes/ 下的手册：替换 {{参数}} 后原样放进 dist/（没有封面和自动依据页）。"""
+    out = []
+    b = Builder({"年龄段": "fam", "场地": "meal"}, params)
+    for f in sorted((CONTENT / "recipes").glob("*.md")):
+        text = b.subst(f.read_text(encoding="utf-8"))
+        if "{{" in text or "}}" in text:
+            raise BuildError(f"{f.name} 残留 {{{{ }}}} 标记")
+        (DIST / f.name).write_text(text, encoding="utf-8")
+        out.append(f.name)
+    return out
+
+
+def write_manifest(products, params, built, docs, figs):
+    """dist/manifest.json：机器可读的清单，方便别的项目接入（不用解析 Markdown）。"""
+    import json
+    use = {}
+    items = []
+    for p, used in built:
+        text = (DIST / f"{p['文件名']}.md").read_text(encoding="utf-8")
+        fids = list(dict.fromkeys(re.findall(r"\(img/([a-z0-9-]+)\.svg\)", text)))
+        for fid in fids:
+            use.setdefault(fid, []).append(p["文件名"])
+        related = [x.strip() for x in p["相关官方参数"].split("、") if x.strip()]
+        items.append({
+            "file": f"{p['文件名']}.md", "name": p["文件名"], "audience": AUDIENCE[p["年龄段"]],
+            "age": p["年龄段"], "venue": p["场地"], "for": p["适用人群"], "venue_note": p["场地说明"],
+            "version": p["版本"], "review": p["审核"], "figures": fids,
+            "params_used": used, "params_related": [x for x in related if x not in used],
+        })
+    data = {
+        "project": "规律生活", "version": products[0]["版本"] if products else "", "released": TODAY,
+        "products": items,
+        "documents": [{"file": d} for d in docs],
+        "figures": [{"id": fid, "title": figs[fid][0], "file": f"img/{fid}.svg", "used_by": use.get(fid, [])}
+                    for fid in figs],
+        "params": [{"id": pid, "meaning": r.get("含义", ""), "value": r["取值"], "short": r.get("短写", ""),
+                    "applies_to": r.get("适用", ""), "source": r.get("依据", ""), "verified": r.get("核实", "")}
+                   for pid, r in params.items() if r.get("类型") == "官方"],
+    }
+    (DIST / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def main(argv):
+    params = load_params()
+    products = load_products()
+    wanted = set(argv[1:])
+    unknown = wanted - {p["文件名"] for p in products}
+    if unknown:
+        print(f"没有这些成品：{'、'.join(sorted(unknown))}（名字见 content/products.md）")
+        return 1
+    DIST.mkdir(exist_ok=True)
+    import make_figures                     # 动作示意图 → dist/img/
+    figs = make_figures.build_all(quiet=False)
+    ok, built = True, []
+    for p in products:
+        name = p["文件名"]
+        if wanted and name not in wanted:
+            continue
+        try:
+            b = Builder(p, params)
+            out = b.build()
+        except BuildError as e:
+            print(f"失败  {name}：{e}")
+            ok = False
+            continue
+        (DIST / f"{name}.md").write_text(out, encoding="utf-8")
+        built.append((p, b.used))
+        print(f"完成  {name}（{out.count(chr(10))} 行）")
+    try:
+        docs = build_docs(params)
+        for d in docs:
+            print(f"完成  {d}（手册）")
+    except BuildError as e:
+        print(f"失败  手册：{e}")
+        return 1
+    if ok and not wanted:
+        write_manifest(products, params, built, docs, figs)
+        print("完成  manifest.json")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
