@@ -24,6 +24,7 @@
 - `.gitignore` 补齐：系统和编辑器文件、临时和缓存、密钥和凭据、Claude Code 个人设置、压缩包、`.venv/`。
 - 新增提交前检查 `.githooks/pre-commit`（个人数据、密钥、令牌、超过 5 MB 的文件不能提交）；`python3 tpl.py setup` 启用。
 - 新增 `AGENTS.md`（给 AI agent 看的维护规则）和 `CLAUDE.md`。
+- 新增 `.claude/skills/template-maintain/`：改模板的流程（备份成品 → 改 → `tpl.py all` → 看差异 → 登记 → 在模板仓库提交）。
 
 ### 发布物补齐：给 agent 和养夏课程核心库用（成品正文不变）
 - **红线词搬家**：`check.py` 里的禁用词、否定语境白名单、必备内容搬到 `content/params/红线词.md`（一行一条），由 `tools/redlines.py` 读取。用脚本从原常量生成，解析结果和原常量**完全相等（含顺序）**。新增 12 条"校验样例"，`check.py` 每次先跑，课程核心库跑同一批。
