@@ -56,6 +56,18 @@ def release_date():
 TODAY = release_date()
 
 
+def release_version():
+    """模板的发布版本号：CHANGELOG 第一条 `## vX · 日期` 的 vX（"## 未发布" 不算）。manifest 的 version 只取这里。"""
+    try:
+        for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n"):
+            m = re.match(r"## (v[\d.]+) · \d{4}-\d{2}-\d{2}", line)
+            if m:
+                return m.group(1)
+    except OSError:
+        pass
+    return ""
+
+
 def autolink(cell):
     """裸 URL 包成 <...>：GitHub 等渲染器会把紧跟的全角"）"吞进链接，点开是 404。
     紧跟的全角标点留在链接外；URL 自身含成对（）时保留。"""
@@ -329,8 +341,17 @@ def write_manifest(products, params, built, docs, figs):
             "version": p["版本"], "review": p["审核"], "figures": fids,
             "params_used": used, "params_related": [x for x in related if x not in used],
         })
+    import exercises
+    import intake
+    import redlines
+
+    def read_product(name):
+        return (DIST / f"{name}.md").read_text(encoding="utf-8")
+
+    moves, _ = exercises.with_usage(exercises.load(), products, read_product)   # 问题由 check.py 报
     data = {
-        "project": "养夏计划模板", "version": products[0]["版本"] if products else "", "released": TODAY,
+        "format": "yangxia.manifest/1",
+        "project": "养夏计划模板", "version": release_version(), "released": TODAY,
         "products": items,
         "documents": [{"file": d} for d in docs],
         "figures": [{"id": fid, "title": figs[fid][0], "file": f"img/{fid}.svg", "used_by": use.get(fid, [])}
@@ -338,6 +359,11 @@ def write_manifest(products, params, built, docs, figs):
         "params": [{"id": pid, "meaning": r.get("含义", ""), "value": r["取值"], "short": r.get("短写", ""),
                     "applies_to": r.get("适用", ""), "source": r.get("依据", ""), "verified": r.get("核实", "")}
                    for pid, r in params.items() if r.get("类型") == "官方"],
+        "intake": intake.with_screening_items(intake.load(params), read_product),
+        "exercises": [{"id": e["id"], "name": e["name"], "aliases": e["aliases"], "short": e["short"],
+                       "mode": e["mode"], "per_side": e["per_side"], "figure": e["figure"],
+                       "used": e["used"], "used_in": e["used_in"]} for e in moves],
+        "redlines": redlines.load(),
     }
     (DIST / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
