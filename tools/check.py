@@ -220,6 +220,83 @@ def check_exercises():
                 err(u["product"], f"动作「{u['title']}」没摘到呼吸节奏（第 {u['line']} 行）")
 
 
+def check_plans():
+    """训练单、规则：和成品正文逐项比对、原句逐字核对（tools/plans.py）。"""
+    import plans
+    for where, msg in plans.check_all(load_products(), _read_product):
+        err(where, msg)
+
+
+def check_fresh():
+    """dist/ 是不是最新构建：在内存里重新构建一遍，比成品 .md、manifest.json、data/*.json。
+    不一致说明改了 content/ 或 tools/ 没有重新构建（python3 tpl.py build）。"""
+    from build import BuildError, expected_outputs
+    try:
+        want = expected_outputs()
+    except BuildError as e:
+        err("构建", f"在内存里重新构建失败：{e}")
+        return
+    for rel, text in want.items():
+        f = DIST / rel
+        if not f.exists():
+            err(rel, "dist 里没有这个文件，请先构建（python3 tpl.py build）")
+        elif f.read_text(encoding="utf-8") != text:
+            err(rel, "和 content/ 重新构建的结果不一致：改了 content/ 或 tools/ 没有重新构建（python3 tpl.py build）")
+
+
+def check_plan_cases():
+    """自检：故意改坏正文、原句、训练单，核对一定要报出来；报不出来说明核对失效了。"""
+    import copy
+    import exercises
+    import plans
+    from build import BuildError
+    prods = {p["文件名"]: p for p in load_products()}
+    index, groups = exercises.load(), exercises.group_titles()
+    codes = {exercises.product_code(p): p["文件名"] for p in prods.values()}
+    try:
+        conds = plans.load_conditions(codes)
+        rows, lads, segs = plans.load(index, codes, conds)
+        rules = plans.load_rules(codes, index)
+        registry = plans.load_registry(codes)
+    except BuildError:
+        return   # check_plans 会报
+    cases = [
+        ("18-39岁-纯徒手版", "改了递进表的组数", ("| 第 2 周 | **3 组** |", "| 第 2 周 | **4 组** |"), None),
+        ("18-39岁-纯徒手版", "改了取舍表", ("| **A · 下肢 + 臀** | 全做（6 个动作 + 核心） | 不做提踵 |", "| **A · 下肢 + 臀** | 全做（6 个动作 + 核心） | 全做 |"), None),
+        ("40-64岁-居家版", "改了条件变体的原句", ("靠墙静蹲每组不超过 30–45 秒", "靠墙静蹲每组不超过 30–60 秒"), None),
+        ("18-39岁-健身房版", "改了动作库写的次数", ("正常步伐走 30–40 秒", "正常步伐走 30–50 秒"), None),
+        ("13-17岁-纯徒手版", "改了难度阶梯", ("坐椅深蹲 → 徒手", "坐椅深蹲 → 半蹲 → 徒手"), None),
+        ("65岁以上-椅子辅助版", "改了训练单的格子", ("| 1 组 | 2 组 | 2 组，放下**数 3 秒** |", "| 1 组 | 3 组 | 2 组，放下**数 3 秒** |"), None),
+        ("18-39岁-纯徒手版", "原句挪到了别的小节", None, "move"),
+        ("18-39岁-纯徒手版", "训练单的组数改了", None, "row"),
+        ("18-39岁-纯徒手版", "正文新加了一句处方，训练单没跟上（漏转）",
+         ("### C · 上肢拉 + 背（正式训练 38 分钟）", "### C · 上肢拉 + 背（正式训练 38 分钟）\n\n第 2 周起超人式做 4 组。"), None),
+    ]
+    for name, what, rep, kind in cases:
+        p = prods[name]
+        text = _read_product(name)
+        rs = rows
+        if rep:
+            if rep[0] not in text:
+                err("check.py", f"自检「{what}」找不到要改的原文，请更新自检")
+                continue
+            text = text.replace(rep[0], rep[1], 1)
+        elif kind == "move":
+            q = "派克俯卧撑整个不做"   # 原句在《动作库》里；挪到《常见问题与应急》
+            text = text.replace(q, "", 1).replace("## 十三、常见问题与应急", "## 十三、常见问题与应急\n\n" + q, 1)
+        elif kind == "row":
+            rs = copy.deepcopy(rows)
+            hit = next(r for r in rs if "a18·bw" in r["products"] and r["day"] == "A" and r["order"] == 1 and 2 in r["weeks"])
+            hit["sets"] += 1
+        got = plans.check_product(p, text, rs, lads, segs, conds, index, groups, rules, registry)
+        if not got:
+            err("check.py", f"训练单自检：{name}「{what}」没有被报出来，核对失效了")
+    from build import expected_outputs
+    want = expected_outputs()
+    if not want:
+        err("check.py", "自检：重新构建没有产出")
+
+
 def check_intake():
     """入口问卷：每个年龄段的筛查项都能从对应成品里摘出来。"""
     import intake
@@ -240,6 +317,9 @@ def main():
             err(f.name, "dist 里有不在 content/products.md 的旧成品，请删除")
     check_redline_cases()
     check_exercises()
+    check_plans()
+    check_plan_cases()
+    check_fresh()
     check_intake()
     check_train_params(params)
     check_hardcoded(params)
