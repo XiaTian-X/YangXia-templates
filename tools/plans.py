@@ -18,7 +18,7 @@ RULES = CONTENT / "rules"
 PLAN_COLS = ["成品", "段", "周", "日", "序", "动作", "组", "次数", "次数来源", "级", "休息", "条件", "取舍", "导出", "来源", "解读"]
 LADDER_COLS = ["阶梯", "级", "名称", "动作", "成品", "以后", "起始", "导出", "来源", "解读"]
 SEG_COLS = ["段", "成品", "日", "来源", "解读"]
-COND_COLS = ["条件", "怎么问", "成品", "没确认时", "正文按", "来源", "解读"]
+COND_COLS = ["条件", "怎么问", "成品", "没确认时", "正文按", "每次确认", "来源", "解读"]
 SEGMENTS = ("标准", "减量")
 DASH = "–"
 TRIM = re.compile(r"^(必做|本周不做|有富余才加|按器材选一个|超时按顺序砍\((\d)\)|轮换\((每次|每周)·([^)]+)\))$")
@@ -141,7 +141,7 @@ def _check_segments(rows, segs):
 
 RULE_COLS = ["规则", "成品", "值", "来源", "解读"]
 SLOW_COLS = ["成品", "周", "动作", "下放", "范围", "来源", "解读"]
-RULE_NAMES = ("找级周", "升级周", "下一轮升级", "达标", "加次数", "减次数", "调重量周", "加重周", "重量不动周")
+RULE_NAMES = ("找级周", "升级周", "下一轮升级", "达标", "加次数", "加次数余力", "减次数", "调重量周", "加重周", "重量不动周", "每档加重上限")
 
 
 def load_rules(codes, index):
@@ -160,7 +160,7 @@ def load_rules(codes, index):
                 if not quotes and "设计值" not in r["解读"]:
                     raise BuildError(f"{where}：来源要写原句；成品没写的，解读写设计值 ID")
                 value = r["值"]
-                if r["规则"] in ("找级周", "升级周", "下一轮升级", "加次数", "减次数", "调重量周", "加重周", "重量不动周"):
+                if r["规则"] in ("找级周", "升级周", "下一轮升级", "加次数", "加次数余力", "减次数", "调重量周", "加重周", "重量不动周", "每档加重上限"):
                     if value == "无":
                         value = None
                     else:
@@ -215,8 +215,8 @@ def load_conditions(codes):
             continue
         for i, r in enumerate(rs, 1):
             where = f"条件.md 第 {i} 行"
-            if r["没确认时"] not in ("是", "否") or r["正文按"] not in ("是", "否"):
-                raise BuildError(f"{where}：没确认时、正文按只能写 是 / 否")
+            if any(r[k] not in ("是", "否") for k in ("没确认时", "正文按", "每次确认")):
+                raise BuildError(f"{where}：没确认时、正文按、每次确认只能写 是 / 否")
             prods = split(r["成品"])
             for c in prods:
                 if c not in codes:
@@ -225,7 +225,7 @@ def load_conditions(codes):
             if not quotes:
                 raise BuildError(f"{where}：来源要写原句")
             out[r["条件"]] = {"ask": r["怎么问"], "products": prods, "default": r["没确认时"] == "是",
-                              "text": r["正文按"] == "是",
+                              "text": r["正文按"] == "是", "per_session": r["每次确认"] == "是",
                               "quotes": quotes, "note": r["解读"], "where": where}
     if not out:
         raise BuildError("content/rules/条件.md 里没有条件表")
