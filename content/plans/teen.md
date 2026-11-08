@@ -68,28 +68,28 @@
 
 ## 阶梯
 
-| 阶梯 | 级 | 名称 | 动作 | 成品 | 起始 | 导出 | 解读 |
-|---|---|---|---|---|---|---|---|
-| squat | 1 | 坐椅深蹲 | squat | a13·bw |  | 可导出 |  |
-| squat | 2 | 徒手 | squat | a13·bw | ✓ | 可导出 | 标题就是徒手深蹲；做不了再降到坐椅深蹲 |
-| squat | 3 | 下放 3 秒 | squat | a13·bw |  | 可导出 |  |
-| squat | 4 | 底部停 2 秒 | squat | a13·bw |  | 可导出 |  |
-| split-squat | 1 | 扶墙 | split-squat | a13·bw | ✓ | 可导出 |  |
-| split-squat | 2 | 不扶 | split-squat | a13·bw |  | 可导出 |  |
-| split-squat | 3 | 下放 3 秒 | split-squat | a13·bw |  | 可导出 |  |
-| glute-bridge | 1 | 双腿 | glute-bridge | a13·bw | ✓ | 可导出 |  |
-| glute-bridge | 2 | 顶点停 3 秒 | glute-bridge | a13·bw |  | 可导出 |  |
-| glute-bridge | 3 | 单腿臀桥 | glute-bridge | a13·bw |  | 照成品做：单腿做，次数怎么算原文没写 |  |
-| a13-sl-rdl-wall | 1 | 扶墙 | a13-sl-rdl-wall | a13·bw | ✓ | 可导出 |  |
-| a13-sl-rdl-wall | 2 | 一根手指点墙 | a13-sl-rdl-wall | a13·bw |  | 可导出 |  |
-| a13-sl-rdl-wall | 3 | 不扶 | a13-sl-rdl-wall | a13·bw |  | 可导出 |  |
-| pushup | 1 | 推墙俯卧撑 | pushup | a13·bw | ✓ | 可导出 |  |
-| pushup | 2 | 上斜俯卧撑 | pushup | a13·bw |  | 可导出 |  |
-| pushup | 3 | 跪姿俯卧撑 | pushup | a13·bw |  | 可导出 |  |
-| pushup | 4 | 标准俯卧撑 | pushup | a13·bw |  | 可导出 |  |
-| pushup | 5 | 下放 3 秒的标准俯卧撑 | pushup | a13·bw |  | 可导出 |  |
-| a13-pike-high | 1 | 派克静撑 | a13-pike-high | a13·bw |  | 照成品做：撑住不动的动作，按秒数 |  |
-| a13-pike-high | 2 | 高位 | a13-pike-high | a13·bw | ✓ | 可导出 | 标题就是高位派克俯卧撑 |
-| a13-pike-high | 3 | 地面派克 | a13-pike-high | a13·bw |  | 可导出 |  |
-| shoulder-tap | 1 | 跪姿 | shoulder-tap | a13·bw | ✓ | 可导出 |  |
-| shoulder-tap | 2 | 标准 | shoulder-tap | a13·bw |  | 可导出 |  |
+| 阶梯 | 级 | 名称 | 动作 | 成品 | 以后 | 起始 | 导出 | 来源 | 解读 |
+|---|---|---|---|---|---|---|---|---|---|
+| squat | 1 | 坐椅深蹲 | squat | a13·bw |  |  | 可导出 |  |  |
+| squat | 2 | 徒手 | squat | a13·bw |  | ✓ | 可导出 | 《A · 下肢 + 跳跃》「2. 徒手深蹲（练大腿前侧、臀） — 3 组 × 12–15 次」 | 标题就是徒手深蹲，起始级取徒手；做不了再降到坐椅深蹲 |
+| squat | 3 | 下放 3 秒 | squat | a13·bw |  |  | 可导出 |  |  |
+| squat | 4 | 底部停 2 秒 | squat | a13·bw |  |  | 可导出 |  |  |
+| split-squat | 1 | 扶墙 | split-squat | a13·bw |  | ✓ | 可导出 |  |  |
+| split-squat | 2 | 不扶 | split-squat | a13·bw |  |  | 可导出 |  |  |
+| split-squat | 3 | 下放 3 秒 | split-squat | a13·bw |  |  | 可导出 |  |  |
+| glute-bridge | 1 | 双腿 | glute-bridge | a13·bw |  | ✓ | 可导出 |  |  |
+| glute-bridge | 2 | 顶点停 3 秒 | glute-bridge | a13·bw |  |  | 可导出 |  |  |
+| glute-bridge | 3 | 单腿臀桥 | glute-bridge | a13·bw |  |  | 照成品做：单腿做，次数怎么算原文没写 |  |  |
+| a13-sl-rdl-wall | 1 | 扶墙 | a13-sl-rdl-wall | a13·bw |  | ✓ | 可导出 |  |  |
+| a13-sl-rdl-wall | 2 | 一根手指点墙 | a13-sl-rdl-wall | a13·bw |  |  | 可导出 |  |  |
+| a13-sl-rdl-wall | 3 | 不扶 | a13-sl-rdl-wall | a13·bw |  |  | 可导出 |  |  |
+| pushup | 1 | 推墙俯卧撑 | pushup | a13·bw |  | ✓ | 可导出 |  |  |
+| pushup | 2 | 上斜俯卧撑 | pushup | a13·bw |  |  | 可导出 |  |  |
+| pushup | 3 | 跪姿俯卧撑 | pushup | a13·bw |  |  | 可导出 |  |  |
+| pushup | 4 | 标准俯卧撑 | pushup | a13·bw |  |  | 可导出 |  |  |
+| pushup | 5 | 下放 3 秒的标准俯卧撑 | pushup | a13·bw |  |  | 可导出 |  |  |
+| a13-pike-high | 1 | 派克静撑 | a13-pike-high | a13·bw |  |  | 照成品做：撑住不动的动作，按秒数 |  |  |
+| a13-pike-high | 2 | 高位 | a13-pike-high | a13·bw |  | ✓ | 可导出 | 《B · 上肢推 + 划船 + 核心》「2. 高位派克俯卧撑（练肩） — 3 组 × 6–10 次」 | 标题就是高位派克俯卧撑，起始级取高位 |
+| a13-pike-high | 3 | 地面派克 | a13-pike-high | a13·bw |  |  | 可导出 |  |  |
+| shoulder-tap | 1 | 跪姿 | shoulder-tap | a13·bw |  | ✓ | 可导出 |  |  |
+| shoulder-tap | 2 | 标准 | shoulder-tap | a13·bw |  |  | 可导出 |  |  |

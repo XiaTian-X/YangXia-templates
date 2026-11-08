@@ -271,6 +271,16 @@ def check_plan_cases():
         ("18-39岁-纯徒手版", "训练单的组数改了", None, "row"),
         ("18-39岁-纯徒手版", "正文新加了一句处方，训练单没跟上（漏转）",
          ("### C · 上肢拉 + 背（正式训练 38 分钟）", "### C · 上肢拉 + 背（正式训练 38 分钟）\n\n第 2 周起超人式做 4 组。"), None),
+        ("40-64岁-纯徒手版", "动作库新加一句安全限制（先别做）",
+         ("### A · 下肢 + 臀（正式训练 38 分钟）", "### A · 下肢 + 臀（正式训练 38 分钟）\n\n有高血压的人先别做靠墙静蹲。"), None),
+        ("18-39岁-纯徒手版", "疼了那一条里藏一句处方",
+         ("- **疼了**：膝盖疼就蹲浅一点", "- **疼了**：第 2 周起深蹲做 5 组 × 25 次。膝盖疼就蹲浅一点"), None),
+        ("18-39岁-纯徒手版", "每周打卡写的组数和递进表不一样",
+         ("| 训练 | **3 组**，正常速度 |", "| 训练 | **4 组**，正常速度 |"), None),
+        ("18-39岁-纯徒手版", "安全须知新加一句（不做）",
+         ("### 训练中的红旗信号", "有高血压的不做靠墙静蹲，平板支撑每组 10 秒。\n\n### 训练中的红旗信号"), None),
+        ("40-64岁-居家版", "40–64 岁额外负重的那句改了",
+         ("**额外负重这一轮都不用**", "**额外负重这一轮可以用**"), None),
     ]
     for name, what, rep, kind in cases:
         p = prods[name]
@@ -291,6 +301,96 @@ def check_plan_cases():
         got = plans.check_product(p, text, rs, lads, segs, conds, index, groups, rules, registry)
         if not got:
             err("check.py", f"训练单自检：{name}「{what}」没有被报出来，核对失效了")
+    # 训练单里人工写的部分（条件变体、减量段、阶梯、规则参数、条件）：故意改坏，核对也要报出来
+    def row(rs, fn, code, day, order, week, cond=None):
+        for r in rs:
+            if (fn == r["file"] and code in r["products"] and r["day"] == day and r["order"] == order and week in r["weeks"]
+                    and (cond is None or (r["condition"] and (r["condition"]["name"], r["condition"]["value"]) == cond))):
+                return r
+        raise KeyError((fn, code, day, order, week, cond))
+    lad = lambda ls, fn, lid, n: next(x for x in ls if x["file"] == fn and x["ladder"] == lid and x["level"] == n)
+    rule = lambda rl, name, code: next(x for x in rl["progress"] if x["rule"] == name and code in x["products"])
+
+    def m_wall(c):
+        row(c["rows"], "adult.bw", "a18·bw", "A", 5, 2, ("高血压", True))["reps"] = {"min": 30, "max": 90, "unit": "seconds"}
+    def m_curl(c):
+        row(c["rows"], "adult.bw", "a18·bw", "C", 6, 2, ("高血压", True))["trim"] = {"kind": "keep"}
+    def m_pack40(c):
+        lv = lad(c["lads"], "adult.bw", "squat", 5)
+        lv["products"].append("a40·bw")
+        lv["later"].pop("a40·bw", None)
+    def m_pike(c):
+        r = row(c["rows"], "adult.bw", "a18·bw", "B", 2, 2, ("高血压", True))
+        r.update(moves=["pike-pushup"], export={"ok": True}, levels=[1, 2, 3, 4])
+    def m_plank(c):
+        row(c["rows"], "adult.bw", "a18·bw", "A", 7, 2, ("高血压", True))["sets"] = 5
+    def m_rest(c):
+        row(c["rows"], "adult.bw", "a18·bw", "A", 5, 2, ("高血压", True))["rest"] = 30
+    def m_parent(c):
+        r = row(c["rows"], "teen", "a13·bw", "C", 1, 2, ("家长在旁边", False))
+        r["moves"] = ["table-row", "door-row", "a13-bar-row", "（毛巾划船）"]
+    def m_jump(c):
+        r = row(c["rows"], "teen", "a13·bw", "A", 1, 2, ("没地方跳", True))
+        r.update(moves=["a13-jump"], export={"ok": True}, reps={"min": 8, "max": 8, "unit": "reps"})
+    def m_alone(c):
+        row(c["rows"], "senior", "a65·chair", "A", 9, 3, ("家里没有别人", True))["trim"] = {"kind": "keep"}
+    def m_early(c):
+        row(c["rows"], "adult.bw", "a18·bw", "A", 1, 1)["levels"] = [1, 2, 3, 4, 5]
+    def m_bss(c):
+        lv = lad(c["lads"], "adult.bw", "split-squat", 3)
+        lv["products"].append("a18·bw")
+        lv["later"].pop("a18·bw", None)
+    def m_start(c):
+        lad(c["lads"], "adult.bw", "pushup", 1)["start"] = False
+        lv = lad(c["lads"], "adult.bw", "pushup", 4)
+        lv["start"] = True
+        lv["quotes"] = []
+    def m_reduced(c):
+        row(c["rows"], "teen", "a13·bw", "B+C", 1, 2)["sets"] = 4
+    def m_up40(c):
+        rule(c["rules"], "升级周", "a40·bw")["value"] = {"min": 3, "max": 4}
+    def m_find(c):
+        rule(c["rules"], "找级周", "a18·bw")["value"] = {"min": 1, "max": 4}
+    def m_slow(c):
+        next(x for x in c["rules"]["slowdown"] if "a18·bw" in x["products"])["down"] = 5
+    def m_default(c):
+        c["conds"]["高血压"]["default"] = False
+    data_cases = [
+        ("18-39岁-纯徒手版", "高血压的静蹲改回 30–90 秒（和正文一样）", m_wall),
+        ("18-39岁-纯徒手版", "高血压的毛巾弯举改成要做", m_curl),
+        ("40-64岁-纯徒手版", "40–64 岁这一轮能用背包那一级", m_pack40),
+        ("18-39岁-纯徒手版", "高血压改回做派克", m_pike),
+        ("18-39岁-纯徒手版", "高血压的平板加到 5 组", m_plank),
+        ("18-39岁-纯徒手版", "高血压的静蹲休息改短", m_rest),
+        ("13-17岁-纯徒手版", "家长不在旁边也能选桌下划船", m_parent),
+        ("13-17岁-纯徒手版", "没地方跳也导出跳跃组", m_jump),
+        ("65岁以上-椅子辅助版", "家里没有别人也做 9 号", m_alone),
+        ("18-39岁-纯徒手版", "第 1 周就能用背包那一级", m_early),
+        ("18-39岁-纯徒手版", "下一轮才用的保加利亚分腿蹲这一轮能用", m_bss),
+        ("18-39岁-纯徒手版", "起始级改成第 4 级、没写出处", m_start),
+        ("13-17岁-纯徒手版", "减量段合并日的组数自己定", m_reduced),
+        ("40-64岁-纯徒手版", "40–64 岁这一轮第 3–4 周能升级", m_up40),
+        ("18-39岁-纯徒手版", "找级周改成第 1–4 周", m_find),
+        ("18-39岁-纯徒手版", "下放放慢改成 5 秒", m_slow),
+        ("18-39岁-纯徒手版", "高血压没确认时按没有", m_default),
+    ]
+    for name, what, fn in data_cases:
+        c = {"rows": copy.deepcopy(rows), "lads": copy.deepcopy(lads), "conds": copy.deepcopy(conds), "rules": copy.deepcopy(rules)}
+        try:
+            fn(c)
+        except (KeyError, StopIteration):
+            err("check.py", f"自检「{what}」找不到要改的行，请更新自检")
+            continue
+        try:
+            plans._check_ladders(c["lads"])
+            plans.check_condition_defs(c["conds"])
+            got = plans.check_product(prods[name], _read_product(name), c["rows"], c["lads"], segs, c["conds"], index, groups, c["rules"], registry)
+        except BuildError:
+            got = ["报错"]
+        if not got:
+            err("check.py", f"训练单自检：{name}「{what}」没有被报出来，核对失效了")
+    for reg in registry:
+        reg["used"] = False
     from build import expected_outputs
     want = expected_outputs()
     if not want:

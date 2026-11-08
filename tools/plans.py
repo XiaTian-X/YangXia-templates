@@ -16,7 +16,7 @@ from build import CONTENT, BuildError, md_tables
 PLANS = CONTENT / "plans"
 RULES = CONTENT / "rules"
 PLAN_COLS = ["成品", "段", "周", "日", "序", "动作", "组", "次数", "次数来源", "级", "休息", "条件", "取舍", "导出", "来源", "解读"]
-LADDER_COLS = ["阶梯", "级", "名称", "动作", "成品", "起始", "导出", "解读"]
+LADDER_COLS = ["阶梯", "级", "名称", "动作", "成品", "以后", "起始", "导出", "来源", "解读"]
 SEG_COLS = ["段", "成品", "日", "来源", "解读"]
 COND_COLS = ["条件", "怎么问", "成品", "没确认时", "正文按", "来源", "解读"]
 SEGMENTS = ("标准", "减量")
@@ -229,7 +229,15 @@ def load_conditions(codes):
                               "quotes": quotes, "note": r["解读"], "where": where}
     if not out:
         raise BuildError("content/rules/条件.md 里没有条件表")
+    check_condition_defs(out)
     return out
+
+
+def check_condition_defs(conditions):
+    """没确认时要取正文以外的那一边：正文写的是一般情况，保守版本是正文用文字补的那一边。"""
+    for name, c in conditions.items():
+        if c["default"] == c["text"]:
+            raise BuildError(f"{c['where']}：「{name}」没确认时要取正文以外的那一边（保守版本），不能和正文按一样")
 
 
 def _plan_row(r, where, ids, codes, conditions):
@@ -345,9 +353,22 @@ def _ladder_row(r, where, ids, codes):
         export = {"ok": False, "reason": r["导出"][5:]}
     else:
         raise BuildError(f"{where}：导出写 可导出，或 照成品做：原因")
+    later = {}
+    for item in split(r["以后"]):
+        m = re.fullmatch(r"([a-z0-9]+·[a-z]+):(\d+)", item)
+        if not m or m.group(1) not in codes or int(m.group(2)) < 2:
+            raise BuildError(f"{where}：以后写成 a40·bw:2（从第几段起这份成品能用这一级，段号 ≥ 2）")
+        if m.group(1) in prods:
+            raise BuildError(f"{where}：{m.group(1)} 这一轮已经能用，不用再写在以后里")
+        later[m.group(1)] = int(m.group(2))
+    quotes = [{"section": a, "text": b} for a, b in QUOTE.findall(r["来源"])]
+    if QUOTE.sub("", r["来源"]).strip(" ；;"):
+        raise BuildError(f"{where}：来源要写成《小节》「原句」")
+    if quotes and not r["解读"]:
+        raise BuildError(f"{where}：写了原句，解读必填")
     return {"where": where, "ladder": r["阶梯"], "level": int(r["级"]), "name": r["名称"], "exercise": r["动作"],
-            "products": prods, "start": r["起始"] == "✓", "export": export, "tempo": level_tempo(r["名称"]),
-            "note": r["解读"]}
+            "products": prods, "later": later, "start": r["起始"] == "✓", "export": export, "tempo": level_tempo(r["名称"]),
+            "quotes": quotes, "note": r["解读"]}
 
 
 def level_tempo(name):
@@ -405,6 +426,12 @@ def _check_ladders(ladders):
             starts = [lv for lv in lvs if lv["start"] and c in lv["products"]]
             if len(starts) != 1:
                 raise BuildError(f"阶梯 {lid}：{c} 要有且只有一个起始级（现在 {len(starts)} 个）")
+        for lv in lvs:
+            # 起始级不是第 1 级、这一级有的成品不能用、以后几段才能用：都要有正文原句
+            if lv["start"] and lv["level"] != 1 and not lv["quotes"]:
+                raise BuildError(f"{lv['where']}：起始级不是第 1 级，来源要写正文原句")
+            if (set(lv["products"]) != codes or lv["later"]) and not lv["quotes"]:
+                raise BuildError(f"{lv['where']}：这一级只给 {'、'.join(lv['products']) or '（这一轮谁都不用）'}，来源要写正文原句说明为什么")
 
 
 def rows_for(rows, code, segment="标准"):
@@ -428,6 +455,11 @@ def default_plan(rows, code, week, day, segment="标准", unconfirmed=None):
 
 HEAD = re.compile(r"^(#{2,4}) (.+?)\s*$")
 CHAPTER_NO = re.compile(r"^[一二三四五六七八九十〇]+(?:之[一二三四五六七八九十])?、")
+
+
+def norm(s):
+    """原句比对用：去掉加粗，表格的格子分隔（| 或全角｜，Markdown 表格里的原句只能写全角）统一成｜。"""
+    return re.sub(r"\s*[|｜]\s*", "｜", strip_md(s))
 
 
 def strip_md(s):
@@ -596,7 +628,7 @@ def check_quotes(code, rows, text, where):
             except BuildError as e:
                 problems.append(f"{where}：{e}")
                 continue
-            if q["text"] not in strip_md(body):
+            if norm(q["text"]) not in norm(body):
                 problems.append(f"{where}：{r['where']} 的原句不在《{q['section']}》里：「{q['text'][:40]}」")
     return problems
 
@@ -678,7 +710,7 @@ def _day_entries(body, names, groups, where, same_as=None):
     out = []
     for mv in exercises.parse_moves(body):
         if mv["kind"] in (0, 4, 6):
-            ent = {"name": mv["name"], "title": mv["title"], "rx": mv["rx"], "options": [], "levels": []}
+            ent = {"name": mv["name"], "title": mv["title"], "rx": mv["rx"], "options": [], "levels": [], "breathing": mv["breathing"]}
             if mv["name"] in groups:
                 ent["group"] = True
             elif mv["name"] in names:
@@ -690,6 +722,7 @@ def _day_entries(body, names, groups, where, same_as=None):
             out[-1]["options"].append(names[mv["name"]])
         elif mv["kind"] == 2 and out:
             out[-1]["levels"].append(names[mv["name"]])
+            out[-1]["breathing"] = out[-1]["breathing"] or mv["breathing"]
     for ent in out:
         m = re.search(r"和\s*([A-D])(\d)\s*同一个动作", ent["title"])
         if ent.get("group") and m and same_as is not None:
@@ -752,7 +785,7 @@ def derive_adult(text, index, groups, where):
                                 "sets": _sets_for(w, table_sets, rx), "reps": rx["reps"] if rx else None,
                                 "rest": rest_big if _is_big(e["name"], big) else rest_small,
                                 "trim": marks.get(id(e), {"kind": "choose" if len(e["ids"]) > 1 else "keep"}),
-                                "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src)})
+                                "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src), "breathing": e["breathing"]})
                 out[(w, day)] = lst
     _, dbody = find_section(lib, "D ·", where)
     out.update(_circuit_day(dbody, "D", names, groups, out, where))
@@ -800,14 +833,14 @@ def _circuit_day(body, day, names, groups, derived, where):
         m = re.match(r"(?:每侧\s*)?(\d+)(?:\s*(秒))?", strip_md(mv["rx"]))
         reps = {"min": int(m.group(1)), "max": int(m.group(1)), "unit": "seconds" if m.group(2) else "reps"}
         line = re.sub(r"^\d+\.\s*", "", strip_md(lines[mv["line"] - 1].strip()))
-        items.append((nm, ids, reps, line))
+        items.append((nm, ids, reps, line, mv["breathing"]))
     out = {}
     for w in range(1, 5):
         lst = [{"order": 1, "block": "sets", "names": "有氧", "ids": None, "sets": None, "reps": None, "rest": None, "trim": None}]
-        for k, (nm, ids, reps, line) in enumerate(items, 1):
+        for k, (nm, ids, reps, line, breath) in enumerate(items, 1):
             lst.append({"order": k, "block": "circuit", "names": nm, "ids": ids, "sets": rounds[w], "reps": reps,
                         "rest": rest, "trim": {"kind": "choose" if len(ids) > 1 else "keep"},
-                        "src": [mr.group(0).strip(), ms.group(0), line]})
+                        "src": [mr.group(0).strip(), ms.group(0), line], "breathing": breath})
         out[(w, day)] = lst
     return out
 
@@ -923,12 +956,19 @@ def check_product(p, text, rows, ladders, segs, conditions, index, groups, rules
         if code in r["products"] and r["condition"] and code not in conditions[r["condition"]["name"]]["products"]:
             problems.append(f"{where}：{r['where']} 用了条件「{r['condition']['name']}」，条件.md 里这个条件没写用在 {code}")
     problems += check_ladder_text(code, ladders, index, text, where)
+    problems += check_ladder_rules(code, ladders, rows, text, index, where)
+    problems += check_variants(code, rows, conditions, where, index)
+    problems += check_reduced(code, rows, conditions, where)
+    problems += check_checkin(text, where)
+    if rules:
+        problems += check_rule_numbers(code, rules, load_design_ids(), text, where)
     if registry is not None:
         quotes = [q["text"] for r in rows if code in r["products"] for q in r["quotes"]]
         quotes += [q["text"] for sg in segs if code in sg["products"] for q in sg["quotes"]]
         quotes += [q["text"] for c in conditions.values() if code in c["products"] for q in c["quotes"]]
         quotes += [q["text"] for r in (rules or {}).get("progress", []) + (rules or {}).get("slowdown", [])
                    if code in r["products"] for q in r["quotes"]]
+        quotes += [q["text"] for lv in ladders if code in lv["products"] or code in lv["later"] for q in lv["quotes"]]
         problems += check_coverage(code, text, quotes, registry, where)
     return problems
 
@@ -941,7 +981,7 @@ def _quotes_in(quotes, text, where):
         except BuildError as e:
             out.append(str(e))
             continue
-        if q["text"] not in strip_md(body):
+        if norm(q["text"]) not in norm(body):
             out.append(f"{where} 的原句不在《{q['section']}》里：「{q['text'][:40]}」")
     return out
 
@@ -979,7 +1019,7 @@ def derive_teen(text, index, groups, where):
                 lst.append({"order": k, "block": "sets", "names": e["name"], "ids": e["ids"],
                             "sets": _sets_for(w, table_sets, rx), "reps": rx["reps"] if rx else None,
                             "rest": rest_big if _is_big(e["name"], big) else rest_small, "trim": None,
-                            "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src)})
+                            "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src), "breathing": e["breathing"]})
             out[(w, day)] = lst
     return out
 
@@ -1005,6 +1045,7 @@ def derive_senior(text, index, groups, where):
     _, lib = find_section(text, "动作库", where)
     _, bal = find_section(lib, "平衡", where)
     balance = {names.get(mv["name"]) for mv in exercises.parse_moves(bal)}
+    breath = {names.get(mv["name"]): mv["breathing"] for mv in exercises.parse_moves(lib)}
     head, body = table_with(sheet, "动作", where)
     cols = [(i, weeks_of(h)) for i, h in enumerate(head) if weeks_of(h)]
     out = {(w, "A"): [] for w in range(1, 5)}
@@ -1038,7 +1079,7 @@ def derive_senior(text, index, groups, where):
             out[(w, "A")].append({"order": int(hm.group(1)), "block": "sets", "names": nm, "ids": [eid],
                                   "sets": pw["sets"], "reps": reps,
                                   "rest": rest_balance if is_bal else rest_strength, "trim": pw["trim"],
-                                  "src": [pw["cell"], strip_md(cells[0]), rest_src[is_bal]]})
+                                  "src": [pw["cell"], strip_md(cells[0]), rest_src[is_bal]], "breathing": breath.get(eid, "")})
     return out
 
 
@@ -1053,6 +1094,8 @@ def derive_gym(text, index, groups, where):
     names = _names(index)
     _, lib = find_section(text, "动作库", where)
     code_id = {}
+    import exercises
+    breath = {names.get(mv["name"]): mv["breathing"] for mv in exercises.parse_moves(lib) if mv["kind"] == 0}
     for ln in lib.split("\n"):
         m = GYM_CODE.match(ln.strip())
         if m:
@@ -1100,7 +1143,7 @@ def derive_gym(text, index, groups, where):
                 lst.append({"order": k, "block": "sets", "names": f"{c} {nm}", "ids": [eid] if eid else None,
                             "sets": sets if eid else None,
                             "reps": None if (c in own or not eid) else {"min": reps, "max": reps, "unit": "reps"},
-                            "rest": rest, "trim": None, "src": [wsrc, part]})
+                            "rest": rest, "trim": None, "src": [wsrc, part], "breathing": breath.get(eid, "") if eid else ""})
             if aerobic_after and day in "ABC":
                 lst.append({"order": len(ents) + 1, "block": "sets", "names": "有氧", "ids": None, "sets": None,
                             "reps": None, "rest": None, "trim": None})
@@ -1110,9 +1153,12 @@ def derive_gym(text, index, groups, where):
 
 # ---------- 漏转：处方句要么被训练单引用，要么登记"不影响训练单" ----------
 
-COVER_CHAPTERS = ("训练框架", "动作库", "下一轮的方向")
-RX_SENTENCE = re.compile(r"\d+(?:\s*[–-]\s*\d+)?\s*(?:组|次|秒|轮)|不做|换成|砍|轮换")
-PARSED_TABLES = ("周次", "训练日", "环节", "动作")   # 递进表、取舍表 / 速查表、流程表、65 岁以上训练单：由 derive_* 逐格读
+COVER_CHAPTERS = ("安全须知", "训练框架", "动作库", "每周打卡", "下一轮的方向")
+# 处方句：数字 + 组次秒轮，或者成品写安全限制、取舍、进阶时用的说法
+RX_SENTENCE = re.compile(r"\d+(?:\s*[–-]\s*\d+)?\s*(?:组|次|秒|轮)|不做|换成|砍|轮换|先别|别做|跳过|停做|留到下一轮|这一轮(?:都)?不用|升一级|背包|负重")
+# 写着组数、周次的句子必须逐句登记，不能靠"行首：标签"整类放行
+MUST_SENTENCE = re.compile(r"\d+\s*组|第\s*\d\s*周")
+PARSED_TABLES = ("周次", "训练日", "环节", "动作", "本周设定")   # 递进表、取舍表 / 速查表、流程表、65 岁以上训练单：由 derive_* 逐格读
 SKIP_LABELS = ("呼吸节奏", "难度阶梯", "难度调节")   # 呼吸节奏归主仓库节奏核对；阶梯归阶梯表
 
 
@@ -1181,15 +1227,17 @@ def load_registry(codes):
 def check_coverage(code, text, quotes, registry, where):
     """每个处方句：包含某条原句（或被某条原句包含），或者登记在"不影响训练单"里。"""
     problems = []
+    quotes = [norm(q) for q in quotes]
     for sec, sent, label in sentences(text):
-        if any(q in sent or sent in q for q in quotes):
+        ns = norm(sent)
+        if any(q in ns or ns in q for q in quotes):
             continue
         hit = False
         for reg in registry:
             if code not in reg["products"] or not sec.startswith(reg["section"]):
                 continue
             if reg["label"] is not None:
-                hit = label == reg["label"]
+                hit = label == reg["label"] and not MUST_SENTENCE.search(sent)
             else:
                 hit = reg["text"] in sent
             if hit:
@@ -1197,6 +1245,332 @@ def check_coverage(code, text, quotes, registry, where):
                 break
         if not hit:
             problems.append(f"{where}：《{sec}》里的处方句没有被训练单引用，也没登记在不影响训练单.md：「{sent[:60]}」")
+    return problems
+
+
+# ---------- 训练单里人工写的部分：条件变体、减量段、阶梯、规则参数，各自和正文核对 ----------
+
+WEEK_MENTION = re.compile(r"第\s*(\d)(?:\s*[–-]\s*(\d))?\s*周(起|开始|以后|之后)?")
+
+
+def _num_pat(lo, hi, unit):
+    if lo == hi:
+        return re.compile(rf"(?<![\d–-]){lo}\s*{unit}")
+    return re.compile(rf"(?<!\d){lo}\s*[–-]\s*{hi}\s*{unit}")
+
+
+def _in_quotes(r, lo, hi, unit):
+    text = " ".join(strip_md(q["text"]) for q in r["quotes"])
+    return bool(_num_pat(lo, hi, unit).search(text))
+
+
+SKIP_WORDS = r"(?:整个不做|不做|跳过|先别做|别做|停做)"
+
+
+def check_variants(code, rows, conditions, where, index=None):
+    """带条件的那一边（不是正文那一边）只能按原句改：不能比正文那一边更重；改了的数字要在原句里。
+    正文那一边由表格比对管；这里管另一边。"""
+    problems = []
+    slots = {}
+    for r in rows:
+        if code not in r["products"] or not r["condition"]:
+            continue
+        for sg in r["segments"]:
+            for w in r["weeks"]:
+                slots.setdefault((sg, w, r["day"], r["block"], r["order"]), []).append(r)
+    seen = set()
+    for key, rs in slots.items():
+        name = rs[0]["condition"]["name"]
+        text_side = conditions[name]["text"]
+        T = next((r for r in rs if r["condition"]["value"] == text_side), None)
+        V = next((r for r in rs if r["condition"]["value"] != text_side), None)
+        if not T or not V or (id(V), id(T)) in seen:
+            continue
+        seen.add((id(V), id(T)))
+        tag = f"{where}：{V['where']}（{'' if V['condition']['value'] else '非'}{name}，对照 {T['where']}）"
+        if not V["quotes"]:
+            problems.append(f"{tag}：条件变体要写正文原句")
+            continue
+        vr = [m for m in V["moves"] if not m.startswith("（")]
+        tr = [m for m in T["moves"] if not m.startswith("（")]
+        same = set(V["moves"]) == set(T["moves"])
+        # 原句写明某个动作"不做 / 跳过"的，这一边不能还做它
+        qt = " ".join(strip_md(q["text"]) for q in V["quotes"])
+        named = {e["id"]: [e["name"], e["short"], *e["aliases"]] for e in (index or [])}
+        for m in tr:
+            labels = [n for n in named.get(m, []) if len(n) >= 2] + [f"{V['order']} 号"]   # 65 岁以上按编号说"9 号不做"
+            if any(re.search(re.escape(n) + r".{0,6}" + SKIP_WORDS, qt) for n in labels):
+                if m in V["moves"] and V["trim"]["kind"] != "skip":
+                    problems.append(f"{tag}：原句写明「{m}」不做，这一边还在做")
+        keys = ("moves", "sets", "reps", "reps_from", "levels", "rest", "trim", "export")
+        if all(V[k] == T[k] for k in keys):
+            # 两边都照成品做的，差别写在解读里（如"家里没有别人时每侧多站一次"）
+            if V["export"]["ok"] or not V["note"] or V["note"] == T["note"]:
+                problems.append(f"{tag}：和正文那一边一模一样，原句说的改动没有写进来")
+            continue
+        if V["export"]["ok"] and not T["export"]["ok"]:
+            problems.append(f"{tag}：正文那一边照成品做，这一边不能改成可导出")
+        if T["trim"]["kind"] == "skip" and V["trim"]["kind"] != "skip":
+            problems.append(f"{tag}：正文那一边本周不做，这一边不能做")
+        elif V["trim"]["kind"] not in (T["trim"]["kind"], "skip"):
+            problems.append(f"{tag}：取舍只能和正文那一边一样，或者本周不做")
+        if V["trim"]["kind"] == "choose" and T["trim"]["kind"] == "choose":
+            if not set(vr) <= set(tr):
+                problems.append(f"{tag}：按器材选的选项只能比正文那一边少（多了 {'、'.join(set(vr) - set(tr))}）")
+            same = True
+        if not same and V["export"]["ok"]:
+            # 换成别的动作还能导出：组数要在原句里，次数要和这个动作在标准段的处方一样
+            std = [x for x in rows if code in x["products"] and "标准" in x["segments"] and not x["condition"] and x["moves"] == V["moves"]]
+            if not std or any(V["reps"] != x["reps"] for x in std):
+                problems.append(f"{tag}：换成的动作次数要和它在标准段的处方一样")
+            if V["sets"] is not None and not _in_quotes(V, V["sets"], V["sets"], "组"):
+                problems.append(f"{tag}：换成的动作做 {V['sets']} 组，原句里没有")
+            continue
+        if not same or V["trim"]["kind"] == "skip":   # 本周不做的行，数字不用比
+            continue
+        if V["sets"] is not None and T["sets"] is not None and V["sets"] != T["sets"]:
+            if V["sets"] > T["sets"]:
+                problems.append(f"{tag}：组数 {V['sets']} 比正文那一边的 {T['sets']} 多")
+            elif not _in_quotes(V, V["sets"], V["sets"], "组"):
+                problems.append(f"{tag}：组数 {V['sets']} 原句里没有")
+        if V["reps"] and T["reps"] and V["reps"] != T["reps"]:
+            if V["reps"]["unit"] != T["reps"]["unit"] or V["reps"]["max"] > T["reps"]["max"] or V["reps"]["min"] > T["reps"]["min"]:
+                problems.append(f"{tag}：次数 {fmt_reps(V['reps'])} 比正文那一边的 {fmt_reps(T['reps'])} 重")
+            elif not _in_quotes(V, V["reps"]["min"], V["reps"]["max"], "次" if V["reps"]["unit"] == "reps" else "秒"):
+                problems.append(f"{tag}：次数 {fmt_reps(V['reps'])} 原句里没有")
+        if V["rest"] is not None and T["rest"] is not None and V["rest"] < T["rest"]:
+            problems.append(f"{tag}：休息 {V['rest']} 秒比正文那一边的 {T['rest']} 秒短")
+        if V["levels"] and T["levels"] and not set(V["levels"]) <= set(T["levels"]):
+            problems.append(f"{tag}：级 {V['levels']} 超出正文那一边的 {T['levels']}")
+        if V["levels"] and not T["levels"]:
+            problems.append(f"{tag}：正文那一边没有难度级，这一边不能加")
+        if V["reps_from"] != T["reps_from"]:
+            problems.append(f"{tag}：次数来源要和正文那一边一样")
+    return problems
+
+
+def check_reduced(code, rows, conditions, where):
+    """只在减量段的行：能导出的，要和标准段同一周、同一个动作的那一行一样（原句里写了的数字除外）。"""
+    problems = []
+    for r in rows:
+        if code not in r["products"] or "标准" in r["segments"] or not r["export"]["ok"]:
+            continue
+        cond = r["condition"]
+        std = [x for x in rows if code in x["products"] and "标准" in x["segments"] and x["moves"] == r["moves"]
+               and set(r["weeks"]) <= set(x["weeks"]) | set() and x["condition"] == cond]
+        std = [x for x in rows if code in x["products"] and "标准" in x["segments"] and x["moves"] == r["moves"]
+               and x["condition"] == cond and set(r["weeks"]) & set(x["weeks"])]
+        tag = f"{where}：{r['where']}（减量段）"
+        if not r["quotes"]:
+            problems.append(f"{tag}：减量段专有的行要写正文原句")
+        if not std:
+            problems.append(f"{tag}：标准段里找不到同一个动作，减量段不能自己定处方")
+            continue
+        for x in std:
+            for w in set(r["weeks"]) & set(x["weeks"]):
+                for k, unit in (("sets", "组"),):
+                    if r[k] != x[k] and not _in_quotes(r, r[k], r[k], unit):
+                        problems.append(f"{tag}：第 {w} 周组数 {r[k]} 和标准段（{x[k]}）不一样，原句里也没有")
+                if r["reps"] != x["reps"] or r["rest"] != x["rest"] or r["levels"] != x["levels"] or r["reps_from"] != x["reps_from"]:
+                    problems.append(f"{tag}：第 {w} 周的次数、休息、级要和标准段 {x['where']} 一样")
+    return problems
+
+
+def _weeks_covered(quote, text, section):
+    """原句覆盖哪几周：写着"第 N 周 / 第 N–M 周 / 第 N 周起"的；或者原句是"一列一周"表格里的格子（"同第 N 周"跟着走）。"""
+    out = set()
+    for m in WEEK_MENTION.finditer(quote):
+        a = int(m.group(1))
+        b = int(m.group(2)) if m.group(2) else (4 if m.group(3) else a)
+        out |= set(range(a, b + 1))
+    try:
+        _, body = find_section(text, section)
+    except BuildError:
+        return out
+    for head, rws in section_tables(body):
+        cols = {i: weeks_of(h) for i, h in enumerate(head)}
+        for cells in rws:
+            hit = [i for i, c in enumerate(cells) if c and (c == quote or quote in c) and cols.get(i)]
+            for i in hit:
+                out |= set(cols[i])
+                for j, c in enumerate(cells):
+                    m = re.fullmatch(r"同第\s*(\d)\s*周", c)
+                    if m and int(m.group(1)) in cols[i] and cols.get(j):
+                        out |= set(cols[j])
+    return out
+
+
+def check_rule_numbers(code, rules, design_ids, text, where):
+    """规则参数的数字要在原句里（找级周 1–2、加次数 1–2、下放 3 秒……）；没有原句的要是登记过的设计值；
+    下放放慢的周次要被原句覆盖。"""
+    problems = []
+    words = {"找级周": (r"找级", None), "升级周": (r"升一级|换下一级", r"不动|不升级"), "下一轮升级": (r"下一轮", None),
+             "加次数": (r"多做", None), "减次数": (r"少做", None), "调重量周": (r"加一档|调一次", None),
+             "加重周": (r"加重", None), "重量不动周": (r"保持重量", None)}
+    for r in rules["progress"]:
+        if code not in r["products"] or not r["quotes"] or r["rule"] not in words:
+            continue
+        qt = " ".join(strip_md(q["text"]) for q in r["quotes"])
+        yes, no = words[r["rule"]]
+        want = no if r["value"] is None else yes
+        if want and not re.search(want, qt):
+            problems.append(f"{where}：{r['where']}「{r['rule']}」{'是无' if r['value'] is None else ''}，原句里要有「{want}」这样的说法")
+    for r in rules["progress"]:
+        if code not in r["products"] or not isinstance(r["value"], dict):
+            continue
+        lo, hi = r["value"]["min"], r["value"]["max"]
+        if r["quotes"]:
+            qt = " ".join(strip_md(q["text"]) for q in r["quotes"])
+            pat = re.compile(rf"(?<![\d–-]){lo}(?![\d–])") if lo == hi else re.compile(rf"(?<!\d){lo}\s*[–-]\s*{hi}(?!\d)")
+            if not pat.search(qt):
+                problems.append(f"{where}：{r['where']}「{r['rule']}」的值 {lo if lo == hi else f'{lo}–{hi}'} 在原句里找不到")
+        else:
+            ids = re.findall(r"[A-Z][A-Z0-9_]{3,}", r["note"])
+            hit = [i for i in ids if i in design_ids]
+            if not hit:
+                problems.append(f"{where}：{r['where']}「{r['rule']}」没有原句，解读要写登记过的设计值 ID")
+            elif not any((f"{lo}–{hi}" if lo != hi else str(lo)) in design_ids[i] for i in hit):
+                problems.append(f"{where}：{r['where']}「{r['rule']}」的值和设计值 {hit[0]} 的取值对不上")
+    for r in rules["slowdown"]:
+        if code not in r["products"]:
+            continue
+        qt = " ".join(strip_md(q["text"]) for q in r["quotes"])
+        if not re.search(rf"(?<!\d){r['down']}\s*秒", qt):
+            problems.append(f"{where}：{r['where']} 下放 {r['down']} 秒在原句里找不到")
+        covered = set()
+        for q in r["quotes"]:
+            covered |= _weeks_covered(strip_md(q["text"]).replace("｜", " | "), text, q["section"])
+        miss = sorted(set(r["weeks"]) - covered)
+        if miss:
+            problems.append(f"{where}：{r['where']} 第 {'、'.join(map(str, miss))} 周放慢，原句里没写到这几周")
+    return problems
+
+
+def load_design_ids():
+    """content/params/设计值.md：{ID: 取值}"""
+    out = {}
+    for head, rs in md_tables(CONTENT / "params" / "设计值.md"):
+        if "ID" in head and "取值" in head:
+            for r in rs:
+                out[r["ID"].strip("`")] = r["取值"]
+    return out
+
+
+def check_ladder_rules(code, ladders, rows, text, index, where):
+    """阶梯里人工写的部分和正文核对：
+    - 来源原句要在相关成品里（这一级不给的、以后才给的成品）；
+    - 成品标题写"下一轮才用""再下一轮才用"的级，这一轮不能用，以后几段要对得上；
+    - 成品写"背包负重 / 额外负重这一轮都不用"的，名字带背包的级不能用；写"第 4 周给已经达标的动作加"的，第 4 周之前不能用；
+    - 分级动作的"周次 | 做哪一级"表格：每一周允许的级要和训练单一致，"下一轮 / 再下一轮"那一行对上以后几段。"""
+    import exercises
+    problems = []
+    names = {e["id"]: [e["name"], *e["aliases"]] for e in index}
+    by = {}
+    for lv in ladders:
+        by.setdefault((lv["file"], lv["ladder"]), []).append(lv)
+    _, lib = find_section(text, "动作库", where)
+    moves = exercises.parse_moves(lib)
+    plain_text = strip_md(text)
+    load_ban = "背包负重这一轮都不用" in plain_text or "额外负重这一轮都不用" in plain_text
+    pack_w4 = "第 4 周给已经达标的动作加" in plain_text
+    for (file, lid), lvs in by.items():
+        if not any(code in lv["products"] or code in lv["later"] for lv in lvs):
+            continue
+        for lv in lvs:
+            usable = code in lv["products"]
+            tag = f"{where}：{lv['where']}（{lid} 第 {lv['level']} 级）"
+            if (not usable or lv["start"] and lv["level"] != 1) and lv["quotes"]:
+                if not any(norm(q["text"]) in norm(_section_or_empty(text, q["section"])) for q in lv["quotes"]):
+                    problems.append(f"{tag}：来源的原句在这份成品里一句都找不到")
+            gate = [m for m in moves if m["name"] in names.get(lv["exercise"], []) and m.get("from_round")]
+            if gate and len({lv2["exercise"] for lv2 in lvs}) > 1:
+                fr = max(m["from_round"] for m in gate)
+                if usable:
+                    problems.append(f"{tag}：成品写明{'再下一轮' if fr >= 3 else '下一轮'}才用，这一轮不能用")
+                elif lv["later"].get(code) != fr:
+                    problems.append(f"{tag}：成品写明从第 {fr} 段起才用，以后里写的是 {lv['later'].get(code)}")
+            if load_ban and "背包" in lv["name"] and usable:
+                problems.append(f"{tag}：这份成品写明背包、额外负重这一轮都不用")
+            if pack_w4 and "背包" in lv["name"] and usable:
+                for r in rows:
+                    if code in r["products"] and lid in r["moves"] and r["levels"] and lv["level"] in r["levels"] and min(r["weeks"]) < 4:
+                        problems.append(f"{tag}：背包第 4 周起才加，{r['where']} 第 {min(r['weeks'])} 周就能用")
+        # 分级动作（每级不同动作）的"周次 | 做哪一级"表格
+        if len({lv["exercise"] for lv in lvs}) > 1:
+            k = next((i for i, m in enumerate(moves) if m["name"] in names.get(lvs[0]["exercise"], []) and m["kind"] == 2), None)
+            if k is None:
+                continue
+            g = max(i for i in range(k) if moves[i]["kind"] == 0)
+            lines = lib.split("\n")
+            block = "\n".join(lines[moves[g]["line"] - 1:moves[k]["line"] - 1])
+            tables = [t for t in section_tables(block) if t[0] and t[0][0] == "周次"]
+            if not tables:
+                continue
+            usable_lv = {lv["level"] for lv in lvs if code in lv["products"]}
+            for cells in tables[0][1]:
+                label, cell = cells[0], " ".join(cells[1:])
+                mentioned = {lv["level"] for lv in lvs if any(n in cell for n in [lv["name"], *names.get(lv["exercise"], [])])}
+                if weeks_of(label):
+                    for w in weeks_of(label):
+                        got = {x for r in rows if code in r["products"] and "标准" in r["segments"] and w in r["weeks"] and lid in r["moves"]
+                               and not r["condition"] for x in (r["levels"] or []) if x in usable_lv}
+                        if got != mentioned:
+                            problems.append(f"{where}：{lid} 第 {w} 周正文写的是第 {sorted(mentioned)} 级，训练单是第 {sorted(got)} 级")
+                elif label.startswith("下一轮") or label.startswith("再下一轮"):
+                    n = 3 if label.startswith("再") else 2
+                    for lvl in mentioned:
+                        lv = next(x for x in lvs if x["level"] == lvl)
+                        if code not in lv["products"] and lv["later"].get(code) != n:
+                            problems.append(f"{where}：{lid} 第 {lvl} 级正文写{label}才用，以后里写的是 {lv['later'].get(code)}")
+    return problems
+
+
+def _section_or_empty(text, name):
+    try:
+        return find_section(text, name)[1]
+    except BuildError:
+        return ""
+
+
+def check_checkin(text, where):
+    """每周打卡"本周设定"表里"训练"那一格的组数（健身房还有次数），要和递进表这一周的一样。"""
+    problems = []
+    try:
+        _, prog = find_section(text, "4 周强度递进")
+    except BuildError:
+        try:
+            _, prog = find_section(text, "4 周递进")
+        except BuildError:
+            return problems
+    head, body = table_with(prog, "周次", where)
+    col = next((i for i, h in enumerate(head) if h.startswith("组数")), None)
+    want = {}
+    for cells in body:
+        for w in weeks_of(cells[0]):
+            want[w] = cells[col]
+    try:
+        _, ck = find_section(text, "每周打卡")
+    except BuildError:
+        return problems
+    for lv, title, i, end in sections(ck):
+        m = re.match(r"第\s*(\d)\s*周", title)
+        if not m:
+            continue
+        w = int(m.group(1))
+        body2 = "\n".join(ck.split("\n")[i:end])
+        for h, rws in section_tables(body2):
+            if not h or h[0] != "本周设定":
+                continue
+            for cells in rws:
+                if cells[0] != "训练":
+                    continue
+                for unit in ("组", "次"):
+                    got = re.search(rf"(\d+)\s*{unit}", cells[1])
+                    exp = re.search(rf"(\d+)\s*{unit}", want.get(w, ""))
+                    if got and exp and got.group(1) != exp.group(1):
+                        problems.append(f"{where}：每周打卡第 {w} 周写 {got.group(1)} {unit}，递进表是 {exp.group(1)} {unit}")
+                    if got and not exp:
+                        problems.append(f"{where}：每周打卡第 {w} 周写了 {got.group(1)} {unit}，递进表这一周没有")
     return problems
 
 
@@ -1232,6 +1606,23 @@ def draft(codes, deriveds):
     return "\n".join(lines)
 
 
+def breathing(code, rows, derived):
+    """训练单每一行用哪一句呼吸节奏：这一行在正文里那个位置的（D 日循环用循环那里写的）；
+    条件变体、减量段的行，用这份成品里同一个动作在同一种块里的。{行号: 原文}"""
+    out = {}
+    flat = [d for lst in derived.values() for d in lst if d.get("ids") and d.get("breathing")]
+    for i, r in enumerate(rows):
+        if code not in r["products"]:
+            continue
+        hit = [d for w in r["weeks"] for d in derived.get((w, r["day"]), [])
+               if d["block"] == r["block"] and d["order"] == r["order"] and d.get("breathing") and set(d["ids"] or []) & set(r["moves"])]
+        if not hit:
+            hit = [d for d in flat if d["block"] == r["block"] and set(d["ids"]) & set(r["moves"])]
+        if hit:
+            out[i] = hit[0]["breathing"]
+    return out
+
+
 def evidence(code, rows, derived, conditions):
     """训练单每一行（标准段、条件取正文那一边）每一周的出处原文：{行号: {周: [原文…]}}。"""
     out = {}
@@ -1264,10 +1655,12 @@ def data_json(products, version, read_product=None):
         mine = [r for r in rows if code in r["products"]]
         if not mine:
             continue
-        ev = {}
+        ev, br = {}, {}
         if read_product is not None:
             fn = DERIVE[p["场地"] if p["年龄段"] in ("a18", "a40") else p["年龄段"]]
-            ev = evidence(code, rows, fn(read_product(p["文件名"]), index, groups, p["文件名"]), conditions)
+            derived = fn(read_product(p["文件名"]), index, groups, p["文件名"])
+            ev = evidence(code, rows, derived, conditions)
+            br = breathing(code, rows, derived)
         files = {r["file"] for r in mine}
         lads = {}
         for lv in ladders:
@@ -1282,6 +1675,8 @@ def data_json(products, version, read_product=None):
             item = clean(r)
             if rows.index(r) in ev:
                 item["evidence"] = ev[rows.index(r)]
+            if rows.index(r) in br:
+                item["breathing"] = br[rows.index(r)]
             if r["levels"]:
                 usable = {lv["level"] for m in r["moves"] for lv in lads.get(m, []) if lv["usable"]}
                 item["levels"] = [x for x in r["levels"] if x in usable]

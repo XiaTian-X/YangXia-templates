@@ -88,33 +88,33 @@
 
 ## 阶梯
 
-| 阶梯 | 级 | 名称 | 动作 | 成品 | 起始 | 导出 | 解读 |
-|---|---|---|---|---|---|---|---|
-| squat | 1 | 徒手 | squat | a18·home、a40·home | ✓ | 可导出 |  |
-| squat | 2 | 下放 3 秒 | squat | a18·home、a40·home |  | 可导出 |  |
-| squat | 3 | 底部停 2 秒 | squat | a18·home、a40·home |  | 可导出 |  |
-| squat | 4 | 抱 2.5kg 哑铃或装书的背包在胸前 | squat | a18·home |  | 可导出 | 40–64 岁版额外负重这一轮不用 |
-| split-squat | 1 | 原地分腿蹲 | split-squat | a18·home、a40·home | ✓ | 可导出 |  |
-| split-squat | 2 | 后脚搭矮凳 | split-squat-stool | a18·home |  | 可导出 | 40–64 岁版这一轮不换进阶版 |
-| split-squat | 3 | 保加利亚分腿蹲 | bss |  |  | 可导出 | 下一轮才用 |
-| glute-bridge | 1 | 双腿 | glute-bridge | a18·home、a40·home | ✓ | 可导出 |  |
-| glute-bridge | 2 | 顶点停 3 秒 | glute-bridge | a18·home、a40·home |  | 可导出 |  |
-| glute-bridge | 3 | 胯骨上横放一个哑铃 | glute-bridge | a18·home |  | 可导出 | 40–64 岁版额外负重这一轮不用 |
-| glute-bridge | 4 | 单腿臀桥 | glute-bridge | a18·home、a40·home |  | 照成品做：单腿每侧 12 次，和这一行的次数不同 |  |
-| sl-rdl | 1 | 屈髋练习 | sl-rdl | a18·home、a40·home | ✓ | 照成品做：先学屈髋，做法和次数不同 |  |
-| sl-rdl | 2 | 扶墙、空手 | sl-rdl | a18·home、a40·home |  | 可导出 |  |
-| sl-rdl | 3 | 扶墙、拿哑铃 | sl-rdl | a18·home、a40·home |  | 可导出 | 2.5kg 哑铃本来就用，40–64 岁版照常用 |
-| sl-rdl | 4 | 不扶 | sl-rdl | a18·home、a40·home |  | 可导出 |  |
-| sl-rdl | 5 | 下放 3 秒 | sl-rdl | a18·home、a40·home |  | 可导出 |  |
-| pushup | 1 | 推墙俯卧撑 | pushup | a18·home、a40·home | ✓ | 可导出 | 准备阶段测过的，建档时记那一级 |
-| pushup | 2 | 上斜俯卧撑 | pushup | a18·home、a40·home |  | 可导出 |  |
-| pushup | 3 | 跪姿俯卧撑 | pushup | a18·home、a40·home |  | 可导出 |  |
-| pushup | 4 | 标准俯卧撑 | pushup | a18·home、a40·home |  | 可导出 |  |
-| pushup | 5 | 下放 3 秒的标准俯卧撑 | pushup | a18·home、a40·home |  | 可导出 |  |
-| pushup | 6 | 脚抬高俯卧撑 | pushup | a18·home、a40·home |  | 可导出 |  |
-| chair-dip | 1 | 膝盖弯、脚踩近 | chair-dip | a18·home、a40·home | ✓ | 可导出 |  |
-| chair-dip | 2 | 双腿伸直 | chair-dip | a18·home、a40·home |  | 可导出 |  |
-| chair-dip | 3 | 下放 3 秒 | chair-dip | a18·home、a40·home |  | 可导出 |  |
-| table-row | 1 | 膝盖弯曲、脚踩地 | table-row | a18·home、a40·home | ✓ | 可导出 |  |
-| table-row | 2 | 双腿伸直 | table-row | a18·home、a40·home |  | 可导出 |  |
-| table-row | 3 | 脚搭在另一把椅子上 | table-row | a18·home、a40·home |  | 可导出 |  |
+| 阶梯 | 级 | 名称 | 动作 | 成品 | 以后 | 起始 | 导出 | 来源 | 解读 |
+|---|---|---|---|---|---|---|---|---|---|
+| squat | 1 | 徒手 | squat | a18·home、a40·home |  | ✓ | 可导出 |  |  |
+| squat | 2 | 下放 3 秒 | squat | a18·home、a40·home |  |  | 可导出 |  |  |
+| squat | 3 | 底部停 2 秒 | squat | a18·home、a40·home |  |  | 可导出 |  |  |
+| squat | 4 | 抱 2.5kg 哑铃或装书的背包在胸前 | squat | a18·home | a40·home:2 |  | 可导出 | 《什么时候升级》「额外负重这一轮都不用」；《下一轮的方向》「这一轮推迟的升级（进阶变式、矮凳、背包或抱哑铃这类额外负重），下一轮从第 1 周起就可以开始」 | 40–64 岁版额外负重这一轮不用，下一轮从第 1 周起可以用 |
+| split-squat | 1 | 原地分腿蹲 | split-squat | a18·home、a40·home |  | ✓ | 可导出 |  |  |
+| split-squat | 2 | 后脚搭矮凳 | split-squat-stool | a18·home | a40·home:2 |  | 可导出 | 《动作库》「40–64 岁版这一轮不用背包负重，也不换进阶版」；《A · 下肢 + 臀》「后脚搭矮凳（20–30cm）；再下一轮才搭沙发或椅子」 | 40–64 岁版这一轮不换进阶版，下一轮用矮凳 |
+| split-squat | 3 | 保加利亚分腿蹲 | bss |  | a18·home:2、a40·home:3 |  | 可导出 | 《A · 下肢 + 臀》「保加利亚分腿蹲的做法（下一轮才用，先看熟）」；《A · 下肢 + 臀》「保加利亚分腿蹲的做法（40–64 岁版再下一轮才用，先看熟）」 | 下一轮才用；40–64 岁版再下一轮才用 |
+| glute-bridge | 1 | 双腿 | glute-bridge | a18·home、a40·home |  | ✓ | 可导出 |  |  |
+| glute-bridge | 2 | 顶点停 3 秒 | glute-bridge | a18·home、a40·home |  |  | 可导出 |  |  |
+| glute-bridge | 3 | 胯骨上横放一个哑铃 | glute-bridge | a18·home | a40·home:2 |  | 可导出 | 《什么时候升级》「额外负重这一轮都不用」；《下一轮的方向》「这一轮推迟的升级（进阶变式、矮凳、背包或抱哑铃这类额外负重），下一轮从第 1 周起就可以开始」 | 40–64 岁版额外负重这一轮不用，下一轮从第 1 周起可以用 |
+| glute-bridge | 4 | 单腿臀桥 | glute-bridge | a18·home、a40·home |  |  | 照成品做：单腿每侧 12 次，和这一行的次数不同 |  |  |
+| sl-rdl | 1 | 屈髋练习 | sl-rdl | a18·home、a40·home |  | ✓ | 照成品做：先学屈髋，做法和次数不同 |  |  |
+| sl-rdl | 2 | 扶墙、空手 | sl-rdl | a18·home、a40·home |  |  | 可导出 |  |  |
+| sl-rdl | 3 | 扶墙、拿哑铃 | sl-rdl | a18·home、a40·home |  |  | 可导出 |  | 2.5kg 哑铃本来就用，40–64 岁版照常用 |
+| sl-rdl | 4 | 不扶 | sl-rdl | a18·home、a40·home |  |  | 可导出 |  |  |
+| sl-rdl | 5 | 下放 3 秒 | sl-rdl | a18·home、a40·home |  |  | 可导出 |  |  |
+| pushup | 1 | 推墙俯卧撑 | pushup | a18·home、a40·home |  | ✓ | 可导出 |  | 准备阶段测过的，建档时记那一级 |
+| pushup | 2 | 上斜俯卧撑 | pushup | a18·home、a40·home |  |  | 可导出 |  |  |
+| pushup | 3 | 跪姿俯卧撑 | pushup | a18·home、a40·home |  |  | 可导出 |  |  |
+| pushup | 4 | 标准俯卧撑 | pushup | a18·home、a40·home |  |  | 可导出 |  |  |
+| pushup | 5 | 下放 3 秒的标准俯卧撑 | pushup | a18·home、a40·home |  |  | 可导出 |  |  |
+| pushup | 6 | 脚抬高俯卧撑 | pushup | a18·home、a40·home |  |  | 可导出 |  |  |
+| chair-dip | 1 | 膝盖弯、脚踩近 | chair-dip | a18·home、a40·home |  | ✓ | 可导出 |  |  |
+| chair-dip | 2 | 双腿伸直 | chair-dip | a18·home、a40·home |  |  | 可导出 |  |  |
+| chair-dip | 3 | 下放 3 秒 | chair-dip | a18·home、a40·home |  |  | 可导出 |  |  |
+| table-row | 1 | 膝盖弯曲、脚踩地 | table-row | a18·home、a40·home |  | ✓ | 可导出 |  |  |
+| table-row | 2 | 双腿伸直 | table-row | a18·home、a40·home |  |  | 可导出 |  |  |
+| table-row | 3 | 脚搭在另一把椅子上 | table-row | a18·home、a40·home |  |  | 可导出 |  |  |
