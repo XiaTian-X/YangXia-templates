@@ -324,13 +324,31 @@ def build_docs(params):
     return out
 
 
+DATA_FILES = [("data/plans.json", "yangxia.plans/1", "训练单：每份训练成品每周每天的动作、组数、次数区间、休息、条件、取舍、能不能导出；难度阶梯"),
+              ("data/rules.json", "yangxia.rules/1", "规则参数：适用条件、个人进度规则、下放放慢")]
+
+
 def write_manifest(products, params, built, docs, figs):
-    """dist/manifest.json：机器可读的清单，方便别的项目接入（不用解析 Markdown）。"""
+    """dist/manifest.json 和 dist/data/：机器可读的清单和处方数据，方便别的项目接入（不用解析 Markdown）。"""
+    def read_product(name):
+        return (DIST / f"{name}.md").read_text(encoding="utf-8")
+    (DIST / "manifest.json").write_text(manifest_text(products, params, built, docs, figs, read_product), encoding="utf-8")
+    (DIST / "data").mkdir(exist_ok=True)
+    for name, text in data_texts(products).items():
+        (DIST / "data" / name).write_text(text, encoding="utf-8")
+
+
+def data_texts(products):
+    import plans
+    return plans.data_json(products, release_version())
+
+
+def manifest_text(products, params, built, docs, figs, read_product):
     import json
     use = {}
     items = []
     for p, used in built:
-        text = (DIST / f"{p['文件名']}.md").read_text(encoding="utf-8")
+        text = read_product(p["文件名"])
         fids = list(dict.fromkeys(re.findall(r"\(img/([a-z0-9-]+)\.svg\)", text)))
         for fid in fids:
             use.setdefault(fid, []).append(p["文件名"])
@@ -344,9 +362,6 @@ def write_manifest(products, params, built, docs, figs):
     import exercises
     import intake
     import redlines
-
-    def read_product(name):
-        return (DIST / f"{name}.md").read_text(encoding="utf-8")
 
     moves, _ = exercises.with_usage(exercises.load(), products, read_product)   # 问题由 check.py 报
     data = {
@@ -364,8 +379,34 @@ def write_manifest(products, params, built, docs, figs):
                        "mode": e["mode"], "per_side": e["per_side"], "figure": e["figure"],
                        "used": e["used"], "used_in": e["used_in"]} for e in moves],
         "redlines": redlines.load(),
+        "data": [{"file": f, "format": fmt, "about": about} for f, fmt, about in DATA_FILES],
     }
-    (DIST / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
+def expected_outputs():
+    """在内存里重新构建一遍：{dist 里的相对路径: 应有的文本}。check.py 用它核对 dist/ 是不是最新的
+    （示意图 SVG 有浮点误差、PDF 要 playwright 才能生成，这两样不比）。"""
+    import make_figures
+    params = load_params()
+    products = load_products()
+    out, built = {}, []
+    for p in products:
+        if not (audience_dir(p["年龄段"]) / "_layout.txt").exists():
+            continue
+        b = Builder(p, params)
+        out[f"{p['文件名']}.md"] = b.build()
+        built.append((p, b.used))
+    b = Builder({"年龄段": "fam", "场地": "meal"}, params)
+    docs = []
+    for f in sorted((CONTENT / "recipes").glob("*.md")):
+        out[f.name] = b.subst(f.read_text(encoding="utf-8"))
+        docs.append(f.name)
+    figs, _ = make_figures.load()
+    out["manifest.json"] = manifest_text(products, params, built, docs, figs, lambda n: out[f"{n}.md"])
+    for name, text in data_texts(products).items():
+        out[f"data/{name}"] = text
+    return out
 
 
 def main(argv):
@@ -402,8 +443,12 @@ def main(argv):
         print(f"失败  手册：{e}")
         return 1
     if ok and not wanted:
-        write_manifest(products, params, built, docs, figs)
-        print("完成  manifest.json")
+        try:
+            write_manifest(products, params, built, docs, figs)
+        except BuildError as e:
+            print(f"失败  训练单、规则：{e}")
+            return 1
+        print("完成  manifest.json、data/plans.json、data/rules.json")
     return 0 if ok else 1
 
 

@@ -1,6 +1,6 @@
 ---
 name: template-maintain
-description: 维护养夏计划模板（YangXia-templates）：改计划正文、官方参数、红线词、动作索引、入口问卷、示意图，构建、校验、登记 CHANGELOG、在模板仓库提交。用户要改某份计划的内容或数字时用。
+description: 维护养夏计划模板（YangXia-templates）：改计划正文、训练单和规则参数、官方参数、红线词、动作索引、入口问卷、示意图，构建、校验、登记 CHANGELOG、在模板仓库提交。用户要改某份计划的内容或数字时用。
 ---
 
 # 改模板
@@ -20,6 +20,7 @@ description: 维护养夏计划模板（YangXia-templates）：改计划正文�
    - 动作库里加、改、删动作 → 同步 `content/动作索引.md`。漏了 `check.py` 会报。
    - 改了"先问医生"那一节的标题 → 同步 `content/入口问卷.md`。
    - 改了红线规则 → 在 `content/params/红线词.md` 的"校验样例"里加一条体现这次改动的样例。
+   - 改了训练处方（组数、次数、休息、取舍、条件变体、难度阶梯）→ 同步改 `content/plans/` 的训练单和阶梯表（规则参数在 `content/rules/`），格式见 `docs/训练单格式.md`。`tpl.py all` 会报出两边对不上、原句改了、正文新加的处方句没有转进训练单。正文有歧义的不猜：训练单先"照成品做"，记进 `docs/正文歧义清单.md`。
    - 改了训练处方或呼吸节奏 → 告诉用户：主仓库要重新生成课程核心库的离线样例（`node packages/course-core/test/make-fixtures.ts`），已导出的课程要重新检查。
 6. 登记 `CHANGELOG.md`：开发中写在 `## 未发布` 下面，写清日期、改了什么、为什么。发版时才改成 `## vX.Y · 日期`，由用户决定。
 7. **在模板仓库里提交**（这是独立仓库，不是主仓库）。不准用 `--no-verify`。
