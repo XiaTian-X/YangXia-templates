@@ -624,18 +624,16 @@ def _sets_for(week, table_sets, rx):
 
 def _src(w, week_src, table_sets, rx, raw_rx, rest_src):
     """这一项的组数、次数、休息摘自正文哪几句（导出课程时填进 quote，起点课程拿它再跑一遍原文核对）。"""
-    out = []
-    from_table = _sets_for(w, table_sets, rx) == table_sets[w]
-    out.append(week_src[w] if from_table else strip_md(raw_rx))
+    out = [week_src[w]]                       # 本周那一行（组数、节奏）
     if raw_rx and strip_md(raw_rx) not in out:
-        out.append(strip_md(raw_rx))
+        out.append(strip_md(raw_rx))          # 动作标题的处方（次数；标题写的组数）
     out.append(rest_src)
     return out
 
 
 def _rest_rule(text, where):
     """'大动作（深蹲、分腿蹲、俯卧撑、划船）休息 90 秒，小动作 45–60 秒' → (大动作名, 90, 60)。休息取上限。"""
-    m = re.search(r"大动作\**（([^）]+)）\**\s*(?:休息\s*)?(\d+)\s*秒[，,]\s*(?:小动作|其他)\s*(\d+)(?:–(\d+))?\s*秒", strip_md(text))
+    m = re.search(r"(?:组间休息：)?大动作\**（([^）]+)）\**\s*(?:休息\s*)?(\d+)\s*秒[，,]\s*(?:小动作|其他)\s*(\d+)(?:–(\d+))?\s*秒", strip_md(text))
     if not m:
         raise BuildError(f"{where}：找不到大动作、小动作的组间休息")
     return split(m.group(1)), int(m.group(2)), int(m.group(4) or m.group(3)), m.group(0)
@@ -728,7 +726,7 @@ def derive_adult(text, index, groups, where):
             if not m:
                 raise BuildError(f"{where}：递进表「{cells[0]}」的组数读不出来")
             table_sets[w] = int(m.group(1))
-            week_src[w] = f"{cells[0]} | {cells[col]}"
+            week_src[w] = " | ".join(cells[:col + 2] if col + 1 < len(head) and head[col + 1] == "节奏" else cells[:col + 1])
     if sorted(table_sets) != [1, 2, 3, 4]:
         raise BuildError(f"{where}：递进表的周次不是 1–4（{sorted(table_sets)}）")
     head, cuts = table_with(flow, "训练日", where)
@@ -964,7 +962,7 @@ def derive_teen(text, index, groups, where):
         m = re.search(r"(\d+)\s*组", cells[col])
         for w in weeks_of(cells[0]):
             table_sets[w] = int(m.group(1))
-            week_src[w] = f"{cells[0]} | {cells[col]}"
+            week_src[w] = " | ".join(cells[:col + 2] if col + 1 < len(head) and head[col + 1] == "节奏" else cells[:col + 1])
     if sorted(table_sets) != [1, 2, 3, 4]:
         raise BuildError(f"{where}：递进表的周次不是 1–4")
     _, lib = find_section(text, "动作库", where)
