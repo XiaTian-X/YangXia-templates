@@ -334,13 +334,13 @@ def write_manifest(products, params, built, docs, figs):
         return (DIST / f"{name}.md").read_text(encoding="utf-8")
     (DIST / "manifest.json").write_text(manifest_text(products, params, built, docs, figs, read_product), encoding="utf-8")
     (DIST / "data").mkdir(exist_ok=True)
-    for name, text in data_texts(products).items():
+    for name, text in data_texts(products, read_product).items():
         (DIST / "data" / name).write_text(text, encoding="utf-8")
 
 
-def data_texts(products):
+def data_texts(products, read_product):
     import plans
-    return plans.data_json(products, release_version())
+    return plans.data_json(products, release_version(), read_product)
 
 
 def manifest_text(products, params, built, docs, figs, read_product):
@@ -404,7 +404,7 @@ def expected_outputs():
         docs.append(f.name)
     figs, _ = make_figures.load()
     out["manifest.json"] = manifest_text(products, params, built, docs, figs, lambda n: out[f"{n}.md"])
-    for name, text in data_texts(products).items():
+    for name, text in data_texts(products, lambda n: out[f"{n}.md"]).items():
         out[f"data/{name}"] = text
     return out
 
