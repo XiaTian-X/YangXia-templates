@@ -14,6 +14,7 @@
    ],
    "default": true,
    "text": false,
+   "per_session": false,
    "quotes": [
     {
      "section": "动作库",
@@ -31,6 +32,7 @@
    ],
    "default": true,
    "text": false,
+   "per_session": false,
    "quotes": [
     {
      "section": "安全须知",
@@ -46,6 +48,7 @@
    ],
    "default": true,
    "text": false,
+   "per_session": true,
    "quotes": [
     {
      "section": "训练单：每个动作每周做多少",
@@ -61,6 +64,7 @@
    ],
    "default": true,
    "text": false,
+   "per_session": false,
    "quotes": [
     {
      "section": "A · 下肢 + 跳跃",
@@ -76,6 +80,7 @@
    ],
    "default": false,
    "text": true,
+   "per_session": true,
    "quotes": [
     {
      "section": "C · 上肢拉 + 背",
@@ -272,6 +277,34 @@
    "note": "连着两次训练都轻松才加"
   },
   {
+   "rule": "加次数余力",
+   "products": [
+    "a18·bw",
+    "a40·bw",
+    "a18·home",
+    "a40·home",
+    "a13·bw"
+   ],
+   "value": {
+    "min": 4,
+    "max": 4
+   },
+   "quotes": [],
+   "note": "设计值 PROGRESS_REPS_SPARE：每组留 2–3 次余力是目标；复盘里每组都做满、最后一组余力比目标多（4 次以上）才加次数"
+  },
+  {
+   "rule": "加次数余力",
+   "products": [
+    "a65·chair"
+   ],
+   "value": {
+    "min": 4,
+    "max": 4
+   },
+   "quotes": [],
+   "note": "设计值 PROGRESS_REPS_SPARE：成品说\"还能再做两三次\"就对了，\"还很轻松、连着两次训练都这样\"才加；还要复盘里写明连着两次都轻松"
+  },
+  {
    "rule": "减次数",
    "products": [
     "a65·chair"
@@ -323,6 +356,19 @@
     }
    ],
    "note": "第 3 周加一档；做不完 10 次就退回"
+  },
+  {
+   "rule": "每档加重上限",
+   "products": [
+    "a18·gym",
+    "a40·gym"
+   ],
+   "value": {
+    "min": 25,
+    "max": 25
+   },
+   "quotes": [],
+   "note": "设计值 GYM_STEP_MAX：加一档最多加原重量的 25%；小动作一档多出 25%–50% 时成品说保持重量"
   },
   {
    "rule": "重量不动周",
