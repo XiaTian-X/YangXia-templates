@@ -40,13 +40,14 @@ def parse_moves(text):
     starts = []
     for i, line in enumerate(lines):
         s = line.strip()
-        for pat in TITLES:
+        for kind, pat in enumerate(TITLES):
             m = pat.match(s)
             if m:
-                starts.append((i, m.group("name").strip(), (m.groupdict().get("rx") or "").strip()))
+                note = s[m.end():].strip() if kind in SUB_KINDS else ""
+                starts.append((i, m.group("name").strip(), (m.groupdict().get("rx") or "").strip(), kind, note, s))
                 break
     out = []
-    for k, (i, title, rx) in enumerate(starts):
+    for k, (i, title, rx, kind, note, head) in enumerate(starts):
         end = starts[k + 1][0] if k + 1 < len(starts) else len(lines)
         fig, breath = "", ""
         for j in range(i + 1, end):
@@ -66,7 +67,31 @@ def parse_moves(text):
                 if m:
                     rx = m.group("text").strip()
         out.append({"title": title, "name": base_name(title), "rx": rx, "figure": fig,
-                    "breathing": breath, "line": i + 1})
+                    "breathing": breath, "line": i + 1, "kind": kind, "level": level_of(head),
+                    **gate(title + " " + note)})
+    return out
+
+
+SUB_KINDS = {1, 2}   # "选项 A · 名称""第 1 级 · 名称"：属于上面那个分组标题
+LEVEL = re.compile(r"第\s*(\d)\s*级\s*·")
+FROM_WEEK = re.compile(r"第\s*(\d)\s*周(?:开始|起)")
+
+
+def level_of(head):
+    m = LEVEL.search(head)
+    return int(m.group(1)) if m else 0
+
+
+def gate(text):
+    """标题和标题后的说明里写的"从第 N 周开始做""下一轮才用""再下一轮才用"：课程检查按它拒绝提前导出。"""
+    out = {}
+    m = FROM_WEEK.search(text)
+    if m:
+        out["from_week"] = int(m.group(1))
+    if "再下一轮" in text:
+        out["from_round"] = 3
+    elif "下一轮" in text:
+        out["from_round"] = 2
     return out
 
 
@@ -130,9 +155,19 @@ def with_usage(index, products, read_product):
             problems.append(("动作索引.md", f"用在里写了不存在的成品「{code}」"))
             continue
         found = set()
+        group = None   # 最近的分组标题（如"分腿蹲（分三级）— 每侧 3 组 × 10–12 次"）：下面的选项、分级没写处方和呼吸节奏时用它的
         for mv in parse_moves(read_product(p["文件名"])):
             if mv["name"] in groups:
+                group = mv
                 continue
+            if mv["kind"] not in SUB_KINDS:
+                group = None
+            elif group and mv["level"] <= 1:
+                # 只有选项和第 1 级继承分组的处方：第 2、3 级什么时候用、做多少，以成品的阶梯表为准
+                mv["rx"] = mv["rx"] or group["rx"]
+                mv["breathing"] = mv["breathing"] or group["breathing"]
+            elif group:
+                mv["breathing"] = mv["breathing"] or group["breathing"]
             e = names.get(mv["name"])
             if not e:
                 problems.append((p["文件名"], f"动作「{mv['title']}」（第 {mv['line']} 行）没有登记在动作索引里"))
@@ -141,8 +176,10 @@ def with_usage(index, products, read_product):
                 problems.append((p["文件名"], f"动作「{mv['name']}」出现在这份成品里，但动作索引 {e['id']} 的用在没写 {code}"))
                 continue
             found.add(e["id"])
-            e["used_in"].append({"product": p["文件名"], "code": code, "title": mv["title"],
-                                 "prescription": mv["rx"], "breathing": mv["breathing"], "line": mv["line"]})
+            use = {"product": p["文件名"], "code": code, "title": mv["title"],
+                   "prescription": mv["rx"], "breathing": mv["breathing"], "line": mv["line"]}
+            use.update({k: mv[k] for k in ("from_week", "from_round") if k in mv})
+            e["used_in"].append(use)
         for e in index:
             if code in e["used"] and e["id"] not in found:
                 problems.append((p["文件名"], f"动作索引 {e['id']}（{e['name']}）写了用在 {code}，但成品里没找到"))
