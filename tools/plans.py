@@ -622,12 +622,23 @@ def _sets_for(week, table_sets, rx):
     return rx["sets"]
 
 
+def _src(w, week_src, table_sets, rx, raw_rx, rest_src):
+    """这一项的组数、次数、休息摘自正文哪几句（导出课程时填进 quote，起点课程拿它再跑一遍原文核对）。"""
+    out = []
+    from_table = _sets_for(w, table_sets, rx) == table_sets[w]
+    out.append(week_src[w] if from_table else strip_md(raw_rx))
+    if raw_rx and strip_md(raw_rx) not in out:
+        out.append(strip_md(raw_rx))
+    out.append(rest_src)
+    return out
+
+
 def _rest_rule(text, where):
     """'大动作（深蹲、分腿蹲、俯卧撑、划船）休息 90 秒，小动作 45–60 秒' → (大动作名, 90, 60)。休息取上限。"""
     m = re.search(r"大动作\**（([^）]+)）\**\s*(?:休息\s*)?(\d+)\s*秒[，,]\s*(?:小动作|其他)\s*(\d+)(?:–(\d+))?\s*秒", strip_md(text))
     if not m:
         raise BuildError(f"{where}：找不到大动作、小动作的组间休息")
-    return split(m.group(1)), int(m.group(2)), int(m.group(4) or m.group(3))
+    return split(m.group(1)), int(m.group(2)), int(m.group(4) or m.group(3)), m.group(0)
 
 
 def _is_big(name, big):
@@ -705,18 +716,19 @@ def derive_adult(text, index, groups, where):
     names = _names(index)
     _, flow = find_section(text, "每次训练的固定流程", where)
     _, prog = find_section(text, "4 周强度递进", where)
-    big, rest_big, rest_small = _rest_rule(flow, where)
+    big, rest_big, rest_small, rest_src = _rest_rule(flow, where)
     head, body = table_with(prog, "周次", where)
     col = next((i for i, h in enumerate(head) if h.startswith("组数")), None)
     if col is None:
         raise BuildError(f"{where}：递进表没有「组数」列")
-    table_sets = {}
+    table_sets, week_src = {}, {}
     for cells in body:
         for w in weeks_of(cells[0]):
             m = re.search(r"(\d+)\s*组", cells[col])
             if not m:
                 raise BuildError(f"{where}：递进表「{cells[0]}」的组数读不出来")
             table_sets[w] = int(m.group(1))
+            week_src[w] = f"{cells[0]} | {cells[col]}"
     if sorted(table_sets) != [1, 2, 3, 4]:
         raise BuildError(f"{where}：递进表的周次不是 1–4（{sorted(table_sets)}）")
     head, cuts = table_with(flow, "训练日", where)
@@ -741,7 +753,8 @@ def derive_adult(text, index, groups, where):
                     lst.append({"order": k, "block": "sets", "names": e["name"], "ids": e["ids"],
                                 "sets": _sets_for(w, table_sets, rx), "reps": rx["reps"] if rx else None,
                                 "rest": rest_big if _is_big(e["name"], big) else rest_small,
-                                "trim": marks.get(id(e), {"kind": "choose" if len(e["ids"]) > 1 else "keep"})})
+                                "trim": marks.get(id(e), {"kind": "choose" if len(e["ids"]) > 1 else "keep"}),
+                                "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src)})
                 out[(w, day)] = lst
     _, dbody = find_section(lib, "D ·", where)
     out.update(_circuit_day(dbody, "D", names, groups, out, where))
@@ -765,6 +778,11 @@ def _circuit_day(body, day, names, groups, derived, where):
     if not m:
         raise BuildError(f"{where} {day} 日：循环一轮之后休息多久读不出来")
     rest = int(m.group(1))
+    ms = re.search(r"连着做完算一轮，中间不休息，一轮结束休息\s*\d+\s*秒", flat)
+    mr = re.search(r"第\s*1–2\s*周做[^（。]+", flat)
+    if not ms or not mr:
+        raise BuildError(f"{where} {day} 日：循环的轮数、休息原句读不出来")
+    lines = body.split("\n")
     options = {}
     for (w, d), lst in derived.items():
         for e in lst:
@@ -783,13 +801,15 @@ def _circuit_day(body, day, names, groups, derived, where):
             raise BuildError(f"{where} {day} 日：循环里的「{mv['title']}」不在动作索引里")
         m = re.match(r"(?:每侧\s*)?(\d+)(?:\s*(秒))?", strip_md(mv["rx"]))
         reps = {"min": int(m.group(1)), "max": int(m.group(1)), "unit": "seconds" if m.group(2) else "reps"}
-        items.append((nm, ids, reps))
+        line = re.sub(r"^\d+\.\s*", "", strip_md(lines[mv["line"] - 1].strip()))
+        items.append((nm, ids, reps, line))
     out = {}
     for w in range(1, 5):
         lst = [{"order": 1, "block": "sets", "names": "有氧", "ids": None, "sets": None, "reps": None, "rest": None, "trim": None}]
-        for k, (nm, ids, reps) in enumerate(items, 1):
+        for k, (nm, ids, reps, line) in enumerate(items, 1):
             lst.append({"order": k, "block": "circuit", "names": nm, "ids": ids, "sets": rounds[w], "reps": reps,
-                        "rest": rest, "trim": {"kind": "choose" if len(ids) > 1 else "keep"}})
+                        "rest": rest, "trim": {"kind": "choose" if len(ids) > 1 else "keep"},
+                        "src": [mr.group(0).strip(), ms.group(0), line]})
         out[(w, day)] = lst
     return out
 
@@ -936,14 +956,15 @@ def derive_teen(text, index, groups, where):
     names = _names(index)
     _, flow = find_section(text, "每次训练的流程", where)
     _, prog = find_section(text, "4 周递进", where)
-    big, rest_big, rest_small = _rest_rule(flow, where)
+    big, rest_big, rest_small, rest_src = _rest_rule(flow, where)
     head, body = table_with(prog, "周次", where)
     col = next((i for i, h in enumerate(head) if h.startswith("组数")), None)
-    table_sets = {}
+    table_sets, week_src = {}, {}
     for cells in body:
         m = re.search(r"(\d+)\s*组", cells[col])
         for w in weeks_of(cells[0]):
             table_sets[w] = int(m.group(1))
+            week_src[w] = f"{cells[0]} | {cells[col]}"
     if sorted(table_sets) != [1, 2, 3, 4]:
         raise BuildError(f"{where}：递进表的周次不是 1–4")
     _, lib = find_section(text, "动作库", where)
@@ -959,7 +980,8 @@ def derive_teen(text, index, groups, where):
                 rx = parse_rx(e["rx"])
                 lst.append({"order": k, "block": "sets", "names": e["name"], "ids": e["ids"],
                             "sets": _sets_for(w, table_sets, rx), "reps": rx["reps"] if rx else None,
-                            "rest": rest_big if _is_big(e["name"], big) else rest_small, "trim": None})
+                            "rest": rest_big if _is_big(e["name"], big) else rest_small, "trim": None,
+                            "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src)})
             out[(w, day)] = lst
     return out
 
@@ -980,6 +1002,8 @@ def derive_senior(text, index, groups, where):
     if not m:
         raise BuildError(f"{where}：《{title}》里找不到力量、平衡动作的休息")
     rest_strength, rest_balance = int(m.group(1)), int(m.group(2))
+    rest_src = {False: re.search(r"力量动作每组之间坐下歇\s*\d+\s*秒", flat).group(0),
+                True: re.search(r"平衡动作之间歇\s*\d+\s*秒", flat).group(0)}
     _, lib = find_section(text, "动作库", where)
     _, bal = find_section(lib, "平衡", where)
     balance = {names.get(mv["name"]) for mv in exercises.parse_moves(bal)}
@@ -1005,17 +1029,18 @@ def derive_senior(text, index, groups, where):
                 per_week[wks[0]] = per_week[int(same.group(1))]
                 continue
             if cell == "不做":
-                per_week[wks[0]] = {"sets": None, "trim": {"kind": "skip"}}
+                per_week[wks[0]] = {"sets": None, "trim": {"kind": "skip"}, "cell": cell}
                 continue
             sm = re.match(r"(\d+)\s*组", cell)
             if not is_bal and not sm:
                 raise BuildError(f"{where}：训练单「{nm}」{head[i]}的组数读不出来：{cell}")
-            per_week[wks[0]] = {"sets": int(sm.group(1)) if (sm and not is_bal) else None, "trim": {"kind": "keep"}}
+            per_week[wks[0]] = {"sets": int(sm.group(1)) if (sm and not is_bal) else None, "trim": {"kind": "keep"}, "cell": cell}
         for w in range(1, 5):
             pw = per_week[w]
             out[(w, "A")].append({"order": int(hm.group(1)), "block": "sets", "names": nm, "ids": [eid],
                                   "sets": pw["sets"], "reps": reps,
-                                  "rest": rest_balance if is_bal else rest_strength, "trim": pw["trim"]})
+                                  "rest": rest_balance if is_bal else rest_strength, "trim": pw["trim"],
+                                  "src": [pw["cell"], strip_md(cells[0]), rest_src[is_bal]]})
     return out
 
 
@@ -1046,7 +1071,7 @@ def derive_gym(text, index, groups, where):
         if not m:
             raise BuildError(f"{where}：递进表「{cells[0]}」的组数 × 次数读不出来")
         for w in weeks_of(cells[0]):
-            plan[w] = (int(m.group(1)), int(m.group(2)))
+            plan[w] = (int(m.group(1)), int(m.group(2)), f"{cells[0]} | {cells[col]}")
     if sorted(plan) != [1, 2, 3, 4]:
         raise BuildError(f"{where}：递进表的周次不是 1–4")
     flat = strip_md(quick)
@@ -1068,16 +1093,16 @@ def derive_gym(text, index, groups, where):
                 mm = re.match(r"([A-D]\d)\s*(.+)", sub.strip())
                 if not mm:
                     raise BuildError(f"{where}：速查表「{sub}」读不出来")
-                ents.append((mm.group(1), mm.group(2), rest))
+                ents.append((mm.group(1), mm.group(2), rest, part.strip()))
         for w in range(1, 5):
-            sets, reps = plan[w]
+            sets, reps, wsrc = plan[w]
             lst = []
-            for k, (c, nm, rest) in enumerate(ents, 1):
+            for k, (c, nm, rest, part) in enumerate(ents, 1):
                 eid = code_id.get(c)
                 lst.append({"order": k, "block": "sets", "names": f"{c} {nm}", "ids": [eid] if eid else None,
                             "sets": sets if eid else None,
                             "reps": None if (c in own or not eid) else {"min": reps, "max": reps, "unit": "reps"},
-                            "rest": rest, "trim": None})
+                            "rest": rest, "trim": None, "src": [wsrc, part]})
             if aerobic_after and day in "ABC":
                 lst.append({"order": len(ents) + 1, "block": "sets", "names": "有氧", "ids": None, "sets": None,
                             "reps": None, "rest": None, "trim": None})
@@ -1209,7 +1234,22 @@ def draft(codes, deriveds):
     return "\n".join(lines)
 
 
-def data_json(products, version):
+def evidence(code, rows, derived, conditions):
+    """训练单每一行（标准段、条件取正文那一边）每一周的出处原文：{行号: {周: [原文…]}}。"""
+    out = {}
+    for i, r in enumerate(rows):
+        if code not in r["products"] or "标准" not in r["segments"]:
+            continue
+        if r["condition"] and r["condition"]["value"] != conditions[r["condition"]["name"]]["text"]:
+            continue
+        for w in r["weeks"]:
+            hit = [d for d in derived.get((w, r["day"]), []) if d["block"] == r["block"] and d["order"] == r["order"]]
+            if hit and hit[0].get("src"):
+                out.setdefault(i, {})[str(w)] = [x for x in hit[0]["src"] if x]
+    return out
+
+
+def data_json(products, version, read_product=None):
     """dist/data/plans.json 和 rules.json 的内容（字符串）。读的一方忽略不认识的字段。"""
     import json
     import exercises
@@ -1218,6 +1258,7 @@ def data_json(products, version):
     conditions = load_conditions(codes)
     rows, ladders, segs = load(index, codes, conditions)
     rules = load_rules(codes, index)
+    groups = exercises.group_titles()
     clean = lambda d: {k: v for k, v in d.items() if k not in ("where", "file", "products")}
     out = {}
     for p in products:
@@ -1225,6 +1266,10 @@ def data_json(products, version):
         mine = [r for r in rows if code in r["products"]]
         if not mine:
             continue
+        ev = {}
+        if read_product is not None:
+            fn = DERIVE[p["场地"] if p["年龄段"] in ("a18", "a40") else p["年龄段"]]
+            ev = evidence(code, rows, fn(read_product(p["文件名"]), index, groups, p["文件名"]), conditions)
         files = {r["file"] for r in mine}
         lads = {}
         for lv in ladders:
@@ -1237,6 +1282,8 @@ def data_json(products, version):
         prow = []
         for r in mine:
             item = clean(r)
+            if rows.index(r) in ev:
+                item["evidence"] = ev[rows.index(r)]
             if r["levels"]:
                 usable = {lv["level"] for m in r["moves"] for lv in lads.get(m, []) if lv["usable"]}
                 item["levels"] = [x for x in r["levels"] if x in usable]
