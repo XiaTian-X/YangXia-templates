@@ -279,6 +279,10 @@ def check_plan_cases():
          ("| 训练 | **3 组**，正常速度 |", "| 训练 | **4 组**，正常速度 |"), None),
         ("18-39岁-纯徒手版", "安全须知新加一句（不做）",
          ("### 训练中的红旗信号", "有高血压的不做靠墙静蹲，平板支撑每组 10 秒。\n\n### 训练中的红旗信号"), None),
+        ("40-64岁-纯徒手版", "动作库新加一句安全限制（不要做）",
+         ("### A · 下肢 + 臀（正式训练 38 分钟）", "### A · 下肢 + 臀（正式训练 38 分钟）\n\n骨量低的人不要做单腿硬拉。"), None),
+        ("18-39岁-纯徒手版", "每周打卡第 3 周多写了一个组数",
+         ("| 训练 | 3 组，**所有动作下放放慢到 3 秒**", "| 训练 | 3 组，**所有动作下放放慢到 3 秒**，深蹲做 5 组"), None),
         ("40-64岁-居家版", "40–64 岁额外负重的那句改了",
          ("**额外负重这一轮都不用**", "**额外负重这一轮可以用**"), None),
     ]
@@ -355,6 +359,16 @@ def check_plan_cases():
         next(x for x in c["rules"]["slowdown"] if "a18·bw" in x["products"])["down"] = 5
     def m_default(c):
         c["conds"]["高血压"]["default"] = False
+    def m_osteo_lv(c):
+        row(c["rows"], "adult.home", "a40·home", "A", 4, 1, ("骨质疏松", True))["levels"] = [1, 2, 3]
+    def m_osteo_none(c):
+        row(c["rows"], "adult.bw", "a40·bw", "A", 4, 1, ("骨质疏松", True))["levels"] = None
+    def m_db40(c):
+        lv = lad(c["lads"], "adult.home", "glute-bridge", 3)
+        lv["products"].append("a40·home")
+        lv["later"].pop("a40·home", None)
+    def m_from(c):
+        row(c["rows"], "adult.bw", "a18·bw", "A", 1, 2)["reps_from"] = "week"
     data_cases = [
         ("18-39岁-纯徒手版", "高血压的静蹲改回 30–90 秒（和正文一样）", m_wall),
         ("18-39岁-纯徒手版", "高血压的毛巾弯举改成要做", m_curl),
@@ -373,6 +387,10 @@ def check_plan_cases():
         ("18-39岁-纯徒手版", "找级周改成第 1–4 周", m_find),
         ("18-39岁-纯徒手版", "下放放慢改成 5 秒", m_slow),
         ("18-39岁-纯徒手版", "高血压没确认时按没有", m_default),
+        ("40-64岁-居家版", "骨质疏松的单腿硬拉放到拿哑铃那一级", m_osteo_lv),
+        ("40-64岁-纯徒手版", "骨质疏松的单腿硬拉不限级", m_osteo_none),
+        ("40-64岁-居家版", "40–64 岁这一轮能用臀桥压哑铃那一级", m_db40),
+        ("18-39岁-纯徒手版", "深蹲的次数来源改成周表", m_from),
     ]
     for name, what, fn in data_cases:
         c = {"rows": copy.deepcopy(rows), "lads": copy.deepcopy(lads), "conds": copy.deepcopy(conds), "rules": copy.deepcopy(rules)}
