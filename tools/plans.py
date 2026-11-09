@@ -605,6 +605,8 @@ def compare(code, rows, derived, where, conditions):
             for key, label in (("sets", "组数"), ("rest", "休息")):
                 if d.get(key) is not None and r[key] != d[key]:
                     problems.append(f"{t}：{label}训练单写 {r[key]}，正文推出来是 {d[key]}")
+            if d.get("reps_from") and r["reps"] and r["reps_from"] != d["reps_from"]:
+                problems.append(f"{t}：次数来源训练单写 {r['reps_from']}，正文推出来是 {d['reps_from']}（动作标题给区间的是进度，表格、循环写死次数的是周表）")
             if d.get("reps") is not None and r["reps"] != d["reps"]:
                 problems.append(f"{t}：次数训练单写 {fmt_reps(r['reps'])}，正文是 {fmt_reps(d['reps'])}")
             if extra and d.get("trim") and d["trim"]["kind"] == "keep":
@@ -785,7 +787,8 @@ def derive_adult(text, index, groups, where):
                                 "sets": _sets_for(w, table_sets, rx), "reps": rx["reps"] if rx else None,
                                 "rest": rest_big if _is_big(e["name"], big) else rest_small,
                                 "trim": marks.get(id(e), {"kind": "choose" if len(e["ids"]) > 1 else "keep"}),
-                                "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src), "breathing": e["breathing"]})
+                                "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src), "breathing": e["breathing"],
+                                "reps_from": "progress"})
                 out[(w, day)] = lst
     _, dbody = find_section(lib, "D ·", where)
     out.update(_circuit_day(dbody, "D", names, groups, out, where))
@@ -840,7 +843,7 @@ def _circuit_day(body, day, names, groups, derived, where):
         for k, (nm, ids, reps, line, breath) in enumerate(items, 1):
             lst.append({"order": k, "block": "circuit", "names": nm, "ids": ids, "sets": rounds[w], "reps": reps,
                         "rest": rest, "trim": {"kind": "choose" if len(ids) > 1 else "keep"},
-                        "src": [mr.group(0).strip(), ms.group(0), line], "breathing": breath})
+                        "src": [mr.group(0).strip(), ms.group(0), line], "breathing": breath, "reps_from": "week"})
         out[(w, day)] = lst
     return out
 
@@ -957,7 +960,7 @@ def check_product(p, text, rows, ladders, segs, conditions, index, groups, rules
             problems.append(f"{where}：{r['where']} 用了条件「{r['condition']['name']}」，条件.md 里这个条件没写用在 {code}")
     problems += check_ladder_text(code, ladders, index, text, where)
     problems += check_ladder_rules(code, ladders, rows, text, index, where)
-    problems += check_variants(code, rows, conditions, where, index)
+    problems += check_variants(code, rows, conditions, where, index, ladders)
     problems += check_reduced(code, rows, conditions, where)
     problems += check_checkin(text, where)
     if rules:
@@ -1019,7 +1022,8 @@ def derive_teen(text, index, groups, where):
                 lst.append({"order": k, "block": "sets", "names": e["name"], "ids": e["ids"],
                             "sets": _sets_for(w, table_sets, rx), "reps": rx["reps"] if rx else None,
                             "rest": rest_big if _is_big(e["name"], big) else rest_small, "trim": None,
-                            "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src), "breathing": e["breathing"]})
+                            "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src), "breathing": e["breathing"],
+                            "reps_from": "progress"})
             out[(w, day)] = lst
     return out
 
@@ -1079,7 +1083,8 @@ def derive_senior(text, index, groups, where):
             out[(w, "A")].append({"order": int(hm.group(1)), "block": "sets", "names": nm, "ids": [eid],
                                   "sets": pw["sets"], "reps": reps,
                                   "rest": rest_balance if is_bal else rest_strength, "trim": pw["trim"],
-                                  "src": [pw["cell"], strip_md(cells[0]), rest_src[is_bal]], "breathing": breath.get(eid, "")})
+                                  "src": [pw["cell"], strip_md(cells[0]), rest_src[is_bal]], "breathing": breath.get(eid, ""),
+                                  "reps_from": "progress"})
     return out
 
 
@@ -1143,7 +1148,8 @@ def derive_gym(text, index, groups, where):
                 lst.append({"order": k, "block": "sets", "names": f"{c} {nm}", "ids": [eid] if eid else None,
                             "sets": sets if eid else None,
                             "reps": None if (c in own or not eid) else {"min": reps, "max": reps, "unit": "reps"},
-                            "rest": rest, "trim": None, "src": [wsrc, part], "breathing": breath.get(eid, "") if eid else ""})
+                            "rest": rest, "trim": None, "src": [wsrc, part], "breathing": breath.get(eid, "") if eid else "",
+                            "reps_from": ("progress" if c in own else "week") if eid else None})
             if aerobic_after and day in "ABC":
                 lst.append({"order": len(ents) + 1, "block": "sets", "names": "有氧", "ids": None, "sets": None,
                             "reps": None, "rest": None, "trim": None})
@@ -1155,7 +1161,7 @@ def derive_gym(text, index, groups, where):
 
 COVER_CHAPTERS = ("安全须知", "训练框架", "动作库", "每周打卡", "下一轮的方向")
 # 处方句：数字 + 组次秒轮，或者成品写安全限制、取舍、进阶时用的说法
-RX_SENTENCE = re.compile(r"\d+(?:\s*[–-]\s*\d+)?\s*(?:组|次|秒|轮)|不做|换成|砍|轮换|先别|别做|跳过|停做|留到下一轮|这一轮(?:都)?不用|升一级|背包|负重")
+RX_SENTENCE = re.compile(r"\d+(?:\s*[–-]\s*\d+)?\s*(?:组|次|秒|轮)|不做|换成|砍|轮换|先别|别做|不要做|不要练|不练|别练|跳过|停做|留到下一轮|这一轮(?:都)?不用|升一级|背包|负重")
 # 写着组数、周次的句子必须逐句登记，不能靠"行首：标签"整类放行
 MUST_SENTENCE = re.compile(r"\d+\s*组|第\s*\d\s*周")
 PARSED_TABLES = ("周次", "训练日", "环节", "动作", "本周设定")   # 递进表、取舍表 / 速查表、流程表、65 岁以上训练单：由 derive_* 逐格读
@@ -1267,10 +1273,16 @@ def _in_quotes(r, lo, hi, unit):
 SKIP_WORDS = r"(?:整个不做|不做|跳过|先别做|别做|停做)"
 
 
-def check_variants(code, rows, conditions, where, index=None):
+def check_variants(code, rows, conditions, where, index=None, ladders=None):
     """带条件的那一边（不是正文那一边）只能按原句改：不能比正文那一边更重；改了的数字要在原句里。
     正文那一边由表格比对管；这里管另一边。"""
     problems = []
+    ladders_by = None
+    if ladders is not None:
+        ladders_by = {}
+        for lv in ladders:
+            if code in lv["products"] or code in lv["later"] or any(code in x["products"] for x in ladders if x["file"] == lv["file"] and x["ladder"] == lv["ladder"]):
+                ladders_by.setdefault(lv["ladder"], []).append(lv)
     slots = {}
     for r in rows:
         if code not in r["products"] or not r["condition"]:
@@ -1342,6 +1354,20 @@ def check_variants(code, rows, conditions, where, index=None):
             problems.append(f"{tag}：休息 {V['rest']} 秒比正文那一边的 {T['rest']} 秒短")
         if V["levels"] and T["levels"] and not set(V["levels"]) <= set(T["levels"]):
             problems.append(f"{tag}：级 {V['levels']} 超出正文那一边的 {T['levels']}")
+        if T["levels"] and not V["levels"]:
+            problems.append(f"{tag}：正文那一边有难度级，这一边不能没有（没有就等于不限级）")
+        if V["levels"] and ladders_by is not None and V["levels"] != T["levels"]:
+            # 变体把级收窄了：原句要写到最高那一级（名字里的某一段），而且不能有哪一级的名字在原句里被说成"不…"
+            lad = next((ladders_by[m] for m in V["moves"] if m in ladders_by), None)
+            if lad:
+                parts = lambda lv: [x for x in re.split(r"[、，,+\s]+", lv["name"]) if len(x) >= 2]
+                top = max(V["levels"])
+                top_lv = next((lv for lv in lad if lv["level"] == top), None)
+                if top_lv and not any(x in qt for x in parts(top_lv)):
+                    problems.append(f"{tag}：级收到第 {top} 级「{top_lv['name']}」，原句里没写到这一级")
+                for lv in lad:
+                    if lv["level"] in V["levels"] and any(re.search(r"(?:不|别|先不|先别)\s*" + re.escape(x), qt) for x in parts(lv)):
+                        problems.append(f"{tag}：第 {lv['level']} 级「{lv['name']}」原句说的是不这样做，不能留在这一边")
         if V["levels"] and not T["levels"]:
             problems.append(f"{tag}：正文那一边没有难度级，这一边不能加")
         if V["reps_from"] != T["reps_from"]:
@@ -1472,6 +1498,11 @@ def check_ladder_rules(code, ladders, rows, text, index, where):
     moves = exercises.parse_moves(lib)
     plain_text = strip_md(text)
     load_ban = "背包负重这一轮都不用" in plain_text or "额外负重这一轮都不用" in plain_text
+    # 40–64 岁居家版："单腿罗马尼亚硬拉、肩推……本来就用 2.5kg 哑铃，照常用"：这些动作带哑铃的级不算额外负重
+    keep_db = set()
+    m_keep = re.search(r"([^。；]*)本来就用[^。；]*哑铃[^。；]*照常用", plain_text)
+    if m_keep:
+        keep_db = {e["id"] for e in index if any(n and n in m_keep.group(1) for n in [e["name"], *e["aliases"]])}
     pack_w4 = "第 4 周给已经达标的动作加" in plain_text
     for (file, lid), lvs in by.items():
         if not any(code in lv["products"] or code in lv["later"] for lv in lvs):
@@ -1489,7 +1520,8 @@ def check_ladder_rules(code, ladders, rows, text, index, where):
                     problems.append(f"{tag}：成品写明{'再下一轮' if fr >= 3 else '下一轮'}才用，这一轮不能用")
                 elif lv["later"].get(code) != fr:
                     problems.append(f"{tag}：成品写明从第 {fr} 段起才用，以后里写的是 {lv['later'].get(code)}")
-            if load_ban and "背包" in lv["name"] and usable:
+            heavy = "背包" in lv["name"] or ("哑铃" in lv["name"] and lv["exercise"] not in keep_db and lid not in keep_db)
+            if load_ban and heavy and usable:
                 problems.append(f"{tag}：这份成品写明背包、额外负重这一轮都不用")
             if pack_w4 and "背包" in lv["name"] and usable:
                 for r in rows:
@@ -1547,7 +1579,7 @@ def check_checkin(text, where):
     want = {}
     for cells in body:
         for w in weeks_of(cells[0]):
-            want[w] = cells[col]
+            want[w] = " | ".join(cells)
     try:
         _, ck = find_section(text, "每周打卡")
     except BuildError:
@@ -1564,13 +1596,11 @@ def check_checkin(text, where):
             for cells in rws:
                 if cells[0] != "训练":
                     continue
-                for unit in ("组", "次"):
-                    got = re.search(rf"(\d+)\s*{unit}", cells[1])
-                    exp = re.search(rf"(\d+)\s*{unit}", want.get(w, ""))
-                    if got and exp and got.group(1) != exp.group(1):
-                        problems.append(f"{where}：每周打卡第 {w} 周写 {got.group(1)} {unit}，递进表是 {exp.group(1)} {unit}")
-                    if got and not exp:
-                        problems.append(f"{where}：每周打卡第 {w} 周写了 {got.group(1)} {unit}，递进表这一周没有")
+                # 这一格写的每个"N 组 / N 次 / N 秒"，都要在递进表这一周那一行里出现
+                row_text = want.get(w, "")
+                for num, unit in re.findall(r"(\d+)\s*(组|次|秒)", cells[1]):
+                    if not re.search(rf"(?<!\d){num}\s*{unit}", row_text):
+                        problems.append(f"{where}：每周打卡第 {w} 周写 {num} {unit}，递进表第 {w} 周那一行没有")
     return problems
 
 
