@@ -502,6 +502,12 @@ def check_assess_cases():
         next(r for r in a["next"] if "a13·bw" in r["products"] and r["extra"])["when"][0]["habits"] = ["动够60分钟"]
     def m_weeks(a):
         next(h for h in a["habits"] if h["habit"] == "放松")["weeks"] = [3, 4]
+    def m_backup(a):
+        for r in a["next"]:
+            if r["result"] == "回标准段":
+                r["upward"] = False
+    def m_reddown(a):
+        nxt(a, "a13·bw", "减量", 2)["upward"] = True
     def m_noseg(a):
         a["next"] = [r for r in a["next"] if not ("a13·bw" in r["products"] and "减量" in r["segments"] and not r["extra"])]
     cases = [
@@ -535,6 +541,8 @@ def check_assess_cases():
         ("13–17 岁减量段回标准段改成 ≥9", m_red13),
         ("13–17 岁附加条只看动够 60 分钟", m_exhab),
         ("65 岁以上放松改成算第 3–4 周", m_weeks),
+        ("回标准段改成不往上", m_backup),
+        ("13–17 岁减量段没有不往上的减量那一条", m_reddown),
     ]
     for what, fn in cases:
         a = copy.deepcopy(base)
