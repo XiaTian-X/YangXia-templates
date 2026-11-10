@@ -180,6 +180,8 @@ def check_recipes():
         t = p.read_text(encoding="utf-8")
         if re.search(r"\d+\s*(IU|国际单位)", t):
             err(p.name, "出现补剂剂量")
+        if "未经专业审核" not in t or "不能替代" not in t:
+            err(p.name, "手册开头要有声明：未经专业审核、不能替代医生和注册营养师的判断")
         out = DIST / p.name
         if not out.exists():
             err(p.name, "dist 里没有这份文档，请先构建")
