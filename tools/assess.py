@@ -38,7 +38,7 @@ BODY_AGES = ("a18", "a40")          # 身高、体重、腰围只给 18–64 岁
 TEST_FIELDS = {"pushup-test": {"level", "value"}, "wallsit-test": {"value", "depth"}, "bike-test": {"mode", "value"},
                "gym-weights": {"move", "value"}, "chair-stand-30s": {"value", "hands", "done", "stopReason"}, "body": {"height", "weight", "waist"}}
 # 结论和"往上"、"下一段"的固定搭配
-UPWARD = ("添装备", "进入下一阶段", "加一项")
+UPWARD = ("添装备", "进入下一阶段", "加一项", "回标准段")
 NEXT_OF = {"先看医生": ("不开",), "不评重来": ("重来",), "减量": ("减量",), "回标准段": ("标准",), "原样": ("标准",), "添装备": ("标准",),
            "进入下一阶段": ("标准",), "加一项": ("标准",), "降那一项": ("标准", "—")}
 UP_WORDS = re.compile(r"升级|加量|添装备|加装备|进入下一阶段|加一项")
@@ -329,8 +329,9 @@ def _flags(a, codes):
     for code in codes:
         for sg in SEGMENTS:
             rows = [r for r in a["next"] if code in r["products"] and sg in r["segments"] and not r["extra"]]
-            if any(r["upward"] for r in rows) and not any(r["result"] == "原样" and not r["upward"] for r in rows):
-                out.append(f"下一轮.md {code} {sg}段有往上的结论，要有一条不往上的「原样」（有不适时降到它）")
+            down = "减量" if sg == "减量" else "原样"   # 有不适时降到哪一条：标准段降为原样，减量段再来一段减量段
+            if any(r["upward"] for r in rows) and not any(r["result"] == down and not r["upward"] for r in rows):
+                out.append(f"下一轮.md {code} {sg}段有往上的结论，要有一条不往上的「{down}」（有不适时降到它）")
     # 安全行固定：65 岁以上每种段型第 1 条是"摔倒或头晕 → 先看医生、不开"；6–12 岁第 0 条是"生病 > 7 → 不评重来"
     for code in codes:
         age = code.split("·")[0]
