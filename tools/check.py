@@ -415,6 +415,67 @@ def check_plan_cases():
         err("check.py", "自检：重新构建没有产出")
 
 
+def check_assess_cases():
+    """评估规则自检：故意改坏一处，check() 必须报出来。"""
+    import copy
+    import exercises
+    import assess
+    from build import BuildError
+    prods = load_products()
+    codes = {exercises.product_code(p): p for p in prods}
+    try:
+        base = assess.load(codes)
+    except BuildError as e:
+        err("评估规则", str(e))
+        return
+
+    def nxt(a, code, seg, order):
+        return next(r for r in a["next"] if code in r["products"] and seg in r["segments"] and r["order"] == order)
+
+    def par(a, name, code):
+        return next(r for r in a["params"] if r["name"] == name and code in r["products"])
+
+    def m_gap(a):
+        nxt(a, "a18·bw", "标准", 3)["when"][0]["max"] = 10
+    def m_overlap(a):
+        nxt(a, "a13·bw", "标准", 2)["when"][0]["min"] = 7
+    def m_body(a):
+        next(t for t in a["tests"] if t["id"] == "body")["products"].append("a13·bw")
+    def m_bike(a):
+        next(t for t in a["tests"] if t["id"] == "bike-test")["timing"].append("入门")
+    def m_habit(a):
+        r = next(r for r in a["next"] if "a65·chair" in r["products"] and r["extra"])
+        r["when"][0]["habits"] = ["散步", "冥想"]
+    def m_design(a):
+        par(a, "长时间中断天数", "a18·bw")["note"] = "设计值 GAP_LONGER：随便定的"
+    def m_number(a):
+        par(a, "高血压静蹲上限", "a18·bw")["number"] = 60
+    def m_quote(a):
+        nxt(a, "a65·chair", "标准", 1)["quotes"][0]["text"] = "本轮摔倒过就先别练"
+    def m_noseg(a):
+        a["next"] = [r for r in a["next"] if not ("a13·bw" in r["products"] and "减量" in r["segments"] and not r["extra"])]
+    cases = [
+        ("成人训练 11 次没有对应的下一轮", m_gap),
+        ("13–17 岁训练 7 次对上两条下一轮", m_overlap),
+        ("13–17 岁也记身高体重", m_body),
+        ("单车在入门评估里测", m_bike),
+        ("65 岁以上的附加条用了没登记的打卡项", m_habit),
+        ("中断天数写了没登记的设计值", m_design),
+        ("高血压静蹲上限改成 60 秒", m_number),
+        ("65 岁以上先看医生那一条的原句改掉", m_quote),
+        ("13–17 岁减量段没有下一轮规则", m_noseg),
+    ]
+    for what, fn in cases:
+        a = copy.deepcopy(base)
+        try:
+            fn(a)
+        except StopIteration:
+            err("check.py", f"评估自检「{what}」找不到要改的行，请更新自检")
+            continue
+        if not assess.check(prods, _read_product, a):
+            err("check.py", f"评估规则自检：「{what}」没有被报出来，核对失效了")
+
+
 def check_intake():
     """入口问卷：每个年龄段的筛查项都能从对应成品里摘出来。"""
     import intake
@@ -437,6 +498,7 @@ def main():
     check_exercises()
     check_plans()
     check_plan_cases()
+    check_assess_cases()
     check_fresh()
     check_intake()
     check_train_params(params)

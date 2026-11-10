@@ -1724,6 +1724,8 @@ def data_json(products, version, read_product=None):
         "progress": [{k: v for k, v in r.items() if k != "where"} for r in rules["progress"]],
         "slowdown": [{k: v for k, v in r.items() if k != "where"} for r in rules["slowdown"]],
     }
+    import assess
+    rjson.update(assess.data(products))
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"
     return {"plans.json": dump(plans), "rules.json": dump(rjson)}
 
@@ -1751,6 +1753,8 @@ def check_all(products, read_product):
             continue
         for msg in check_product(p, read_product(p["文件名"]), rows, ladders, segs, conditions, index, groups, rules, registry):
             out.append((p["文件名"], msg))
+    import assess
+    out += assess.check(products, read_product)
     for reg in registry:
         if not reg["used"]:
             out.append(("不影响训练单.md", f"{reg['where']} 登记的「{reg['label'] or reg['text']}」在正文里已经找不到了，请删掉这一行"))
