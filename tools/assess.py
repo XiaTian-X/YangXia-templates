@@ -34,6 +34,14 @@ SEGMENTS = ("标准", "减量")
 CONCLUSIONS = ("添装备", "进入下一阶段", "原样", "减量", "回标准段", "先看医生", "加一项", "降那一项", "不评重来")
 NEXT_SEG = ("标准", "减量", "不开", "重来", "—")
 BODY_AGES = ("a18", "a40")          # 身高、体重、腰围只给 18–64 岁（总方案第十一节第 3 条）
+# 每个测试能记哪些字段（固定，不让规则表随手加）
+TEST_FIELDS = {"pushup-test": {"level", "value"}, "wallsit-test": {"value", "depth"}, "bike-test": {"mode", "value"},
+               "gym-weights": {"move", "value"}, "chair-stand-30s": {"value", "hands", "done", "stopReason"}, "body": {"height", "weight", "waist"}}
+# 结论和"往上"、"下一段"的固定搭配
+UPWARD = ("添装备", "进入下一阶段", "加一项")
+NEXT_OF = {"先看医生": ("不开",), "不评重来": ("重来",), "减量": ("减量",), "回标准段": ("标准",), "原样": ("标准",), "添装备": ("标准",),
+           "进入下一阶段": ("标准",), "加一项": ("标准",), "降那一项": ("标准", "—")}
+UP_WORDS = re.compile(r"升级|加量|添装备|加装备|进入下一阶段|加一项")
 
 COND_PATTERNS = [
     (re.compile(r"^训练 ≥ (\d+)$"), lambda m: {"kind": "trainings", "min": int(m[1]), "max": None}),
@@ -277,6 +285,74 @@ def _coverage(a, code, segment, where):
     return out
 
 
+def _row_numbers(r):
+    """规则行里写的数字（从解析后的结构取，改了结构也能查出来）：训练数的界、生病天数、多几天、习惯目标的天数和分钟。"""
+    out = []
+    for c in r.get("when", []):
+        if c["kind"] == "trainings":
+            if c["max"] is None:
+                out.append(c["min"])
+            elif c["min"] == 0:
+                out.append(c["max"] + 1)
+            else:
+                out += [c["min"], c["max"]]
+        elif c["kind"] == "sickOver":
+            out.append(c["value"])
+        elif c["kind"] == "habitAboveLine":
+            out.append(c["plus"])
+    for t in r.get("targets", []):
+        out += [t[k] for k in ("days", "step", "min", "value") if k in t]
+    if "days" in r and "per" in r:   # 打卡项的达标线
+        out.append(r["days"])
+    return out
+
+
+def _numbers_bound(r, design, where):
+    """规则行的每个数字都要在本行原句或解读里写到的设计值取值里。"""
+    texts = [q["text"] for q in r.get("quotes", [])] + [design[i] for i in DESIGN_ID.findall(r.get("note", "")) if i in design]
+    return [f"{where}：数字 {n} 在本行原句和设计值的取值里都找不到" for n in _row_numbers(r)
+            if not any(re.search(rf"(?<!\d){n}(?!\d)", t) for t in texts)]
+
+
+def _flags(a, codes):
+    """固定搭配：结论和往上、下一段；原句说升级、加量的要往上；有往上的就要有不往上的"原样"；测试字段；安全参数都在。"""
+    out = []
+    for r in a["next"]:
+        w = r["where"]
+        if r["result"] in UPWARD and not r["upward"]:
+            out.append(f"{w}：结论「{r['result']}」是往上的，往上要写 是")
+        qt = " ".join(q["text"] for q in r["quotes"])
+        if UP_WORDS.search(qt) and not r["upward"]:
+            out.append(f"{w}：原句说了往上（{UP_WORDS.search(qt).group(0)}），往上要写 是")
+        if r["next"] not in NEXT_OF.get(r["result"], (r["next"],)):
+            out.append(f"{w}：结论「{r['result']}」的下一段要是 {' / '.join(NEXT_OF[r['result']])}")
+    for code in codes:
+        for sg in SEGMENTS:
+            rows = [r for r in a["next"] if code in r["products"] and sg in r["segments"] and not r["extra"]]
+            if any(r["upward"] for r in rows) and not any(r["result"] == "原样" and not r["upward"] for r in rows):
+                out.append(f"下一轮.md {code} {sg}段有往上的结论，要有一条不往上的「原样」（有不适时降到它）")
+    for t in a["tests"]:
+        bad = set(t["fields"]) - TEST_FIELDS[t["id"]]
+        if bad:
+            out.append(f"{t['where']}：「{t['id']}」只能记 {'、'.join(sorted(TEST_FIELDS[t['id']]))}，多了 {'、'.join(sorted(bad))}")
+    has = lambda name, code: any(x["name"] == name and code in x["products"] for x in a["params"])
+    for code in codes:
+        age = code.split("·")[0]
+        mine = [t for t in a["tests"] if code in t["products"]]
+        if any(t["id"] == "wallsit-test" for t in mine) and not has("高血压静蹲上限", code):
+            out.append(f"评估.md：{code} 有静蹲测试，要有「高血压静蹲上限」")
+        if age == "a65" and mine and not has("测试要有人在旁", code):
+            out.append(f"评估.md：{code} 有测试，要有「测试要有人在旁」")
+        if any(code in r["products"] for r in a["next"]):
+            if not has("筛查有效天数", code):
+                out.append(f"评估.md：{code} 要有「筛查有效天数」")
+            if age != "a06":
+                for n in ("中断提醒天数", "长时间中断天数", "每周排的训练", "减量段每周排的训练"):
+                    if not has(n, code):
+                        out.append(f"评估.md：{code} 要有「{n}」")
+    return out
+
+
 def check(products, read_product, a=None):
     """返回问题列表 [(成品或文件, 说明)]。a 给了就用它（自检时传改坏的规则）。"""
     import exercises
@@ -291,6 +367,9 @@ def check(products, read_product, a=None):
     out = []
     for r in _all_rows(a) + a["crossing"]:
         out += [("评估规则", m) for m in _design_ok(r, design, official, r["where"])]
+    for r in a["next"] + a["habits"]:
+        out += [("评估规则", m) for m in _numbers_bound(r, design, r["where"])]
+    out += [("评估规则", m) for m in _flags(a, [c for c in codes if c.split("·")[0] != "fam"])]
     for r in a["tests"]:
         if r["id"] == "body" and any(c.split("·")[0] not in BODY_AGES for c in r["products"]):
             out.append(("评估规则", f"{r['where']}：身高、体重、腰围只给 18–64 岁的成品"))

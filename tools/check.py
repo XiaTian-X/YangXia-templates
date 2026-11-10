@@ -452,6 +452,39 @@ def check_assess_cases():
         par(a, "高血压静蹲上限", "a18·bw")["number"] = 60
     def m_quote(a):
         nxt(a, "a65·chair", "标准", 1)["quotes"][0]["text"] = "本轮摔倒过就先别练"
+    def m_line(a):
+        nxt(a, "a18·bw", "标准", 1)["when"][0]["min"] = 13
+        nxt(a, "a18·bw", "标准", 2)["when"][0]["max"] = 12
+    def m_t13(a):
+        next(r for r in a["next"] if "a13·bw" in r["products"] and r["extra"])["targets"][0]["days"] = 2
+    def m_t06(a):
+        nxt(a, "a06·play", "标准", 3)["targets"][0]["days"] = 10
+    def m_up(a):
+        for r in a["next"]:
+            if r["result"] == "添装备":
+                r["upward"] = False
+    def m_walk(a):
+        t = next(r for r in a["next"] if "a65·chair" in r["products"] and r["extra"] and "标准" in r["segments"])["targets"][0]
+        t.update(step=15, min=0)
+    def m_hab(a):
+        next(h for h in a["habits"] if h["habit"] == "散步" and "a65·chair" in h["products"])["days"] = 3
+    def m_doc(a):
+        nxt(a, "a65·chair", "标准", 1)["next"] = "标准"
+    def m_red(a):
+        nxt(a, "a18·bw", "减量", 1)["when"][0]["min"] = 6
+        nxt(a, "a18·bw", "减量", 2)["when"][0]["max"] = 5
+    def m_sick(a):
+        nxt(a, "a06·play", "标准", 0)["when"][0]["value"] = 20
+    def m_comp(a):
+        a["params"] = [x for x in a["params"] if x["name"] != "测试要有人在旁"]
+    def m_cap(a):
+        a["params"] = [x for x in a["params"] if x["name"] != "高血压静蹲上限"]
+    def m_weight(a):
+        a["tests"].append({"id": "pushup-test", "products": ["a13·bw"], "timing": ["入门"], "fields": ["weight"], "judge": "只记录",
+                           "quotes": [{"section": "开始前的一次性准备", "text": "开始前"}], "note": "", "where": "自检"})
+    def m_noplain(a):
+        a["next"] = [r for r in a["next"] if not ("a13·bw" in r["products"] and "标准" in r["segments"] and r["order"] == 2)]
+        nxt(a, "a13·bw", "标准", 1)["when"][0]["min"] = 8
     def m_noseg(a):
         a["next"] = [r for r in a["next"] if not ("a13·bw" in r["products"] and "减量" in r["segments"] and not r["extra"])]
     cases = [
@@ -464,6 +497,19 @@ def check_assess_cases():
         ("高血压静蹲上限改成 60 秒", m_number),
         ("65 岁以上先看医生那一条的原句改掉", m_quote),
         ("13–17 岁减量段没有下一轮规则", m_noseg),
+        ("成人 ≥14 改成 ≥13、12–13 改成 12–12", m_line),
+        ("13–17 岁附加条降到每周 2 天", m_t13),
+        ("6–12 岁降到 16 天改成 10 天", m_t06),
+        ("添装备改成不往上", m_up),
+        ("65 岁以上散步减 15 分钟、最少 0", m_walk),
+        ("65 岁以上散步达标改成每周 3 天", m_hab),
+        ("65 岁以上先看医生的下一段改成标准", m_doc),
+        ("成人减量段回标准段线改成 ≥6", m_red),
+        ("6–12 岁生病超过 7 天改成 20 天", m_sick),
+        ("删掉测试要有人在旁", m_comp),
+        ("删掉高血压静蹲上限", m_cap),
+        ("13–17 岁测试记体重", m_weight),
+        ("13–17 岁原样那一条去掉，只剩往上的", m_noplain),
     ]
     for what, fn in cases:
         a = copy.deepcopy(base)
