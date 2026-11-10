@@ -331,6 +331,33 @@ def _flags(a, codes):
             rows = [r for r in a["next"] if code in r["products"] and sg in r["segments"] and not r["extra"]]
             if any(r["upward"] for r in rows) and not any(r["result"] == "原样" and not r["upward"] for r in rows):
                 out.append(f"下一轮.md {code} {sg}段有往上的结论，要有一条不往上的「原样」（有不适时降到它）")
+    # 安全行固定：65 岁以上每种段型第 1 条是"摔倒或头晕 → 先看医生、不开"；6–12 岁第 0 条是"生病 > 7 → 不评重来"
+    for code in codes:
+        age = code.split("·")[0]
+        for sg in SEGMENTS:
+            rows = sorted([r for r in a["next"] if code in r["products"] and sg in r["segments"] and not r["extra"]], key=lambda r: r["order"])
+            if not rows:
+                continue
+            first = rows[0]
+            if age == "a65" and not (first["when"] and first["when"][0]["kind"] == "fallsOrDizzy" and first["result"] == "先看医生"):
+                out.append(f"下一轮.md {code} {sg}段：第一条要是\"摔倒或头晕 → 先看医生\"（成品：本轮摔倒过，或者出现过头晕、差点摔倒）")
+            if age == "a06" and not (first["when"] and first["when"][0]["kind"] == "sickOver" and first["result"] == "不评重来"):
+                out.append(f"下一轮.md {code} {sg}段：第一条要是\"生病 > 7 → 不评重来\"（成品：生病超过 7 天，这一轮不评）")
+            # 附加行：13–17 岁、65 岁以上必须有；条件里的打卡项要正好是这种段型每周考核的那几项
+            weekly = {h["habit"] for h in a["habits"] if code in h["products"] and sg in h["segments"] and h["per"] == "week"}
+            extras = [r for r in a["next"] if code in r["products"] and sg in r["segments"] and r["extra"]]
+            if age in ("a13", "a65") and weekly and not extras:
+                out.append(f"下一轮.md {code} {sg}段：要有附加行（哪一周没达标就降那一项）")
+            for r in extras:
+                for c in r["when"]:
+                    if c["kind"] == "habitWeekMiss" and set(c["habits"]) != weekly:
+                        out.append(f"{r['where']}：条件里的打卡项要是 {'、'.join(sorted(weekly))}（打卡.md 这种段型每周考核的项）")
+    # 打卡项的周次不是整段的，要在原句里
+    for h in a["habits"]:
+        if h["weeks"] != [1, 2, 3, 4]:
+            span = f"{h['weeks'][0]}–{h['weeks'][-1]}"
+            if not any(span in q["text"] for q in h["quotes"]):
+                out.append(f"{h['where']}：算第 {span} 周，原句里要写到")
     for t in a["tests"]:
         bad = set(t["fields"]) - TEST_FIELDS[t["id"]]
         if bad:

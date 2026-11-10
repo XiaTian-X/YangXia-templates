@@ -485,6 +485,23 @@ def check_assess_cases():
     def m_noplain(a):
         a["next"] = [r for r in a["next"] if not ("a13·bw" in r["products"] and "标准" in r["segments"] and r["order"] == 2)]
         nxt(a, "a13·bw", "标准", 1)["when"][0]["min"] = 8
+    def m_nodoc(a):
+        a["next"] = [r for r in a["next"] if not ("a65·chair" in r["products"] and r["result"] == "先看医生")]
+    def m_docorder(a):
+        nxt(a, "a65·chair", "标准", 1)["order"] = 9
+    def m_docseg(a):
+        nxt(a, "a65·chair", "标准", 1)["segments"] = ["标准"]
+    def m_nosick(a):
+        a["next"] = [r for r in a["next"] if r["result"] != "不评重来"]
+    def m_noextra(a):
+        a["next"] = [r for r in a["next"] if not ("a65·chair" in r["products"] and r["extra"])]
+    def m_red13(a):
+        nxt(a, "a13·bw", "减量", 1)["when"][0]["min"] = 9
+        nxt(a, "a13·bw", "减量", 2)["when"][0]["max"] = 8
+    def m_exhab(a):
+        next(r for r in a["next"] if "a13·bw" in r["products"] and r["extra"])["when"][0]["habits"] = ["动够60分钟"]
+    def m_weeks(a):
+        next(h for h in a["habits"] if h["habit"] == "放松")["weeks"] = [3, 4]
     def m_noseg(a):
         a["next"] = [r for r in a["next"] if not ("a13·bw" in r["products"] and "减量" in r["segments"] and not r["extra"])]
     cases = [
@@ -510,6 +527,14 @@ def check_assess_cases():
         ("删掉高血压静蹲上限", m_cap),
         ("13–17 岁测试记体重", m_weight),
         ("13–17 岁原样那一条去掉，只剩往上的", m_noplain),
+        ("删掉 65 岁以上先看医生那一条", m_nodoc),
+        ("65 岁以上先看医生那一条挪到最后", m_docorder),
+        ("65 岁以上先看医生那一条不管减量段", m_docseg),
+        ("删掉 6–12 岁不评重来那一条", m_nosick),
+        ("删掉 65 岁以上的附加行", m_noextra),
+        ("13–17 岁减量段回标准段改成 ≥9", m_red13),
+        ("13–17 岁附加条只看动够 60 分钟", m_exhab),
+        ("65 岁以上放松改成算第 3–4 周", m_weeks),
     ]
     for what, fn in cases:
         a = copy.deepcopy(base)
