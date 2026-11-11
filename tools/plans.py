@@ -1717,6 +1717,16 @@ def data_json(products, version, read_product=None):
                          for sg in segs if code in sg["products"]},
             "rows": prow, "ladders": lads,
         }
+    # 稳定期成品：由同一家族起始期成品的标准段派生（tools/stable.py）
+    import stable
+    for sp, bp in stable.stable_products(products):
+        if bp["文件名"] in out and bp["场地"] != "gym":
+            entry = stable.derive_product(out[bp["文件名"]], sp["文件名"])
+            entry.pop("_name")
+            entry["base"] = bp["文件名"]
+            out[sp["文件名"]] = entry
+    for name, entry in out.items():
+        entry.setdefault("phase", "起始")
     plans = {"format": "yangxia.plans/1", "version": version, "products": out}
     rjson = {
         "format": "yangxia.rules/1", "version": version,
@@ -1726,6 +1736,7 @@ def data_json(products, version, read_product=None):
     }
     import assess
     rjson.update(assess.data(products))
+    rjson.update(stable.data(products))
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"
     return {"plans.json": dump(plans), "rules.json": dump(rjson)}
 
@@ -1754,7 +1765,18 @@ def check_all(products, read_product):
         for msg in check_product(p, read_product(p["文件名"]), rows, ladders, segs, conditions, index, groups, rules, registry):
             out.append((p["文件名"], msg))
     import assess
+    import stable
     out += assess.check(products, read_product)
+    out += stable.check(products, read_product)
+    # 稳定期成品照起始期正文走：用同一家族的训练单、规则，对稳定期成品的正文再核对一遍（表格推导、原句、阶梯）
+    for sp, bp in stable.stable_products(products):
+        if exercises.family_code(bp) not in planned:
+            continue
+        as_base = dict(bp, 文件名=sp["文件名"])
+        std_rows = [r for r in rows if "标准" in r["segments"]]          # 稳定段只由标准段派生，减量段不在稳定期成品里
+        std_segs = [sg for sg in segs if sg["segment"] == "标准"]
+        for msg in check_product(as_base, read_product(sp["文件名"]), std_rows, ladders, std_segs, conditions, index, groups, rules, registry):
+            out.append((sp["文件名"], msg))
     for reg in registry:
         if not reg["used"]:
             out.append(("不影响训练单.md", f"{reg['where']} 登记的「{reg['label'] or reg['text']}」在正文里已经找不到了，请删掉这一行"))
