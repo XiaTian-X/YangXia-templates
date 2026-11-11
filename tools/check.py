@@ -557,6 +557,71 @@ def check_assess_cases():
             err("check.py", f"评估规则自检：「{what}」没有被报出来，核对失效了")
 
 
+def check_stable_cases():
+    """稳定期规则自检：故意改坏一处，stable.check() 必须报出来。"""
+    import copy
+    import exercises
+    import stable
+    from build import BuildError
+    prods = load_products()
+    if not stable.stable_products(prods):
+        return
+    fams = {exercises.family_code(p): p["文件名"] for p in prods if not exercises.is_stable(p)}
+    try:
+        base = stable.load(fams)
+    except BuildError as e:
+        err("稳定期规则", str(e))
+        return
+    sname = stable.stable_products(prods)[0][0]["文件名"]
+
+    def par(st, name):
+        return next(x for x in st["params"] if x["name"] == name)
+
+    def m_pass(st):
+        par(st, "周期达标训练数")["number"] = 30
+    def m_habit(st):
+        par(st, "习惯达标周数")["number"] = 6
+    def m_gap(st):
+        par(st, "回起始期的中断天数")["number"] = 90
+    def m_cycle(st):
+        par(st, "周期周数")["number"] = 8
+    def m_missing(st):
+        st["params"] = [x for x in st["params"] if x["name"] != "找级窗口天数"]
+    def m_order(st):
+        st["next"][0]["order"], st["next"][3]["order"] = st["next"][3]["order"], st["next"][0]["order"]
+    def m_quote(st):
+        st["next"][0]["quotes"][0]["text"] = "12 周训练不到 30 次"
+    def m_hyper(st):
+        st["cardio"] = [c for c in st["cardio"] if c["when"] != "hypertensionNoDoctor"]
+    def m_always(st):
+        next(c for c in st["cardio"] if c["mode"] == "间歇")["when"] = "always"
+    def m_derived(st):
+        st["derived"] = []
+    cases = [("周期达标训练数改成 30", m_pass), ("习惯达标周数改成 6", m_habit), ("回起始期的中断天数改成 90", m_gap),
+             ("周期周数改成 8", m_cycle), ("删掉找级窗口天数", m_missing), ("下一周期的顺序对调", m_order),
+             ("下一周期的原句改掉", m_quote), ("删掉高血压没问过医生时做稳态", m_hyper), ("间歇不用自查就上", m_always),
+             ("删掉组合条件的定义", m_derived)]
+    for what, fn in cases:
+        st = copy.deepcopy(base)
+        try:
+            fn(st)
+        except StopIteration:
+            err("check.py", f"稳定期自检「{what}」找不到要改的行，请更新自检")
+            continue
+        if not stable.check(prods, _read_product, st):
+            err("check.py", f"稳定期规则自检：「{what}」没有被报出来，核对失效了")
+    # 稳定期成品少了起始期的一章、12 周表被手改，也要报
+    def cut(n):
+        t = _read_product(n)
+        if n != sname:
+            return t
+        i = t.index("## 六、热身与拉伸")
+        j = t.index("## 七、动作库")
+        return t[:i] + t[j:]
+    if not stable.check(prods, cut):
+        err("check.py", "稳定期规则自检：「稳定期成品少了起始期的一章」没有被报出来，核对失效了")
+
+
 def check_intake():
     """入口问卷：每个年龄段的筛查项都能从对应成品里摘出来。"""
     import intake
@@ -580,6 +645,7 @@ def main():
     check_plans()
     check_plan_cases()
     check_assess_cases()
+    check_stable_cases()
     check_fresh()
     check_intake()
     check_train_params(params)

@@ -9,6 +9,8 @@
 规则（详见 docs/架构说明.md）：
 - 每份成品属于一个"读者"文件夹：content/adult（18–39、40–64 × 健身房 / 居家 / 徒手）、
   teen（13–17）、child（6–12 家长版）、senior（65 岁以上）、family（全家餐饮）
+- 稳定期成品（products.md 的"类型"列写 稳定）：章节顺序和新写的章节在 content/<读者>-stable/，
+  其余章节复用 content/<读者>/ 的同一份文件；版本块可以写 起始 / 稳定 区分两个阶段
 - 章节顺序：content/<读者>/_layout.txt，每行一个章节名
 - 章节文件：<章节>.<年龄段>.<场地>.md > <章节>.<年龄段>.md > <章节>.<场地>.md > <章节>.md，取第一个存在的
 - 内容只有 <!-- remove --> 的文件表示"本成品不要这一节"
@@ -35,7 +37,9 @@ BLOCK_START = re.compile(r"^<!-- 版本：(.+?) -->$")
 BLOCK_END = "<!-- /版本 -->"
 AUDIENCE = {"a18": "adult", "a40": "adult", "a13": "teen", "a06": "child", "a65": "senior", "fam": "family"}
 TOKEN = {"健身房": "gym", "居家": "home", "徒手": "bw", "gym": "gym", "home": "home", "bw": "bw",
-         "18-39": "a18", "40-64": "a40", "a18": "a18", "a40": "a40"}
+         "18-39": "a18", "40-64": "a40", "a18": "a18", "a40": "a40", "起始": "起始", "稳定": "稳定"}
+STAGES = ("起始", "稳定")
+PLAN_TABLE = "<!-- 训练单：12 周 -->"      # 稳定期成品里由训练单生成的 12 周表
 PARAM = re.compile(r"\{\{([A-Z0-9_]+)(:短)?\}\}")
 URL = re.compile(r"https?://[^\s|<>]+")
 
@@ -147,41 +151,51 @@ def load_products():
     return rows
 
 
-def audience_dir(age):
-    return CONTENT / AUDIENCE[age]
+def stage_of(product):
+    """products.md 的"类型"列：起始（默认）/ 稳定。"""
+    st = (product.get("类型") or "起始").strip()
+    if st not in STAGES:
+        raise BuildError(f"成品「{product.get('文件名')}」的类型「{st}」不认识（可用：起始、稳定）")
+    return st
 
 
-def pick(key, age, venue):
-    folder = audience_dir(age)
-    for name in (f"{key}.{age}.{venue}.md", f"{key}.{age}.md", f"{key}.{venue}.md", f"{key}.md"):
-        p = folder / name
-        if p.exists():
-            return p
+def audience_dir(age, stage="起始"):
+    """章节顺序文件所在的文件夹：起始期 content/<读者>/，稳定期 content/<读者>-stable/。"""
+    return CONTENT / (AUDIENCE[age] + ("-stable" if stage == "稳定" else ""))
+
+
+def pick(key, age, venue, stage="起始"):
+    folders = [audience_dir(age, stage)] + ([audience_dir(age)] if stage == "稳定" else [])
+    for folder in folders:
+        for name in (f"{key}.{age}.{venue}.md", f"{key}.{age}.md", f"{key}.{venue}.md", f"{key}.md"):
+            p = folder / name
+            if p.exists():
+                return p
     return None
 
 
-def block_match(cond, age, venue, where):
-    """版本块条件：用"、"分隔的任一项满足即可；"40-64·徒手"要两者都满足。"""
+def block_match(cond, age, venue, where, stage="起始"):
+    """版本块条件：用"、"分隔的任一项满足即可；"40-64·徒手""徒手·稳定"要每一项都满足。"""
     for alt in cond.split("、"):
         need = []
         for t in alt.split("·"):
             t = t.strip()
             if t not in TOKEN:
-                raise BuildError(f"{where}：版本块里有不认识的条件「{t}」（可用：健身房、居家、徒手、18-39、40-64）")
+                raise BuildError(f"{where}：版本块里有不认识的条件「{t}」（可用：健身房、居家、徒手、18-39、40-64、起始、稳定）")
             need.append(TOKEN[t])
-        if all(x in (age, venue) for x in need):
+        if all(x in (age, venue, stage) for x in need):
             return True
     return False
 
 
-def filter_blocks(lines, age, venue, where):
+def filter_blocks(lines, age, venue, where, stage="起始"):
     out, cond = [], None
     for i, ln in enumerate(lines, 1):
         m = BLOCK_START.match(ln)
         if m:
             if cond is not None:
                 raise BuildError(f"{where} 第 {i} 行：版本块不能嵌套")
-            cond = block_match(m.group(1), age, venue, f"{where} 第 {i} 行")
+            cond = block_match(m.group(1), age, venue, f"{where} 第 {i} 行", stage)
             continue
         if ln != BLOCK_END and ("<!-- 版本" in ln or "<!-- /版本" in ln):
             raise BuildError(f"{where} 第 {i} 行：版本块标记写法不对（要单独占一行，前后不留空格）：{ln.strip()[:40]}")
@@ -201,6 +215,7 @@ class Builder:
     def __init__(self, product, params):
         self.p = product
         self.age, self.venue = product["年龄段"], product["场地"]
+        self.stage = stage_of(product) if "文件名" in product else "起始"
         self.params = params
         self.used = []          # 引用过的参数（按首次出现顺序）
         self.sources = []       # 用到的源文件
@@ -209,7 +224,7 @@ class Builder:
         for i, ln in enumerate(lines, 1):
             if INCLUDE.match(ln):
                 raise BuildError(f"{where} 第 {i} 行：v2.0 起不再用 {{{{> 片段}}}}，请改成版本块")
-        return filter_blocks(lines, self.age, self.venue, where)
+        return filter_blocks(lines, self.age, self.venue, where, self.stage)
 
     def subst(self, text):
         def rep(m):
@@ -227,7 +242,7 @@ class Builder:
         return PARAM.sub(rep, text)
 
     def body(self):
-        layout = audience_dir(self.age) / "_layout.txt"
+        layout = audience_dir(self.age, self.stage) / "_layout.txt"
         if not layout.exists():
             raise BuildError(f"缺少章节顺序文件 {layout}")
         lines = []
@@ -235,7 +250,7 @@ class Builder:
             key = key.strip()
             if not key:
                 continue
-            path = pick(key, self.age, self.venue)
+            path = pick(key, self.age, self.venue, self.stage)
             if path is None:
                 raise BuildError(f"找不到章节 {key}（{self.age}.{self.venue}）")
             self.sources.append(path)
@@ -243,6 +258,12 @@ class Builder:
             if sec == [REMOVE]:
                 continue
             lines.extend(self.expand(sec, str(path.relative_to(ROOT))))
+        if PLAN_TABLE in lines:
+            if self.stage != "稳定":
+                raise BuildError(f"{PLAN_TABLE} 只能用在稳定期成品里")
+            import stable
+            i = lines.index(PLAN_TABLE)
+            lines[i:i + 1] = stable.plan_table(self.p)
         text = self.subst("\n".join(lines))
         if "{{" in text or "}}" in text:
             raise BuildError("成品中残留 {{ }} 标记")
@@ -361,7 +382,7 @@ def manifest_text(products, params, built, docs, figs, read_product):
         related = [x.strip() for x in p["相关官方参数"].split("、") if x.strip()]
         items.append({
             "file": f"{p['文件名']}.md", "name": p["文件名"], "audience": AUDIENCE[p["年龄段"]],
-            "age": p["年龄段"], "venue": p["场地"], "for": p["适用人群"], "venue_note": p["场地说明"],
+            "age": p["年龄段"], "venue": p["场地"], "phase": stage_of(p), "for": p["适用人群"], "venue_note": p["场地说明"],
             "version": p["版本"], "review": p["审核"], "figures": fids,
             "params_used": used, "params_related": [x for x in related if x not in used],
         })
@@ -398,7 +419,7 @@ def expected_outputs():
     products = load_products()
     out, built = {}, []
     for p in products:
-        if not (audience_dir(p["年龄段"]) / "_layout.txt").exists():
+        if not (audience_dir(p["年龄段"], stage_of(p)) / "_layout.txt").exists():
             continue
         b = Builder(p, params)
         out[f"{p['文件名']}.md"] = b.build()

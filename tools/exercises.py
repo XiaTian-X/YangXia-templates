@@ -132,15 +132,24 @@ def group_titles():
     return set()
 
 
-def product_code(p):
-    """products.md 的一行 → '年龄段·场地'，如 a18·home。"""
+def family_code(p):
+    """成品家族的代码：'年龄段·场地'，如 a18·home。起始期和稳定期成品是一个家族，训练单、规则、动作索引都按它写。"""
     return f"{p['年龄段']}·{p['场地']}"
+
+
+def is_stable(p):
+    return (p.get("类型") or "起始").strip() == "稳定"
+
+
+def product_code(p):
+    """products.md 的一行 → 工具内部区分成品用的代码：起始期就是家族代码，稳定期加"·稳定"（只在模板工具里当键用）。"""
+    return family_code(p) + ("·稳定" if is_stable(p) else "")
 
 
 def with_usage(index, products, read_product):
     """给索引里每个动作填上 used_in：在每份成品里找到的标题、处方原文、呼吸节奏原文。
     同时返回问题列表 [(成品名, 说明)]，给 check.py 报错用。"""
-    by_code = {product_code(p): p for p in products}
+    by_code = {product_code(p): p for p in products}   # 稳定期成品是 a18·bw·稳定，下面按家族代码核对"用在"
     names = {}
     for e in index:
         for n in [e["name"], *e["aliases"]]:
@@ -150,11 +159,15 @@ def with_usage(index, products, read_product):
     for e in index:
         e["used_in"] = []
     trained = {code for e in index for code in e["used"]}
+    todo = []
     for code in sorted(trained):
-        p = by_code.get(code)
-        if not p:
+        if code not in by_code:
             problems.append(("动作索引.md", f"用在里写了不存在的成品「{code}」"))
             continue
+        todo.append((code, by_code[code]))
+        if code + "·稳定" in by_code:           # 同一家族的稳定期成品：动作和起始期一样，按家族代码核对
+            todo.append((code, by_code[code + "·稳定"]))
+    for code, p in todo:
         found = set()
         group = None   # 最近的分组标题（如"分腿蹲（分三级）— 每侧 3 组 × 10–12 次"）：下面的选项、分级没写处方和呼吸节奏时用它的
         for mv in parse_moves(read_product(p["文件名"])):
