@@ -16,11 +16,18 @@ CYCLE_WEEKS = 12
 
 PARAM_COLS = ["参数", "成品", "值", "来源", "解读"]
 NEXT_COLS = ["顺序", "条件", "结论", "下一段", "来源", "解读"]
-CARDIO_COLS = ["成品", "周", "做法", "什么时候", "来源", "解读"]
+CARDIO_COLS = ["成品", "阶段", "周", "做法", "时长", "什么时候", "来源", "解读"]
 DERIVED_COLS = ["组合条件", "由什么组成", "解读"]
 
 PARAMS = ("周期周数", "每轮周数", "进稳定期的结论", "找级窗口天数", "回起始期的中断天数", "周期达标训练数", "习惯达标周数",
           "有基础每周力量天数", "有基础俯卧撑级", "有基础俯卧撑次数", "不适按轮")
+# 健身房没有难度阶梯、不设直接进入：这几项不登记（缺了就是不放开）；有阶梯的场地都要有
+LADDER_PARAMS = ("找级窗口天数", "有基础每周力量天数", "有基础俯卧撑级", "有基础俯卧撑次数")
+# 健身房稳定段：周表定次数的动作（第 4 周 3 组 × 10 次）改成走个人进度，区间 10–12（设计值 GYM_STABLE_PLAN）
+GYM_REPS = {"min": 10, "max": 12, "unit": "reps"}
+GYM_SETS_QUOTE = {"section": "12 周怎么走", "text": "组数照第 4 周那一行：每个动作 3 组"}
+GYM_QUOTES = [{"section": "12 周怎么走", "text": "从起始期第 4 周的重量开始，每个动作 3 组 × 10 次"},
+              {"section": "12 周怎么走", "text": "3 组都做到 12 次、最后 2 次有点难但动作不变形，下一次就加一档、回到 10 次"}]
 CYCLE_WHEN = {"训练 < 达标数": [{"kind": "trainingsBelow"}],
               "习惯没达标 且 上一个周期也没达标": [{"kind": "habitsMiss"}, {"kind": "prevMiss"}],
               "习惯没达标": [{"kind": "habitsMiss"}],
@@ -106,14 +113,18 @@ def load(codes):
             if head == CARDIO_COLS:
                 for i, r in enumerate(rs, 1):
                     where = f"有氧.md 第 {i} 行"
-                    if r["做法"] not in CARDIO_MODES or r["什么时候"] not in CARDIO_WHEN:
-                        raise BuildError(f"{where}：做法写 稳态 / 间歇；什么时候只能是 {' / '.join(k or '（空）' for k in CARDIO_WHEN)}")
+                    if r["做法"] not in CARDIO_MODES or r["什么时候"] not in CARDIO_WHEN or r["阶段"] not in ("", "起始", "稳定"):
+                        raise BuildError(f"{where}：做法写 稳态 / 间歇；阶段写 起始 / 稳定 或空着；什么时候只能是 {' / '.join(k or '（空）' for k in CARDIO_WHEN)}")
                     q = _quotes(r["来源"])
                     if not q:
                         raise BuildError(f"{where}：来源要写原句")
-                    out["cardio"].append({"products": _codes(r["成品"], codes, where), "weeks": _weeks(r["周"], where),
-                                          "mode": r["做法"], "when": CARDIO_WHEN[r["什么时候"]], "quotes": q,
-                                          "note": r["解读"], "where": where})
+                    item = {"products": _codes(r["成品"], codes, where), "weeks": _weeks(r["周"], where),
+                            "mode": r["做法"], "when": CARDIO_WHEN[r["什么时候"]], "quotes": q, "note": r["解读"], "where": where}
+                    if r["阶段"]:
+                        item["phase"] = r["阶段"]
+                    if r["时长"]:
+                        item["duration"] = r["时长"]
+                    out["cardio"].append(item)
             elif head == DERIVED_COLS:
                 for i, r in enumerate(rs, 1):
                     parts = []
@@ -159,6 +170,8 @@ def plan_table(product):
             and r["trim"]["kind"] == "keep" and r["sets"]]
     if not mine:
         raise BuildError(f"{product['文件名']}：训练单里没有 {fam} 标准段的行，生成不了 12 周表")
+    if product["场地"] == "gym":
+        return _gym_table(product, fam, mine, st)
     prog = {r["rule"]: r["value"] for r in rules["progress"] if fam in r["products"]}
     out = ["| 周 | 这一轮的第几周 | 力量（每个动作） | 节奏 | 难度级 | 有氧 |", "|---|---|---|---|---|---|"]
     for w in range(1, CYCLE_WEEKS + 1):
@@ -167,14 +180,16 @@ def plan_table(product):
         n = max(set(sets), key=sets.count)
         slow = [s for s in rules["slowdown"] if fam in s["products"] and s["moves"] is None and k in s["weeks"]]
         tempo = f"下放放慢到 {slow[0]['down']} 秒" if slow else "正常速度"
-        find, up = prog.get("找级周"), prog.get("升级周")
-        if find and find["min"] <= k <= find["max"]:
-            level = "接着用上一轮的；找级只给三种人（见下）"
+        find, up, win = prog.get("找级周"), prog.get("升级周"), prog.get("下一轮升级窗口")
+        if win and win["min"] <= k <= win["max"]:
+            level = "上一轮达标的动作可以升一级（每周最多一个）；找级只给两种人（见下）"
+        elif find and find["min"] <= k <= find["max"]:
+            level = "接着用上一轮的；找级只给两种人（见下）"
         elif up and up["min"] <= k <= up["max"]:
             level = "达标的动作升一级"
         else:
             level = "不动"
-        modes = [c for c in st["cardio"] if fam in c["products"] and k in c["weeks"]]
+        modes = cardio_rows(st, fam, "稳定", k)
         if any(c["mode"] == "间歇" for c in modes):
             cardio = "间歇（先自查；有高血压先问医生）"
         elif modes:
@@ -185,12 +200,32 @@ def plan_table(product):
     return out
 
 
+def cardio_rows(st, fam, phase, week):
+    """这一阶段、这一轮第 week 周的有氧行（阶段空着的两个阶段都用）。"""
+    return [c for c in st["cardio"] if fam in c["products"] and week in c["weeks"] and c.get("phase", phase) == phase]
+
+
+def _gym_table(product, fam, mine, st):
+    """健身房稳定期的表：不分轮，每周一样（第 4 周的组数，主项双进阶）。"""
+    sets = [r["sets"] for r in mine if 4 in r["weeks"]]
+    n = max(set(sets), key=sets.count)
+    fixed = sorted({r["moves"][0] for r in mine if 4 in r["weeks"] and r.get("reps_from") == "week"})
+    if not fixed:
+        raise BuildError(f"{product['文件名']}：训练单第 4 周没有周表定次数的动作，生成不了双进阶的表")
+    normal = [c for c in cardio_rows(st, fam, "稳定", 1) if c["when"] == "always"]
+    hyper = [c for c in cardio_rows(st, fam, "稳定", 1) if c["when"] == "hypertensionNoDoctor"]
+    cardio = (normal[0].get("duration") or "照第五章") + (f"（有高血压没问过医生：{hyper[0]['duration']}）" if hyper and hyper[0].get("duration") else "")
+    return ["| 周 | 力量（每个动作） | 次数和重量 | 有氧 |", "|---|---|---|---|",
+            f"| 第 1–12 周（每周一样） | {n} 组（照第 4 周） | 主项 {GYM_REPS['min']}–{GYM_REPS['max']} 次，双进阶：每次尽量多做 1 下，3 组都做到 {GYM_REPS['max']} 次就加一档、回到 {GYM_REPS['min']} 次；"
+            f"提踵、平板支撑、死虫式、面拉、农夫行走照动作库 | {cardio} |"]
+
+
 def derive_product(base, stable_name):
     """起始期成品在 plans.json 里的条目 → 同一家族稳定期成品的条目：标准段第 1–4 周的行照抄到第 1–4、5–8、9–12 周，
     "级"列原样照抄（第 2 轮起放开哪些级由轮次逻辑和阶梯表的"以后"决定）。"""
     import copy
     if base["venue"] == "gym":
-        raise BuildError("健身房的稳定段（连续双进阶）在阶段 3b 做")
+        return _derive_gym(base, stable_name)
     rows = []
     for r in base["rows"]:
         if "标准" not in r["segments"]:
@@ -206,6 +241,35 @@ def derive_product(base, stable_name):
     return {"code": base["code"], "age": base["age"], "venue": base["venue"], "phase": "稳定", "base": None,
             "segments": {"稳定": {"days": std["days"], "quotes": std["quotes"],
                                   "note": "稳定期：每 4 周照起始期标准段第 1–4 周走一轮，12 周 3 轮"}},
+            "rows": rows, "ladders": copy.deepcopy(base["ladders"]), "_name": stable_name}
+
+
+def _derive_gym(base, stable_name):
+    """健身房（设计值 GYM_STABLE_PLAN）：标准段第 4 周的行照抄到第 1–12 周；周表定次数的动作改成走个人进度、10–12 次，
+    出处换成《稳定期说明》里双进阶的原话（起始期"下一轮的方向"）；其余（休息、取舍、轮换、条件变体）不变。"""
+    import copy
+    rows = []
+    for r in base["rows"]:
+        if "标准" not in r["segments"] or 4 not in r["weeks"]:
+            continue
+        x = copy.deepcopy(r)
+        x["segments"] = ["稳定"]
+        x["weeks"] = list(range(1, CYCLE_WEEKS + 1))
+        # 第 4 周表里那一句（"第 4 周 | 3 组 × 10 次，保持重量"）换成《稳定期说明》的"组数照第 4 周那一行"；动作那一句（"A1 深蹲（90″）"）留着
+        ev = [GYM_SETS_QUOTE["text"]] + [t for t in (r.get("evidence") or {}).get("4", []) if "第 4 周" not in t]
+        if r.get("reps_from") == "week" and r["reps"] and r["reps"]["unit"] == "reps":
+            if r["reps"]["min"] != GYM_REPS["min"] or r["reps"]["max"] != GYM_REPS["min"]:
+                raise BuildError(f"{stable_name}：第 4 周「{r['moves'][0]}」不是 3 组 × {GYM_REPS['min']} 次，和双进阶的起点对不上")
+            x["reps"] = dict(GYM_REPS)
+            x["reps_from"] = "progress"
+            ev = ev + [q["text"] for q in GYM_QUOTES]
+        if "evidence" in x:
+            x["evidence"] = {str(w): ev for w in range(1, CYCLE_WEEKS + 1)}
+        rows.append(x)
+    std = base["segments"]["标准"]
+    return {"code": base["code"], "age": base["age"], "venue": base["venue"], "phase": "稳定", "base": None,
+            "segments": {"稳定": {"days": std["days"], "quotes": std["quotes"],
+                                  "note": "健身房稳定期：每周照起始期标准段第 4 周练，主项次数走双进阶（10–12），不分轮"}},
             "rows": rows, "ladders": copy.deepcopy(base["ladders"]), "_name": stable_name}
 
 
@@ -253,9 +317,13 @@ def check(products, read_product, st=None):
         for r in st["params"]:
             if fam in r["products"]:
                 out += [(name, m) for m in _in_text(r["quotes"], text, r["where"])]
+        gym = sp["场地"] == "gym"
         for want in PARAMS:
-            if not any(x["name"] == want and fam in x["products"] for x in st["params"]):
+            has = any(x["name"] == want and fam in x["products"] for x in st["params"])
+            if not has and not (gym and want in LADDER_PARAMS):
                 out.append((name, f"稳定期.md 没有 {fam} 的「{want}」"))
+            if has and gym and want in LADDER_PARAMS:
+                out.append((name, f"稳定期.md：健身房没有难度阶梯、不设直接进入，不登记「{want}」"))
         val = {x["name"]: x for x in st["params"] if fam in x["products"]}
         if val.get("周期周数", {}).get("number") != CYCLE_WEEKS or val.get("每轮周数", {}).get("number") != ROUND_WEEKS:
             out.append((name, f"稳定期.md：周期周数要是 {CYCLE_WEEKS}、每轮周数要是 {ROUND_WEEKS}（12 周表和派生的稳定段按它生成）"))
@@ -266,19 +334,29 @@ def check(products, read_product, st=None):
         if orders != list(range(1, len(orders) + 1)) or whens != [("trainingsBelow",), ("habitsMiss", "prevMiss"), ("habitsMiss",), ()]:
             out.append(("稳定期规则", "稳定期.md 下一周期要正好四行、按这个顺序：训练没达标 → 连续两个周期习惯没达标 → 习惯没达标 → 其余"))
         # 有氧：这一轮每一周都有做法；间歇那几周要有自查没过、高血压没问过医生时的稳态；原句在两份成品里都有
-        mine = [c for c in st["cardio"] if fam in c["products"]]
-        for k in range(1, ROUND_WEEKS + 1):
-            wk = [c for c in mine if k in c["weeks"]]
-            if not wk:
-                out.append((name, f"有氧.md 没有 {fam} 第 {k} 周的做法"))
-            elif any(c["mode"] == "间歇" for c in wk):
-                for need in ("selfCheckFailed", "hypertensionNoDoctor"):
-                    if not any(c["mode"] == "稳态" and c["when"] == need for c in wk):
-                        out.append((name, f"有氧.md {fam} 第 {k} 周有间歇，要写明「{[a for a, b in CARDIO_WHEN.items() if b == need][0]}」时做稳态"))
-                if any(c["mode"] == "间歇" and c["when"] != "selfCheckPassed" for c in wk):
-                    out.append((name, f"有氧.md {fam} 第 {k} 周的间歇要写「自查过了」才做"))
-        for c in mine:
-            for nm in (name, bp["文件名"]):
+        # 起始期、稳定期各自：这一轮每一周都有做法；有间歇的周写明自查没过、高血压没问过医生时做稳态；
+        # 加时长、加坡度的（健身房）至少有一行写明高血压没问过医生时怎么做；同一周、同一条件只能有一行
+        for phase in ("起始", "稳定"):
+            for k in range(1, ROUND_WEEKS + 1):
+                wk = cardio_rows(st, fam, phase, k)
+                if not wk:
+                    out.append((name, f"有氧.md 没有 {fam} {phase}期第 {k} 周的做法"))
+                    continue
+                whens = [c["when"] for c in wk]
+                if len(whens) != len(set(whens)):
+                    out.append((name, f"有氧.md {fam} {phase}期第 {k} 周同一个条件写了两行"))
+                if "always" not in whens and not ({"selfCheckPassed", "selfCheckFailed"} <= set(whens)):
+                    out.append((name, f"有氧.md {fam} {phase}期第 {k} 周要有一行平时的做法（什么时候空着），或者自查过了 / 没过各一行"))
+                if any(c["mode"] == "间歇" for c in wk):
+                    for need in ("selfCheckFailed", "hypertensionNoDoctor"):
+                        if not any(c["mode"] == "稳态" and c["when"] == need for c in wk):
+                            out.append((name, f"有氧.md {fam} {phase}期第 {k} 周有间歇，要写明「{[a for a, b in CARDIO_WHEN.items() if b == need][0]}」时做稳态"))
+                    if any(c["mode"] == "间歇" and c["when"] != "selfCheckPassed" for c in wk):
+                        out.append((name, f"有氧.md {fam} {phase}期第 {k} 周的间歇要写「自查过了」才做"))
+            if not any(c["when"] == "hypertensionNoDoctor" for k in range(1, ROUND_WEEKS + 1) for c in cardio_rows(st, fam, phase, k)):
+                out.append((name, f"有氧.md {fam} {phase}期没有写有高血压、没问过医生时怎么做"))
+        for c in [c for c in st["cardio"] if fam in c["products"]]:
+            for nm in {"起始": [bp["文件名"]], "稳定": [name]}.get(c.get("phase"), [name, bp["文件名"]]):
                 out += [(nm, m) for m in _in_text(c["quotes"], read_product(nm), c["where"])]
         # 稳定期成品：照起始期正文走——起始期成品的每一章（除了"下一轮的方向"）都要原样在里面
         base_secs = {t: (i, e) for lv, t, i, e in plans.sections(read_product(bp["文件名"])) if lv == 2}
