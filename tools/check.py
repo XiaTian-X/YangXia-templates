@@ -634,6 +634,49 @@ def check_stable_cases():
         err("check.py", "稳定期规则自检：「稳定期成品少了起始期的一章」没有被报出来，核对失效了")
 
 
+def check_fallrisk_cases():
+    """跌倒风险规则自检：故意改坏一处，fallrisk.check() 必须报出来。"""
+    import copy
+    import fallrisk
+    from build import BuildError
+    try:
+        base = fallrisk.load()
+    except BuildError as e:
+        err("跌倒风险规则", str(e))
+        return
+    if base is None:
+        return
+
+    def g(st, gid):
+        return next(x for x in st["gait"] if x["id"] == gid)
+    def m_speed(st):
+        g(st, "walk4m")["line"] = 0.7
+    def m_loose(st):
+        g(st, "tug")["margin"] = 16
+    def m_drop(st):
+        st["questions"] = [q for q in st["questions"] if q["id"] != "syncope"]
+    def m_who(st):
+        next(q for q in st["questions"] if q["id"] == "unsteady")["who"] = "老人或照护者"
+    def m_quote(st):
+        next(q for q in st["questions"] if q["id"] == "fell")["quotes"][0]["text"] = "在过去 6 个月内，你是否跌倒过？"
+    def m_frail(st):
+        next(p for p in st["params"] if p["name"] == "衰弱条数")["number"] = 2
+    def m_nohome(st):
+        st["noHomeGait"] = [n for n in st["noHomeGait"] if n["id"] != "fell"]
+    cases = [("4 m 步速的官方线改成 0.7", m_speed), ("留余量的线比官方线松", m_loose), ("删掉一问", m_drop),
+             ("只问本人的那一问改成照护者也能答", m_who), ("改了问法原句", m_quote), ("衰弱条数改成 2", m_frail),
+             ("跌倒过的人也在家测步态", m_nohome)]
+    for what, fn in cases:
+        st = copy.deepcopy(base)
+        try:
+            fn(st)
+        except StopIteration:
+            err("check.py", f"跌倒风险自检「{what}」找不到要改的行，请更新自检")
+            continue
+        if not fallrisk.check(_read_product, st):
+            err("check.py", f"跌倒风险规则自检：「{what}」没有被报出来，核对失效了")
+
+
 def check_stable_entry():
     """直接进稳定期的俯卧撑门槛：登记的级要是这份成品俯卧撑阶梯里的级，原句里写的是那一级的名字。"""
     import json
@@ -680,6 +723,7 @@ def main():
     check_assess_cases()
     check_stable_cases()
     check_stable_entry()
+    check_fallrisk_cases()
     check_fresh()
     check_intake()
     check_train_params(params)
