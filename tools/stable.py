@@ -182,7 +182,8 @@ def plan_table(product):
         tempo = f"下放放慢到 {slow[0]['down']} 秒" if slow else "正常速度"
         find, up, win = prog.get("找级周"), prog.get("升级周"), prog.get("下一轮升级窗口")
         if win and win["min"] <= k <= win["max"]:
-            level = "上一轮达标的动作可以升一级（每周最多一个）；找级只给两种人（见下）"
+            level = ("从起始期升上来的：上一轮达标的动作可以升一级（每周最多一个）；直接开始的人第 1 轮不升" if rnd == 1
+                     else "上一轮达标的动作可以升一级（每周最多一个）") + "；上一周期习惯没达标的，这个周期第 1 轮不升"
         elif find and find["min"] <= k <= find["max"]:
             level = "接着用上一轮的；找级只给两种人（见下）"
         elif up and up["min"] <= k <= up["max"]:
@@ -262,9 +263,12 @@ def _derive_gym(base, stable_name):
                 raise BuildError(f"{stable_name}：第 4 周「{r['moves'][0]}」不是 3 组 × {GYM_REPS['min']} 次，和双进阶的起点对不上")
             x["reps"] = dict(GYM_REPS)
             x["reps_from"] = "progress"
+            x["double"] = True        # 双进阶只给这些行（原文的例外：提踵、平板支撑、死虫式、面拉、农夫行走照旧）
             ev = ev + [q["text"] for q in GYM_QUOTES]
         if "evidence" in x:
             x["evidence"] = {str(w): ev for w in range(1, CYCLE_WEEKS + 1)}
+        if not x["export"]["ok"] and "有氧" in x["export"]["reason"]:
+            x["export"] = {"ok": False, "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"}
         rows.append(x)
     std = base["segments"]["标准"]
     return {"code": base["code"], "age": base["age"], "venue": base["venue"], "phase": "稳定", "base": None,
@@ -368,6 +372,16 @@ def check(products, read_product, st=None):
                 out.append((name, f"稳定期成品要照起始期正文走，少了起始期的《{t}》一章"))
         if "<!-- 训练单" in text:
             out.append((name, "12 周表的标记没有被替换"))
+        # 健身房：双进阶的起点和上限（10、12）要出自起始期"下一轮的方向"的原句；派生成双进阶的只能是周表定次数的那些行
+        if sp["场地"] == "gym":
+            try:
+                _, nxt = plans.find_section(read_product(bp["文件名"]), "下一轮的方向", f"{bp['文件名']}：")
+            except BuildError as e:
+                out.append((name, str(e)))
+                nxt = ""
+            for want in (f"3 组 × {GYM_REPS['min']} 次", f"都做到 {GYM_REPS['max']} 次", f"回到 {GYM_REPS['min']} 次"):
+                if nxt and plans.norm(want) not in plans.norm(nxt):
+                    out.append((name, f"双进阶的「{want}」在起始期《下一轮的方向》里找不到：派生的次数区间没有原文出处"))
     # 组合条件由登记过的条件组成
     conds = set()
     for head, rs in md_tables(RULES / "条件.md"):
