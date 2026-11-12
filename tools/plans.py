@@ -1739,6 +1739,8 @@ def data_json(products, version, read_product=None):
     import assess
     rjson.update(assess.data(products))
     rjson.update(stable.data(products))
+    import fallrisk
+    rjson.update(fallrisk.data())
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"
     return {"plans.json": dump(plans), "rules.json": dump(rjson)}
 
@@ -1770,6 +1772,8 @@ def check_all(products, read_product):
     import stable
     out += assess.check(products, read_product)
     out += stable.check(products, read_product)
+    import fallrisk
+    out += fallrisk.check(read_product)
     # 稳定期成品照起始期正文走：用同一家族的训练单、规则，对稳定期成品的正文再核对一遍（表格推导、原句、阶梯）
     for sp, bp in stable.stable_products(products):
         if exercises.family_code(bp) not in planned:
