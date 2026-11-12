@@ -140,6 +140,11 @@ def check_format(name, text):
         err(name, "出现补剂剂量")
     if "少量饮酒有益" in text and "不是 WHO 立场" not in text:
         err(name, "出现误传：少量饮酒有益")
+    # 引用的章号要存在（稳定期成品复用起始期的章节，起始期才有的章不能留着引用）
+    heads = set(re.findall(r"^## ([〇一二三四五六七八九十]+)(?:之[一二三四五六七八九十]+)?、", text, re.M))
+    if heads:
+        for ref in sorted(set(re.findall(r"第([〇一二三四五六七八九十]+)章", text)) - heads):
+            err(name, f"引用了「第{ref}章」，这份成品没有这一章")
     for m in re.finditer(r"\]\(([^)]*)\)", text):
         if re.match(r"img/[a-z0-9-]+\.svg$", m.group(1)):
             continue                      # 示意图，由 check_figures 检查
@@ -622,6 +627,27 @@ def check_stable_cases():
         err("check.py", "稳定期规则自检：「稳定期成品少了起始期的一章」没有被报出来，核对失效了")
 
 
+def check_stable_entry():
+    """直接进稳定期的俯卧撑门槛：登记的级要是这份成品俯卧撑阶梯里的级，原句里写的是那一级的名字。"""
+    import json
+    try:
+        plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
+        rules_data = json.loads((DIST / "data" / "rules.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    for name, p in plans_data.get("products", {}).items():
+        if p.get("phase") != "稳定":
+            continue
+        par = next((x for x in rules_data.get("stable", {}).get("params", []) if x["name"] == "有基础俯卧撑级" and p["code"] in x["products"]), None)
+        if not par:
+            continue
+        lv = next((l for l in p.get("ladders", {}).get("pushup", []) if l["level"] == par.get("number")), None)
+        if not lv:
+            err(name, f"稳定期.md「有基础俯卧撑级」是 {par.get('number')}，这份成品的俯卧撑阶梯没有这一级")
+        elif not any(lv["name"] in q["text"] for q in par.get("quotes", [])):
+            err(name, f"稳定期.md「有基础俯卧撑级」第 {lv['level']} 级是「{lv['name']}」，原句里要写这一级的名字")
+
+
 def check_intake():
     """入口问卷：每个年龄段的筛查项都能从对应成品里摘出来。"""
     import intake
@@ -646,6 +672,7 @@ def main():
     check_plan_cases()
     check_assess_cases()
     check_stable_cases()
+    check_stable_entry()
     check_fresh()
     check_intake()
     check_train_params(params)
