@@ -183,7 +183,7 @@ def plan_table(product):
         find, up, win = prog.get("找级周"), prog.get("升级周"), prog.get("下一轮升级窗口")
         if win and win["min"] <= k <= win["max"]:
             level = ("从起始期升上来的：上一轮达标的动作可以升一级（每周最多一个）；直接开始的人第 1 轮不升" if rnd == 1
-                     else "上一轮达标的动作可以升一级（每周最多一个）") + "；上一周期习惯没达标的，这个周期第 1 轮不升"
+                     else "上一轮达标的动作可以升一级（每周最多一个）") + "；找级只给两种人（见下）；上一周期习惯没达标的，这个周期第 1 轮不升"
         elif find and find["min"] <= k <= find["max"]:
             level = "接着用上一轮的；找级只给两种人（见下）"
         elif up and up["min"] <= k <= up["max"]:
