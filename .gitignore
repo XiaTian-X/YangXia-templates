@@ -1,5 +1,6 @@
 # 只提交"别人拿到仓库后需要、而且不能自动生成"的文件。
-# 例外：dist/ 里的成品、img/、manifest.json、PDF 手册是交付物，照旧提交。
+# 例外：dist/ 里的成品、img/、manifest.json、data/ 是交付物，照旧提交。
+# PDF 动作图解手册不提交：发版时生成，作为 GitHub Release 的附件上传（见 docs/维护指南.md「发新版本」）。
 
 # 系统、编辑器
 .DS_Store
@@ -51,3 +52,4 @@ CLAUDE.local.md
 # 本仓库专有
 .venv/
 dist/manual.html
+dist/动作图解手册.pdf
