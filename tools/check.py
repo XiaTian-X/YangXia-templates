@@ -602,10 +602,17 @@ def check_stable_cases():
         next(c for c in st["cardio"] if c["mode"] == "间歇")["when"] = "always"
     def m_derived(st):
         st["derived"] = []
+    def m_gym_hyper(st):
+        st["cardio"] = [c for c in st["cardio"] if not (c.get("phase") == "稳定" and c["when"] == "hypertensionNoDoctor" and "a18·gym" in c["products"])]
+    def m_gym_base(st):
+        next(x for x in st["params"] if x["name"] == "有基础每周力量天数")["products"].append("a18·gym")
+    def m_gym_week(st):
+        next(c for c in st["cardio"] if c.get("phase") == "稳定" and c["when"] == "always" and "a18·gym" in c["products"])["weeks"] = [1, 2, 3]
     cases = [("周期达标训练数改成 30", m_pass), ("习惯达标周数改成 6", m_habit), ("回起始期的中断天数改成 90", m_gap),
              ("周期周数改成 8", m_cycle), ("删掉找级窗口天数", m_missing), ("下一周期的顺序对调", m_order),
              ("下一周期的原句改掉", m_quote), ("删掉高血压没问过医生时做稳态", m_hyper), ("间歇不用自查就上", m_always),
-             ("删掉组合条件的定义", m_derived)]
+             ("删掉组合条件的定义", m_derived), ("健身房稳定期删掉高血压没问过医生的有氧", m_gym_hyper),
+             ("健身房登记了直接进入的门槛", m_gym_base), ("健身房稳定期第 4 周没有有氧", m_gym_week)]
     for what, fn in cases:
         st = copy.deepcopy(base)
         try:

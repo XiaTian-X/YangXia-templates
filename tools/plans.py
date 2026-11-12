@@ -1722,7 +1722,7 @@ def data_json(products, version, read_product=None):
     # 稳定期成品：由同一家族起始期成品的标准段派生（tools/stable.py）
     import stable
     for sp, bp in stable.stable_products(products):
-        if bp["文件名"] in out and bp["场地"] != "gym":
+        if bp["文件名"] in out:
             entry = stable.derive_product(out[bp["文件名"]], sp["文件名"])
             entry.pop("_name")
             entry["base"] = bp["文件名"]
