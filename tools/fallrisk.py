@@ -31,7 +31,7 @@ SELF_ONLY = ("unsteady", "fear")       # 标准写"提问老年人"
 FRAIL = ("fatigue", "stairs", "walk", "illness", "weightLoss")
 NO_HOME = ("fell", "high", "needsSupport", "hardToStand", "dizzy")
 GAIT = {"walk4m": "FALL_GAIT", "tug": "FALL_TUG"}
-PARAMS = ("衰弱条数", "中风险再查天数", "问卷有效天数", "高风险随访提醒天数", "生效日期")
+PARAMS = ("衰弱条数", "中风险再查天数", "问卷有效天数", "正式评估合并天数", "高风险随访提醒天数", "生效日期")
 WHO = ("老人或照护者", "老人本人")
 
 
@@ -178,6 +178,6 @@ def data():
         "effective": par["生效日期"]["value"],
         "questions": clean(st["questions"]), "frail": clean(st["frail"]), "noHomeGait": clean(st["noHomeGait"]),
         "gait": clean(st["gait"]), "frailMin": par["衰弱条数"]["number"], "midDays": par["中风险再查天数"]["number"],
-        "askedValidDays": par["问卷有效天数"]["number"],
+        "askedValidDays": par["问卷有效天数"]["number"], "officialRecentDays": par["正式评估合并天数"]["number"],
         "highFollowup": {"min": par["高风险随访提醒天数"]["min"], "max": par["高风险随访提醒天数"]["max"]},
     }}
