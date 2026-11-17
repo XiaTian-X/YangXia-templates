@@ -193,7 +193,8 @@ def audience_dir(age, stage="起始"):
 
 
 def pick(key, age, venue, stage="起始"):
-    folders = [audience_dir(age, stage)] + ([audience_dir(age)] if stage in ("稳定", "附册") else [])
+    # 稳定期缺的章节用起始期的；附册只有《附：官方食养指南》这一章用成人那一份，别的缺了就报错
+    folders = [audience_dir(age, stage)] + ([audience_dir(age)] if stage == "稳定" or (stage == "附册" and key == "foodguides") else [])
     for folder in folders:
         for name in (f"{key}.{age}.{venue}.md", f"{key}.{age}.md", f"{key}.{venue}.md", f"{key}.md"):
             p = folder / name
