@@ -1741,8 +1741,17 @@ def data_json(products, version, read_product=None):
     rjson.update(stable.data(products))
     import fallrisk
     rjson.update(fallrisk.data())
+    import goals
+    rjson.update(goals.data(set(goal_families(products))))
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"
     return {"plans.json": dump(plans), "rules.json": dump(rjson)}
+
+
+def goal_families(products):
+    """{家族代码: 稳定期成品文件名}：目标只给成人稳定期（tools/goals.py）。"""
+    import exercises
+    import stable
+    return {exercises.family_code(sp): sp["文件名"] for sp, _ in stable.stable_products(products)}
 
 
 DERIVE = {"bw": derive_adult, "home": derive_adult, "gym": derive_gym, "a13": derive_teen, "a65": derive_senior}
@@ -1774,6 +1783,11 @@ def check_all(products, read_product):
     out += stable.check(products, read_product)
     import fallrisk
     out += fallrisk.check(read_product)
+    import goals
+    try:
+        out += goals.check(goal_families(products), read_product)
+    except BuildError as e:
+        out.append(("目标规则", str(e)))
     # 稳定期成品照起始期正文走：用同一家族的训练单、规则，对稳定期成品的正文再核对一遍（表格推导、原句、阶梯）
     for sp, bp in stable.stable_products(products):
         if exercises.family_code(bp) not in planned:
