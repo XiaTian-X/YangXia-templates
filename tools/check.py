@@ -728,6 +728,46 @@ def check_goals_cases():
             err("check.py", f"目标规则自检：「{what}」没有被报出来，核对失效了")
 
 
+def check_food_guides():
+    """官方食养指南清单（content/params/食养指南.md）：写法；65 岁以上、儿童青少年不列肥胖的；
+    每份成品末尾的附录和清单一致（适用的都在、不适用的不在）。"""
+    from build import load_food_guides
+    rows = load_food_guides()
+    if not rows:
+        return
+    ages_ok = {"a06", "a13", "a18", "a40", "a65"}
+    for r in rows:
+        where = f"食养指南.md「{r.get('名称', '')}」"
+        if not re.fullmatch(r"`FG_[A-Z_]+`", r["ID"]):
+            err(where, "ID 写成 `FG_…`")
+        if not re.fullmatch(r"国卫办食品函〔\d{4}〕\d+ 号", r["文号"]) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["发布日期"]):
+            err(where, "文号写成 国卫办食品函〔2024〕53 号；发布日期写成 YYYY-MM-DD")
+        if not r["通知页"].startswith("https://www.nhc.gov.cn/"):
+            err(where, "通知页要是 nhc.gov.cn 的通知页地址")
+        ages = [x.strip() for x in r["适用"].split("、") if x.strip()]
+        if any(a not in ages_ok for a in ages):
+            err(where, f"适用只能写 {'、'.join(sorted(ages_ok))}")
+        if "肥胖" in r["名称"] and any(a in ages for a in ("a65", "a06", "a13")):
+            err(where, "65 岁以上不谈减重、6–17 岁不谈体重：肥胖的指南不列给这几个年龄段")
+        if r["核实"].strip() != "✅":
+            err(where, "核实要是 ✅（对着官网通知页和正文 PDF 核过）")
+        if not r["给谁看（原话）"].startswith("本指南"):
+            err(where, "给谁看照原文\"本指南主要面向……\"那一段，逐字摘")
+    for prod in load_products():
+        path = DIST / f"{prod['文件名']}.md"
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        has = "## 附：官方食养指南" in text
+        for r in rows:
+            want = prod["年龄段"] in [x.strip() for x in r["适用"].split("、")] and has
+            got = f"**《{r['名称']}》**" in text
+            if want and (not got or r["给谁看（原话）"] not in text):
+                err(prod["文件名"], f"附录里缺《{r['名称']}》或原话对不上，重新构建")
+            if got and not want:
+                err(prod["文件名"], f"附录里不该有《{r['名称']}》（适用：{r['适用'] or '暂不列'}）")
+
+
 def check_stable_entry():
     """直接进稳定期的俯卧撑门槛：登记的级要是这份成品俯卧撑阶梯里的级，原句里写的是那一级的名字。"""
     import json
@@ -776,6 +816,7 @@ def main():
     check_stable_entry()
     check_fallrisk_cases()
     check_goals_cases()
+    check_food_guides()
     check_fresh()
     check_intake()
     check_train_params(params)

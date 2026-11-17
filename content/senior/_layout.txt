@@ -16,3 +16,4 @@ rules
 faq
 next
 card
+foodguides

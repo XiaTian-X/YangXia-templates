@@ -17,3 +17,4 @@ checkin
 log
 rules
 faq
+foodguides
