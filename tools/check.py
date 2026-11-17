@@ -712,9 +712,11 @@ def check_goals_cases():
         par(st, "有氧医生同意有效天数")["number"] = 400
     def m_value(st):
         par(st, "身体数据有效天数")["number"] = 60
+    def m_value2(st):
+        par(st, "掉太快称重次数")["number"] = 1
     cases = [("超重的 BMI 改成 23", m_bmi), ("减脂的腰围改成 85", m_waist), ("删掉全天下限", m_drop),
              ("第 4 档改成 300 分钟", m_step), ("台阶不往上走", m_order), ("改了每天少多少的原句", m_quote),
-             ("健身房才有的参数写到徒手", m_gym), ("没有原句的数字不在设计值里", m_design), ("只改值不改原句", m_value)]
+             ("健身房才有的参数写到徒手", m_gym), ("没有原句的数字不在设计值里", m_design), ("只改值不改原句", m_value), ("一句里有两个数，只改其中一个的值", m_value2)]
     for what, fn in cases:
         st = copy.deepcopy(base)
         try:
