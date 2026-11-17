@@ -9,6 +9,7 @@
 规则（详见 docs/架构说明.md）：
 - 每份成品属于一个"读者"文件夹：content/adult（18–39、40–64 × 健身房 / 居家 / 徒手）、
   teen（13–17）、child（6–12 家长版）、senior（65 岁以上）、family（全家餐饮）
+- 附册（"类型"列写 附册，场地写 book）：只用 content/<读者>-addenda/ 里的章节，不出训练单、动作库、打卡表
 - 稳定期成品（products.md 的"类型"列写 稳定）：章节顺序和新写的章节在 content/<读者>-stable/，
   其余章节复用 content/<读者>/ 的同一份文件；版本块可以写 起始 / 稳定 区分两个阶段
 - 章节顺序：content/<读者>/_layout.txt，每行一个章节名
@@ -36,9 +37,9 @@ INCLUDE = re.compile(r"^\{\{> ([^}]+)\}\}$")
 BLOCK_START = re.compile(r"^<!-- 版本：(.+?) -->$")
 BLOCK_END = "<!-- /版本 -->"
 AUDIENCE = {"a18": "adult", "a40": "adult", "a13": "teen", "a06": "child", "a65": "senior", "fam": "family"}
-TOKEN = {"健身房": "gym", "居家": "home", "徒手": "bw", "gym": "gym", "home": "home", "bw": "bw",
+TOKEN = {"健身房": "gym", "居家": "home", "徒手": "bw", "gym": "gym", "home": "home", "bw": "bw", "附册": "附册",
          "18-39": "a18", "40-64": "a40", "a18": "a18", "a40": "a40", "起始": "起始", "稳定": "稳定"}
-STAGES = ("起始", "稳定")
+STAGES = ("起始", "稳定", "附册")
 PLAN_TABLE = "<!-- 训练单：12 周 -->"      # 稳定期成品里由训练单生成的 12 周表
 PARAM = re.compile(r"\{\{([A-Z0-9_]+)(:短)?\}\}")
 URL = re.compile(r"https?://[^\s|<>]+")
@@ -152,16 +153,16 @@ def load_products():
 
 
 def stage_of(product):
-    """products.md 的"类型"列：起始（默认）/ 稳定。"""
+    """products.md 的"类型"列：起始（默认）/ 稳定 / 附册。"""
     st = (product.get("类型") or "起始").strip()
     if st not in STAGES:
-        raise BuildError(f"成品「{product.get('文件名')}」的类型「{st}」不认识（可用：起始、稳定）")
+        raise BuildError(f"成品「{product.get('文件名')}」的类型「{st}」不认识（可用：起始、稳定、附册）")
     return st
 
 
 def audience_dir(age, stage="起始"):
-    """章节顺序文件所在的文件夹：起始期 content/<读者>/，稳定期 content/<读者>-stable/。"""
-    return CONTENT / (AUDIENCE[age] + ("-stable" if stage == "稳定" else ""))
+    """章节顺序文件所在的文件夹：起始期 content/<读者>/，稳定期 content/<读者>-stable/，附册 content/<读者>-addenda/。"""
+    return CONTENT / (AUDIENCE[age] + {"稳定": "-stable", "附册": "-addenda"}.get(stage, ""))
 
 
 def pick(key, age, venue, stage="起始"):
