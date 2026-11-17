@@ -35,7 +35,8 @@ CYCLE_WHEN = {"训练 < 达标数": [{"kind": "trainingsBelow"}],
 CYCLE_NEXT = {"起始期减量段": {"phase": "起始", "type": "减量"}, "起始期标准段": {"phase": "起始", "type": "标准"},
               "下一周期（第一轮不升级）": {"phase": "稳定", "hold": True}, "下一周期": {"phase": "稳定"}}
 CARDIO_MODES = ("稳态", "间歇")
-CARDIO_WHEN = {"": "always", "自查过了": "selfCheckPassed", "自查没过": "selfCheckFailed", "高血压没问过医生": "hypertensionNoDoctor"}
+CARDIO_WHEN = {"": "always", "自查过了": "selfCheckPassed", "自查没过": "selfCheckFailed", "高血压没问过医生": "hypertensionNoDoctor",
+               "重度肥胖没问过医生": "severeObeseNoDoctor"}
 
 
 def _split(text, sep="、"):

@@ -27,12 +27,14 @@ PARAMS = {
     "有氧每段最少分钟": None, "有氧每档至少几周": None, "有氧升档要连着做到几周": None, "有氧减半的中断天数": None,
     "有氧回第一档的中断天数": None, "健身房训练日有氧上限": ("gym",), "有氧医生同意有效天数": None,
     "第几轮起生效（直接进入）": ("bw", "home"),
+    "肥胖可减脂 BMI 上限": None, "减重医生同意有效天数": None, "不做跳跃的 BMI": ("a18·bw", "a18·home"), "重度肥胖 BMI": ("bw", "home"),
 }
 # 参数 → (官方参数 ID, 取值里要出现的数字)；数字要和参数值一样
 OFFICIAL = {
     "低体重 BMI": ("WEIGHT_LOW_CN", "18.5"), "超重 BMI": ("BMI_CN", "24.0"), "肥胖 BMI": ("BMI_CN", "28.0"),
     "减脂腰围": ("WAIST_CN", "90"), "增肌腰围": ("WAIST_CN", "85"), "掉太快每周公斤": ("LOSS_REF", "1kg"),
     "有氧每周最少天数": ("WM_AEROBIC_LONG", "5~7"),
+    "肥胖可减脂 BMI 上限": ("WM_GRADE", "32.5"), "重度肥胖 BMI": ("WM_EX_GRADE", "37.5"),
 }
 STEP_OFFICIAL = {2: ("WM_AEROBIC_START", "150"), 4: ("WM_AEROBIC_LONG", "250")}
 
@@ -125,7 +127,7 @@ def check(families, read_product, st=None, design=None, official=None):
     # 参数齐全：每个家族每个参数正好一行（只在指定场地的那几个只看那几个场地）
     for name, venues in PARAMS.items():
         for fam in families:
-            if venues is not None and fam.split("·")[1] not in venues:
+            if venues is not None and fam.split("·")[1] not in venues and fam not in venues:
                 continue
             n = sum(1 for p in st["params"] if p["name"] == name and fam in p["products"])
             if n != 1:
@@ -133,7 +135,7 @@ def check(families, read_product, st=None, design=None, official=None):
     for p in st["params"]:
         venues = PARAMS.get(p["name"])
         if venues is not None:
-            bad = [c for c in p["products"] if c.split("·")[1] not in venues]
+            bad = [c for c in p["products"] if c.split("·")[1] not in venues and c not in venues]
             if bad:
                 err(f"{p['where']}：「{p['name']}」只给 {'、'.join(venues)}，写了 {'、'.join(bad)}")
     # 台阶：每个家族 1、2、3……连续，分钟数往上走
