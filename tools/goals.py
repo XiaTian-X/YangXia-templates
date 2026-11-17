@@ -84,6 +84,21 @@ def _fmt(n):
     return f"{n:g}"
 
 
+CN_NUM = {1: "一", 2: "两|二", 3: "三", 4: "四", 5: "五"}
+
+
+def _num_in(n, texts):
+    """值 n 在原句里：阿拉伯数字（前后不连着别的数字）、带一位小数的写法、小的整数写汉字，28 写"四周"。"""
+    pats = [rf"(?<![\d.]){re.escape(_fmt(n))}(?![\d])"]
+    if float(n).is_integer():
+        pats.append(rf"(?<![\d.]){int(n)}\.0(?![\d])")
+        if int(n) in CN_NUM:
+            pats.append(rf"(?:{CN_NUM[int(n)]})(?:个|周|次|轮)")
+        if int(n) == 28:
+            pats.append("四周")
+    return any(re.search(p, t) for p in pats for t in texts)
+
+
 def check(families, read_product, st=None, design=None, official=None):
     """families：{家族代码: 稳定期成品文件名}。"""
     import plans
@@ -136,6 +151,12 @@ def check(families, read_product, st=None, design=None, official=None):
             official_has(pid, text, s["where"])
             if _fmt(s["minutes"]) != text:
                 err(f"{s['where']}：第 {s['step']} 档要是官方参数 {pid} 的 {text} 分钟")
+    # 有原句的：值要在原句里（阿拉伯数字、24.0 这样带一位小数的、两 / 四这样的汉字，"四周"按 28 天）
+    for r in st["params"] + st["steps"]:
+        if r["quotes"]:
+            n = r.get("number", r.get("minutes"))
+            if not _num_in(n, [q["text"] for q in r["quotes"]]):
+                err(f"{r['where']}：值 {_fmt(n)} 不在原句里（{'；'.join(q['text'] for q in r['quotes'])[:60]}）")
     # 设计值、官方参数 ID 登记过；没有原句的数字在设计值的取值里
     for r in st["params"] + st["steps"]:
         for i in DESIGN_ID.findall(r["note"]):
