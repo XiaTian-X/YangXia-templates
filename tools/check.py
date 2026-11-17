@@ -677,6 +677,53 @@ def check_fallrisk_cases():
             err("check.py", f"跌倒风险规则自检：「{what}」没有被报出来，核对失效了")
 
 
+def check_goals_cases():
+    """目标规则自检：故意改坏一处，goals.check() 必须报出来。"""
+    import copy
+    import goals
+    import plans
+    from build import BuildError
+    try:
+        fams = plans.goal_families(load_products())
+        base = goals.load(set(fams))
+    except BuildError as e:
+        err("目标规则", str(e))
+        return
+    if base is None:
+        return
+
+    def par(st, name):
+        return next(x for x in st["params"] if x["name"] == name)
+    def m_bmi(st):
+        par(st, "超重 BMI")["number"] = 23
+    def m_waist(st):
+        par(st, "减脂腰围")["number"] = 85
+    def m_drop(st):
+        st["params"] = [x for x in st["params"] if x["name"] != "全天下限"]
+    def m_step(st):
+        next(x for x in st["steps"] if x["step"] == 4)["minutes"] = 300
+    def m_order(st):
+        next(x for x in st["steps"] if x["step"] == 3)["minutes"] = 120
+    def m_quote(st):
+        par(st, "减脂每天少")["quotes"][0]["text"] = "每天比保持少约 500 kcal"
+    def m_gym(st):
+        par(st, "健身房训练日有氧上限")["products"].append("a18·bw")
+    def m_design(st):
+        par(st, "有氧医生同意有效天数")["number"] = 400
+    cases = [("超重的 BMI 改成 23", m_bmi), ("减脂的腰围改成 85", m_waist), ("删掉全天下限", m_drop),
+             ("第 4 档改成 300 分钟", m_step), ("台阶不往上走", m_order), ("改了每天少多少的原句", m_quote),
+             ("健身房才有的参数写到徒手", m_gym), ("没有原句的数字不在设计值里", m_design)]
+    for what, fn in cases:
+        st = copy.deepcopy(base)
+        try:
+            fn(st)
+        except StopIteration:
+            err("check.py", f"目标规则自检「{what}」找不到要改的行，请更新自检")
+            continue
+        if not goals.check(fams, _read_product, st):
+            err("check.py", f"目标规则自检：「{what}」没有被报出来，核对失效了")
+
+
 def check_stable_entry():
     """直接进稳定期的俯卧撑门槛：登记的级要是这份成品俯卧撑阶梯里的级，原句里写的是那一级的名字。"""
     import json
@@ -724,6 +771,7 @@ def main():
     check_stable_cases()
     check_stable_entry()
     check_fallrisk_cases()
+    check_goals_cases()
     check_fresh()
     check_intake()
     check_train_params(params)
