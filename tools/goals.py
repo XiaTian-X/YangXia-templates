@@ -85,15 +85,24 @@ def _fmt(n):
 
 
 CN_NUM = {1: "一", 2: "两|二", 3: "三", 4: "四", 5: "五"}
+# 参数 → 原句里数字后面跟的单位（一句里有好几个数时，连同单位一起认）
+UNITS = {
+    "身体数据有效天数": "天", "减脂腰围": "cm", "增肌腰围": "cm", "连着减脂周期": "个", "减脂每天少": "kcal", "增肌每天多": "kcal",
+    "全天下限": "kcal", "掉太快每周公斤": "kg", "掉太快称重次数": "次", "掉太快从第几周": "周", "增肌体重涨百分比": "%",
+    "增肌腰围涨": "cm", "有氧每周最少天数": "天", "有氧每段最少分钟": "分钟", "有氧每档至少几周": "周", "有氧升档要连着做到几周": "周",
+    "有氧减半的中断天数": "天", "健身房训练日有氧上限": "分钟", "第几轮起生效（直接进入）": "轮",
+}
 
 
-def _num_in(n, texts):
-    """值 n 在原句里：阿拉伯数字（前后不连着别的数字）、带一位小数的写法、小的整数写汉字，28 写"四周"。"""
-    pats = [rf"(?<![\d.]){re.escape(_fmt(n))}(?![\d])"]
+def _num_in(n, texts, unit=None):
+    """值 n 在原句里：阿拉伯数字（前后不连着别的数字）、带一位小数的写法、小的整数写汉字，28 写"四周"。
+    给了单位的，数字后面要跟着这个单位（"连着 4 次称重……1 kg"里改成 1 次也认得出来）。"""
+    u = rf"\s*{re.escape(unit)}" if unit else ""
+    pats = [rf"(?<![\d.]){re.escape(_fmt(n))}(?![\d]){u}"]
     if float(n).is_integer():
-        pats.append(rf"(?<![\d.]){int(n)}\.0(?![\d])")
+        pats.append(rf"(?<![\d.]){int(n)}\.0(?![\d]){u}")
         if int(n) in CN_NUM:
-            pats.append(rf"(?:{CN_NUM[int(n)]})(?:个|周|次|轮)")
+            pats.append(rf"(?:{CN_NUM[int(n)]})(?:{re.escape(unit) if unit else '个|周|次|轮'})")
         if int(n) == 28:
             pats.append("四周")
     return any(re.search(p, t) for p in pats for t in texts)
@@ -155,7 +164,7 @@ def check(families, read_product, st=None, design=None, official=None):
     for r in st["params"] + st["steps"]:
         if r["quotes"]:
             n = r.get("number", r.get("minutes"))
-            if not _num_in(n, [q["text"] for q in r["quotes"]]):
+            if not _num_in(n, [q["text"] for q in r["quotes"]], UNITS.get(r.get("name"))):
                 err(f"{r['where']}：值 {_fmt(n)} 不在原句里（{'；'.join(q['text'] for q in r['quotes'])[:60]}）")
     # 设计值、官方参数 ID 登记过；没有原句的数字在设计值的取值里
     for r in st["params"] + st["steps"]:
