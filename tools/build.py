@@ -41,6 +41,7 @@ TOKEN = {"健身房": "gym", "居家": "home", "徒手": "bw", "gym": "gym", "ho
          "18-39": "a18", "40-64": "a40", "a18": "a18", "a40": "a40", "起始": "起始", "稳定": "稳定"}
 STAGES = ("起始", "稳定", "附册")
 PLAN_TABLE = "<!-- 训练单：12 周 -->"      # 稳定期成品里由训练单生成的 12 周表
+FOOD_GUIDES = "<!-- 食养指南 -->"          # 由 content/params/食养指南.md 按年龄段生成的官方清单
 PARAM = re.compile(r"\{\{([A-Z0-9_]+)(:短)?\}\}")
 URL = re.compile(r"https?://[^\s|<>]+")
 
@@ -144,6 +145,32 @@ def load_params():
     return params
 
 
+def load_food_guides():
+    """content/params/食养指南.md：国家卫健委发布的食养指南（名称、文号、发布日期、通知页、适用年龄段、给谁看的原话）。"""
+    path = CONTENT / "params" / "食养指南.md"
+    if not path.exists():
+        return []
+    rows = []
+    for head, rs in md_tables(path):
+        if "ID" in head and "给谁看（原话）" in head:
+            rows.extend(rs)
+    return rows
+
+
+def food_guide_lines(age):
+    """成品末尾《附：官方食养指南》的清单：只放官方原话，按"适用"里的年龄段。"""
+    out = []
+    for r in load_food_guides():
+        ages = [x.strip() for x in r["适用"].split("、") if x.strip()]
+        if age not in ages:
+            continue
+        out += [f"- **《{r['名称']}》**（国家卫生健康委办公厅印发，{r['文号']}，{r['发布日期']} 发布）：<{r['通知页']}>",
+                f"  - 给谁看（原文）：\"{r['给谁看（原话）']}\"", ""]
+    if not out:
+        raise BuildError(f"食养指南.md 里没有适用于 {age} 的指南")
+    return out
+
+
 def load_products():
     rows = []
     for head, rs in md_tables(CONTENT / "products.md"):
@@ -166,7 +193,7 @@ def audience_dir(age, stage="起始"):
 
 
 def pick(key, age, venue, stage="起始"):
-    folders = [audience_dir(age, stage)] + ([audience_dir(age)] if stage == "稳定" else [])
+    folders = [audience_dir(age, stage)] + ([audience_dir(age)] if stage in ("稳定", "附册") else [])
     for folder in folders:
         for name in (f"{key}.{age}.{venue}.md", f"{key}.{age}.md", f"{key}.{venue}.md", f"{key}.md"):
             p = folder / name
@@ -265,6 +292,9 @@ class Builder:
             import stable
             i = lines.index(PLAN_TABLE)
             lines[i:i + 1] = stable.plan_table(self.p)
+        if FOOD_GUIDES in lines:
+            i = lines.index(FOOD_GUIDES)
+            lines[i:i + 1] = food_guide_lines(self.age)
         text = self.subst("\n".join(lines))
         if "{{" in text or "}}" in text:
             raise BuildError("成品中残留 {{ }} 标记")
