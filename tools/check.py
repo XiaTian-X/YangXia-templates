@@ -728,44 +728,79 @@ def check_goals_cases():
             err("check.py", f"目标规则自检：「{what}」没有被报出来，核对失效了")
 
 
-def check_food_guides():
-    """官方食养指南清单（content/params/食养指南.md）：写法；65 岁以上、儿童青少年不列肥胖的；
-    每份成品末尾的附录和清单一致（适用的都在、不适用的不在）。"""
-    from build import load_food_guides
-    rows = load_food_guides()
-    if not rows:
-        return
+def food_guide_problems(rows, products, texts):
+    """官方食养指南清单的问题：[(在哪, 什么问题)]。texts：成品名 → 成品正文（没构建的不在里面）。"""
+    out = []
     ages_ok = {"a06", "a13", "a18", "a40", "a65"}
     for r in rows:
         where = f"食养指南.md「{r.get('名称', '')}」"
         if not re.fullmatch(r"`FG_[A-Z_]+`", r["ID"]):
-            err(where, "ID 写成 `FG_…`")
+            out.append((where, "ID 写成 `FG_…`"))
         if not re.fullmatch(r"国卫办食品函〔\d{4}〕\d+ 号", r["文号"]) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["发布日期"]):
-            err(where, "文号写成 国卫办食品函〔2024〕53 号；发布日期写成 YYYY-MM-DD")
+            out.append((where, "文号写成 国卫办食品函〔2024〕53 号；发布日期写成 YYYY-MM-DD"))
         if not r["通知页"].startswith("https://www.nhc.gov.cn/"):
-            err(where, "通知页要是 nhc.gov.cn 的通知页地址")
+            out.append((where, "通知页要是 nhc.gov.cn 的通知页地址"))
         ages = [x.strip() for x in r["适用"].split("、") if x.strip()]
         if any(a not in ages_ok for a in ages):
-            err(where, f"适用只能写 {'、'.join(sorted(ages_ok))}")
+            out.append((where, f"适用只能写 {'、'.join(sorted(ages_ok))}"))
         if "肥胖" in r["名称"] and any(a in ages for a in ("a65", "a06", "a13")):
-            err(where, "65 岁以上不谈减重、6–17 岁不谈体重：肥胖的指南不列给这几个年龄段")
+            out.append((where, "65 岁以上不谈减重、6–17 岁不谈体重：肥胖的指南不列给这几个年龄段"))
         if r["核实"].strip() != "✅":
-            err(where, "核实要是 ✅（对着官网通知页和正文 PDF 核过）")
+            out.append((where, "核实要是 ✅（对着官网通知页和正文 PDF 核过）"))
         if not r["给谁看（原话）"].startswith("本指南"):
-            err(where, "给谁看照原文\"本指南主要面向……\"那一段，逐字摘")
-    for prod in load_products():
-        path = DIST / f"{prod['文件名']}.md"
-        if not path.exists():
+            out.append((where, "给谁看照原文\"本指南主要面向……\"那一段，逐字摘"))
+    for prod in products:
+        text = texts.get(prod["文件名"])
+        if text is None:
             continue
-        text = path.read_text(encoding="utf-8")
         has = "## 附：官方食养指南" in text
         for r in rows:
             want = prod["年龄段"] in [x.strip() for x in r["适用"].split("、")] and has
             got = f"**《{r['名称']}》**" in text
             if want and (not got or r["给谁看（原话）"] not in text):
-                err(prod["文件名"], f"附录里缺《{r['名称']}》或原话对不上，重新构建")
+                out.append((prod["文件名"], f"附录里缺《{r['名称']}》或原话对不上，重新构建"))
             if got and not want:
-                err(prod["文件名"], f"附录里不该有《{r['名称']}》（适用：{r['适用'] or '暂不列'}）")
+                out.append((prod["文件名"], f"附录里不该有《{r['名称']}》（适用：{r['适用'] or '暂不列'}）"))
+    return out
+
+
+def check_food_guides():
+    """官方食养指南清单（content/params/食养指南.md）：写法；65 岁以上、儿童青少年不列肥胖的；
+    每份成品末尾的附录和清单一致（适用的都在、不适用的不在）。再故意改坏几处，必须报得出来。"""
+    import copy
+    from build import load_food_guides
+    rows = load_food_guides()
+    if not rows:
+        return
+    products = load_products()
+    texts = {p["文件名"]: (DIST / f"{p['文件名']}.md").read_text(encoding="utf-8")
+             for p in products if (DIST / f"{p['文件名']}.md").exists()}
+    for where, msg in food_guide_problems(rows, products, texts):
+        err(where, msg)
+
+    def row(rs, rid):
+        return next(r for r in rs if r["ID"] == f"`{rid}`")
+    def m_senior(rs):
+        row(rs, "FG_OBESITY")["适用"] += "、a65"
+    def m_quote(rs):
+        row(rs, "FG_HYPERTENSION")["给谁看（原话）"] += "（改）"
+    def m_add(rs):
+        row(rs, "FG_STUNTING")["适用"] = "a18"
+    def m_drop(rs):
+        row(rs, "FG_GOUT")["适用"] = ""
+    def m_check(rs):
+        row(rs, "FG_CKD")["核实"] = "☑️"
+    cases = [("肥胖的列给 65 岁以上", m_senior), ("改了给谁看的原话", m_quote), ("清单加了、成品里没有", m_add),
+             ("清单去掉了、成品里还有", m_drop), ("没核实", m_check)]
+    for what, fn in cases:
+        rs = copy.deepcopy(rows)
+        try:
+            fn(rs)
+        except StopIteration:
+            err("check.py", f"食养指南自检「{what}」找不到要改的行，请更新自检")
+            continue
+        if not food_guide_problems(rs, products, texts):
+            err("check.py", f"食养指南自检：「{what}」没有被报出来，核对失效了")
 
 
 def check_stable_entry():
