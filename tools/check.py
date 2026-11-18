@@ -620,7 +620,23 @@ def check_stable_cases():
         next(c for c in st["cardio"] if "a18·bw" in c["products"])["products"].append("a13·bw")
     def m_teen_find(st):
         st["params"] = [x for x in st["params"] if not (x["name"] == "找级窗口天数" and "a13·bw" in x["products"])]
-    cases = [("直接进入是、却漏登有基础俯卧撑次数", m_base_missing), ("成人徒手删掉直接进入", m_direct),
+    def m_a65_nofall(st):
+        st["next"] = [r for r in st["next"] if not ("a65·chair" in r["products"] and r["order"] == 0)]
+    def m_add_value(st):
+        next(a for a in st["addOns"] if a["id"] == "sit12")["number"] = 14
+    def m_add_group(st):
+        next(a for a in st["addOns"] if a["id"] == "sit3sets").pop("group")
+    def m_add_param(st):
+        st["params"] = [x for x in st["params"] if x["name"] != "加项每轮最多"]
+    def m_add_quote(st):
+        next(a for a in st["addOns"] if a["id"] == "stance30")["quotes"][0]["text"] = "前后脚站每次站到 60 秒"
+    def m_teen_fall(st):
+        r = next(r for r in st["next"] if "a65·chair" in r["products"] and r["order"] == 0)
+        st["next"].append({**r, "products": ["a13·bw"]})
+    cases = [("65 岁以上下一周期少了摔倒或头晕那一行", m_a65_nofall), ("坐站起加到 14 次（原句是 12）", m_add_value),
+             ("二选一只剩一项", m_add_group), ("删掉加项每轮最多", m_add_param), ("加项的原句改掉", m_add_quote),
+             ("13–17 岁也有摔倒或头晕那一行", m_teen_fall),
+             ("直接进入是、却漏登有基础俯卧撑次数", m_base_missing), ("成人徒手删掉直接进入", m_direct),
              ("13–17 岁登记了有基础的门槛", m_teen_base), ("13–17 岁下一周期少一行", m_teen_next),
              ("13–17 岁登记了有氧", m_teen_cardio), ("13–17 岁有阶梯却删掉找级窗口天数", m_teen_find),
              ("周期达标训练数改成 30", m_pass), ("习惯达标周数改成 6", m_habit), ("回起始期的中断天数改成 90", m_gap),
