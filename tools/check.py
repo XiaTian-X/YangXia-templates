@@ -762,7 +762,7 @@ def check_goals_cases():
 def food_guide_problems(rows, products, texts):
     """官方食养指南清单的问题：[(在哪, 什么问题)]。texts：成品名 → 成品正文（没构建的不在里面）。"""
     out = []
-    ages_ok = {"a06", "a13", "a18", "a40", "a65"}
+    ages_ok = {"a06", "a13", "a18", "a40", "a65", "fam"}
     for r in rows:
         where = f"食养指南.md「{r.get('名称', '')}」"
         if not re.fullmatch(r"`FG_[A-Z_]+`", r["ID"]):
@@ -774,8 +774,10 @@ def food_guide_problems(rows, products, texts):
         ages = [x.strip() for x in r["适用"].split("、") if x.strip()]
         if any(a not in ages_ok for a in ages):
             out.append((where, f"适用只能写 {'、'.join(sorted(ages_ok))}"))
-        if "肥胖" in r["名称"] and any(a in ages for a in ("a65", "a06", "a13")):
-            out.append((where, "65 岁以上不谈减重、6–17 岁不谈体重：肥胖的指南不列给这几个年龄段"))
+        if r["名称"].startswith("成人") and "肥胖" in r["名称"] and any(a in ages for a in ("a65", "a06", "a13")):
+            out.append((where, "65 岁以上不谈减重、6–17 岁不谈体重：成人肥胖的指南不列给这几个年龄段（全家餐饮可以，写明只给 18–64 岁）"))
+        if r["名称"].startswith("儿童青少年") and any(a not in ("a06", "fam") for a in ages):
+            out.append((where, "儿童青少年的指南是给家长、校医看的：只列给 6–12 岁家长版和全家餐饮（a06、fam），13–17 岁版是孩子本人读、不列（设计值 YOUTH_FOOD_GUIDE）"))
         if r["核实"].strip() != "✅":
             out.append((where, "核实要是 ✅（对着官网通知页和正文 PDF 核过）"))
         if not r["给谁看（原话）"].startswith("本指南"):
@@ -821,8 +823,13 @@ def check_food_guides():
         row(rs, "FG_GOUT")["适用"] = ""
     def m_check(rs):
         row(rs, "FG_CKD")["核实"] = "☑️"
+    def m_teen(rs):
+        row(rs, "FG_CHILD_OBESITY")["适用"] += "、a13"
+    def m_child_adult(rs):
+        row(rs, "FG_STUNTING")["适用"] += "、a18"
     cases = [("肥胖的列给 65 岁以上", m_senior), ("改了给谁看的原话", m_quote), ("清单加了、成品里没有", m_add),
-             ("清单去掉了、成品里还有", m_drop), ("没核实", m_check)]
+             ("清单去掉了、成品里还有", m_drop), ("没核实", m_check),
+             ("儿童青少年的列给 13–17 岁", m_teen), ("儿童青少年的列给成人", m_child_adult)]
     for what, fn in cases:
         rs = copy.deepcopy(rows)
         try:

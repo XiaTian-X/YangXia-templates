@@ -158,16 +158,28 @@ def load_food_guides():
 
 
 def food_guide_lines(age):
-    """成品末尾《附：官方食养指南》的清单：只放官方原话，按"适用"里的年龄段。"""
-    out = []
+    """成品末尾《附：官方食养指南》的清单：只放官方原话，按"适用"里的年龄段。
+    全家餐饮（fam）分两组：给家长看孩子的（适用里有 a06 的）、给家里成年人和老人的（其余；不给 65 岁以上的写明只给 18–64 岁）。"""
+    def item(r, note=""):
+        return [f"- **《{r['名称']}》**{note}（国家卫生健康委办公厅印发，{r['文号']}，{r['发布日期']} 发布）：<{r['通知页']}>",
+                f"  - 给谁看（原文）：\"{r['给谁看（原话）']}\"", ""]
+    rows = []
     for r in load_food_guides():
         ages = [x.strip() for x in r["适用"].split("、") if x.strip()]
-        if age not in ages:
-            continue
-        out += [f"- **《{r['名称']}》**（国家卫生健康委办公厅印发，{r['文号']}，{r['发布日期']} 发布）：<{r['通知页']}>",
-                f"  - 给谁看（原文）：\"{r['给谁看（原话）']}\"", ""]
-    if not out:
+        if age in ages:
+            rows.append((r, ages))
+    if not rows:
         raise BuildError(f"食养指南.md 里没有适用于 {age} 的指南")
+    if age != "fam":
+        return [line for r, _ in rows for line in item(r)]
+    kids = [(r, a) for r, a in rows if "a06" in a]
+    grown = [(r, a) for r, a in rows if "a06" not in a]
+    out = [f"### 给家长：孩子吃饭（{len(kids)} 份）", ""]
+    for r, _ in kids:
+        out += item(r)
+    out += [f"### 给家里的成年人、老人（{len(grown)} 份）", ""]
+    for r, a in grown:
+        out += item(r, "（只给 18–64 岁）" if "a18" in a and "a65" not in a else "")
     return out
 
 
