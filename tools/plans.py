@@ -1748,10 +1748,10 @@ def data_json(products, version, read_product=None):
 
 
 def goal_families(products):
-    """{家族代码: 稳定期成品文件名}：目标只给成人稳定期（tools/goals.py）。"""
+    """{家族代码: 稳定期成品文件名}：目标只给 18–64 岁的成人稳定期（tools/goals.py）；13–17 岁、65 岁以上的稳定期只有保持。"""
     import exercises
     import stable
-    return {exercises.family_code(sp): sp["文件名"] for sp, _ in stable.stable_products(products)}
+    return {exercises.family_code(sp): sp["文件名"] for sp, _ in stable.stable_products(products) if sp["年龄段"] in ("a18", "a40")}
 
 
 DERIVE = {"bw": derive_adult, "home": derive_adult, "gym": derive_gym, "a13": derive_teen, "a65": derive_senior}
