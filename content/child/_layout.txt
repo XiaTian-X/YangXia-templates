@@ -12,3 +12,4 @@ checkin
 rules
 faq
 next
+foodguides

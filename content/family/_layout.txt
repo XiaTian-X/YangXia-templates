@@ -13,3 +13,4 @@ meal-swap
 meal-eatout
 checkin
 faq
+foodguides
