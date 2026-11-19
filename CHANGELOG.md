@@ -8,7 +8,7 @@
 
 > 开发中的改动先记在这里。这一行不是 `## vX · 日期` 格式，构建会跳过它，所以封面日期和版本不变；发版时改成 `## vX.Y · 日期`。
 
-**v4 阶段 7a：跟练动图数据。** 新增 `tools/motions.py`、`content/rules/动作示意.md`、`dist/data/motions.json`（54 段：48 个进跟练的动作，加俯卧撑阶梯图 6 级的侧面）；`rules.json` 多一节 `motion`；登记设计值 `MOTION_FIRST_PANEL`、`MOTION_LEVEL_ALLOW`、`MOTION_REPS_SYNC`、`MOTION_TIMED_HOLD`。`check.py` 逐帧核对动画和 SVG，并做改坏自检。成品正文和示意图不变。
+**v4 阶段 7a：跟练动图数据。** 新增 `tools/motions.py`、`content/rules/动作示意.md`、`dist/data/motions.json`（53 段：47 个进跟练的动作，加俯卧撑阶梯图 6 级的侧面）；`rules.json` 多一节 `motion`；登记设计值 `MOTION_FIRST_PANEL`、`MOTION_LEVEL_ALLOW`、`MOTION_REPS_SYNC`、`MOTION_TIMED_HOLD`。`check.py` 逐帧核对动画和 SVG，并做改坏自检。成品正文和示意图不变。
 
 ## v3.4 · 2026-11-18
 
