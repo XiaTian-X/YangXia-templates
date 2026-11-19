@@ -1042,6 +1042,7 @@ def check_motion_cases():
         ("有自己动作的级不用登记", lambda c, r, s: r["levels"].append({"family": "a18·bw", "ladder": "split-squat", "level": 3, "name": "保加利亚分腿蹲", "clip": "bss"})),
         ("条件变体在训练单里没有", lambda c, r, s: r["variants"][0].update(exercise="squat")),
         ("正文那一边不用登记", lambda c, r, s: r["variants"][0].update(value=False)),
+        ("不显示的动作训练单里没有", lambda c, r, s: r["hide"].append({"family": "a18·bw", "exercise": "a65-04-wall-pushup"})),
         ("节拍段的动作不存在", lambda c, r, s: r["beats"].__setitem__("no-such", {"panel": 1, "up": [0, 1], "down": [1, 2]})),
         ("循环写给了按次动作", lambda c, r, s: r["loops"].append("squat")),
     ]

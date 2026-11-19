@@ -26,6 +26,7 @@ VARIANT_COLS = ["家族", "动作", "条件", "值", "依据"]
 BEAT_COLS = ["动作", "面板", "发力", "下放", "依据"]
 TIMED_COLS = ["动作", "处理", "依据"]
 SKIP_COLS = ["动作", "原因"]
+HIDE_COLS = ["家族", "动作", "依据"]
 RANGE = re.compile(r"^(\d+)–(\d+)$")
 
 STYLE = {"fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray"}
@@ -57,7 +58,7 @@ def _split(text):
 def load_rules(path=None):
     """content/rules/动作示意.md → {levels, variants, beats, loops, skip}，逐格检查写法。"""
     path = path or RULES_FILE
-    out = {"levels": [], "variants": [], "beats": {}, "loops": [], "skip": {}}
+    out = {"levels": [], "variants": [], "beats": {}, "loops": [], "skip": {}, "hide": []}
     seen = set()
     for head, rows in md_tables(path):
         if head == LEVEL_COLS:
@@ -99,11 +100,17 @@ def load_rules(path=None):
                 if r["处理"] != "循环":
                     raise BuildError(f"动作示意.md 计时动作第 {i} 行：处理只能写 循环（撑住的动作不用登记）")
                 out["loops"].append(r["动作"])
+        elif head == HIDE_COLS:
+            seen.add("hide")
+            for i, r in enumerate(rows, 1):
+                if not r["依据"]:
+                    raise BuildError(f"动作示意.md 不显示第 {i} 行：依据不能空")
+                out["hide"] += [{"family": fam, "exercise": r["动作"]} for fam in _split(r["家族"])]
         elif head == SKIP_COLS:
             seen.add("skip")
             for r in rows:
                 out["skip"][r["动作"]] = r["原因"]
-    missing = {"levels", "variants", "beats", "timed", "skip"} - seen
+    missing = {"levels", "variants", "beats", "timed", "skip", "hide"} - seen
     if missing:
         raise BuildError(f"动作示意.md 缺表（表头要写对）：{'、'.join(sorted(missing))}")
     return out
@@ -112,7 +119,7 @@ def load_rules(path=None):
 def rules_data(rules=None):
     """放进 rules.json 的 motion：导出课程时决定写不写 figure 用。"""
     r = rules or load_rules()
-    return {"motion": {"levels": r["levels"], "variants": r["variants"], "skip": sorted(r["skip"])}}
+    return {"motion": {"levels": r["levels"], "variants": r["variants"], "skip": sorted(r["skip"]), "hide": r["hide"]}}
 
 
 # ---------- 哪些动作进跟练 ----------
@@ -480,7 +487,7 @@ def _layer(index, name, shapes, n, pos=(0, 0), scale=100):
     return {"ddd": 0, "ind": index, "ty": 4, "nm": name, "sr": 1,
             "ks": {"o": {"a": 0, "k": 100}, "r": {"a": 0, "k": 0}, "p": {"a": 0, "k": [pos[0], pos[1], 0]},
                    "a": {"a": 0, "k": [0, 0, 0]}, "s": {"a": 0, "k": [scale, scale, 100]}},
-            "ao": 0, "shapes": shapes, "ip": 0, "op": n, "st": 0, "bm": 0}
+            "ao": 0, "shapes": shapes, "ip": 0, "op": n + 1, "st": 0, "bm": 0}
 
 
 def lottie(clip_id, items, n, dur):
@@ -494,7 +501,8 @@ def lottie(clip_id, items, n, dur):
         layers = [_layer(1, "figure", shapes, n, ((W - 210 * s) / 2, 250 - cfg["ground"] * s), round(s * 100)), _layer(2, "panel", [back], n)]
     else:
         layers = [_layer(1, "figure", shapes, n)]
-    return {"v": "5.7.0", "fr": round(n / dur, 4), "ip": 0, "op": n, "w": W, "h": H, "nm": clip_id, "ddd": 0, "assets": [], "layers": layers}
+    # 末帧 n 和第 0 帧相同，留着它，循环和跨循环点的定帧才能走到头
+    return {"v": "5.7.0", "fr": round(n / dur, 4), "ip": 0, "op": n + 1, "w": W, "h": H, "nm": clip_id, "ddd": 0, "assets": [], "layers": layers}
 
 
 # ---------- 生成片段 ----------
@@ -712,6 +720,13 @@ def check(plans, rules, clips, index, read_svg=_dist_svg, conditions=None):
                     hit = True
         if not hit:
             out.append(f"{where}：训练单里没有这样的可导出行")
+    for r in rules["hide"]:
+        where = f"不显示 {r['family']} {r['exercise']}"
+        rows = [row for p in products if p["code"] == r["family"] for row in p["rows"]]
+        if not rows:
+            out.append(f"{where}：家族不存在")
+        elif not any(r["exercise"] in row["moves"] for row in rows):
+            out.append(f"{where}：这个家族的训练单里没有这个动作")
     for ex, beat in rules["beats"].items():
         e = by_id.get(ex)
         if not e:
