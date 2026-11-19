@@ -6,7 +6,7 @@ figures/groups/ 下每个 .py 模块导出 FIGS = {图号: (标题, 函数)}，�
 用法：
     python3 tools/make_figures.py                  # 生成全部
     python3 tools/make_figures.py --only gym_ab       # 只生成 figures/groups/gym_ab.py 里的图
-    python3 tools/make_figures.py --png 目录        # 另外渲染 PNG 供目检（需要 cairosvg）
+    <模板仓库>/.venv/bin/python tools/make_figures.py --png 目录   # 另外渲染静态首帧 PNG 供目检（用 cairosvg，没有就用 playwright）
 tools/build.py 每次构建都会自动调用 build_all()。
 """
 import importlib.util
@@ -107,9 +107,46 @@ def peak_first(svg):
     return res
 
 
+class PngWriter:
+    """把 SVG 的静态首帧存成 PNG：有 cairosvg 用它，没有就用 playwright（图解手册本来就要装）。"""
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.cairo = self.pw = self.browser = self.page = None
+        try:
+            import cairosvg
+            self.cairo = cairosvg
+            return
+        except ImportError:
+            pass
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise SystemExit("--png 要 cairosvg 或 playwright：用装了 playwright 的环境运行（<模板仓库>/.venv/bin/python tpl.py figures ...）")
+        self.pw = sync_playwright().start()
+        self.browser = self.pw.chromium.launch()
+        self.page = self.browser.new_page(viewport={"width": 900, "height": 900})
+
+    def write(self, fid, svg):
+        out = self.folder / f"{fid}.png"
+        if self.cairo:
+            self.cairo.svg2png(bytestring=svg.encode(), write_to=str(out), output_width=900)
+            return
+        self.page.set_content(f"<!doctype html><body style='margin:0;background:#fff'><div id='f' style='width:900px'>{svg}</div>")
+        self.page.evaluate("() => { const s = document.querySelector('#f svg'); s.style.width = '900px'; s.style.height = 'auto'; s.pauseAnimations(); s.setCurrentTime(0); }")
+        self.page.locator("#f").screenshot(path=str(out))
+
+    def close(self):
+        if self.browser:
+            self.browser.close()
+            self.pw.stop()
+
+
 def build_all(only=None, png=None, quiet=False):
     figs, owner = load(only)
     OUT.mkdir(parents=True, exist_ok=True)
+    shots = PngWriter(png) if png else None
     for fid, (title, fn) in figs.items():
         svg = fn()
         if not svg.lstrip().startswith("<svg"):
@@ -117,10 +154,10 @@ def build_all(only=None, png=None, quiet=False):
         if (fid.startswith(PEAK_FIRST) and fid not in PEAK_EXCLUDE) or fid in PEAK_IDS:
             svg = peak_first(svg)
         (OUT / f"{fid}.svg").write_text(svg, encoding="utf-8")
-        if png:
-            import cairosvg
-            Path(png).mkdir(parents=True, exist_ok=True)
-            cairosvg.svg2png(bytestring=svg.encode(), write_to=str(Path(png) / f"{fid}.png"), output_width=900)
+        if shots:
+            shots.write(fid, svg)
+    if shots:
+        shots.close()
     if not only:
         for old in OUT.glob("*.svg"):
             if old.stem not in figs:

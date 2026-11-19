@@ -21754,7 +21754,8 @@
       "kind": "keep"
      },
      "export": {
-      "ok": true
+      "ok": false,
+      "reason": "呼吸节奏原文没写发力、下放各几秒，课程格式要写节奏，照成品做"
      },
      "quotes": [],
      "note": "",
@@ -49909,7 +49910,8 @@
       "kind": "keep"
      },
      "export": {
-      "ok": true
+      "ok": false,
+      "reason": "呼吸节奏原文没写发力、下放各几秒，课程格式要写节奏，照成品做"
      },
      "quotes": [],
      "note": "",

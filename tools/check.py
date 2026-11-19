@@ -12,8 +12,11 @@
 警告：
   8. 源文件里硬写了官方参数的取值原文，没用 {{ID}}
   9. 链接格式
+动作库的兼容检查（和上一发布版比对、计量一致、新动作的条目和名字）在 tools/compat.py。
 """
+import copy
 import math
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -232,6 +235,118 @@ def check_plans():
     import plans
     for where, msg in plans.check_all(load_products(), _read_product):
         err(where, msg)
+
+
+def check_move_library():
+    """动作库兼容（tools/compat.py）：计量一致总是查；和上一发布版比对要有基线。"""
+    import compat
+    try:
+        cur_m, cur_p = compat.current()
+    except (OSError, ValueError) as e:
+        err("动作库", f"读不了 dist 的 manifest 或训练单：{e}")
+        return
+    for where, msg in compat.check_units(cur_m, cur_p):
+        err(where, msg)
+    base = compat.baseline()
+    if base is None:
+        if os.environ.get(compat.REQUIRE_ENV):
+            err("动作库", "提交时必须和上一发布版比对，但拿不到基线（要在模板仓库里，并且有 v* 标签）")
+        else:
+            INFO.append("[信息] 动作库：没有 git 或 v* 标签，跳过和上一发布版的比对")
+        return
+    tag, base_m, base_p = base
+    for where, msg in compat.run_with(base_m, base_p, cur_m, cur_p, _read_product):
+        err(where, f"{msg}（基线 {tag}）")
+    INFO.append(f"[信息] 动作库：已和 {tag} 比对")
+
+
+def check_move_library_cases():
+    """自检：故意改坏，动作库兼容检查一定要报出来。"""
+    import compat
+    try:
+        base_m, base_p = compat.current()
+    except (OSError, ValueError):
+        return
+    bw = "18-39岁-纯徒手版"
+
+    def ex(m, eid):
+        return next(e for e in m["exercises"] if e["id"] == eid)
+
+    def drop(eid):
+        def f(bm, bp, m, p):
+            bm["exercises"] = [e for e in bm["exercises"] if e["id"] != eid]
+        return f
+
+    def del_id(bm, bp, m, p):
+        m["exercises"] = [e for e in m["exercises"] if e["id"] != "plank"]
+
+    def set_field(eid, k, v):
+        def f(bm, bp, m, p):
+            ex(m, eid)[k] = v
+        return f
+
+    def insert_level(bm, bp, m, p):
+        lad = p["products"][bw]["ladders"]["pushup"]
+        lad.insert(1, {**lad[1], "name": "新插入的一级"})
+        for i, lv in enumerate(lad, 1):
+            lv["level"] = i
+
+    def move_start(bm, bp, m, p):
+        lad = p["products"][bw]["ladders"]["pushup"]
+        cur = next(lv for lv in lad if lv["start"])
+        cur["start"] = False
+        next(lv for lv in lad if lv is not cur)["start"] = True
+
+    def drop_level(bm, bp, m, p):
+        p["products"][bw]["ladders"]["pushup"].pop()
+
+    def drop_ladder(bm, bp, m, p):
+        del p["products"][bw]["ladders"]["pushup"]
+
+    def long_level(bm, bp, m, p):
+        lad = p["products"][bw]["ladders"]["pushup"]
+        lad.append({**lad[-1], "level": lad[-1]["level"] + 1, "name": "很长很长很长很长很长很长很长很长很长很长的一级", "start": False})
+
+    cases = [
+        ("删已发布的动作", del_id, "不能删"),
+        ("改短名", set_field("plank", "short", "平板"), "短名不能改"),
+        ("改计量", set_field("plank", "mode", "reps"), "计次 / 计时不能改"),
+        ("改每侧", set_field("plank", "per_side", True), "每侧不能改"),
+        ("改图号", set_field("plank", "figure", "squat"), "图号不能改"),
+        ("中间插级", insert_level, "只能在末尾加级"),
+        ("改起始级", move_start, "起始级不能改"),
+        ("删一级", drop_level, "不能删"),
+        ("删阶梯", drop_ladder, "不能删"),
+        ("新动作条目没写全", drop("wall-sit"), "没写全"),
+        ("新动作前两字相同", drop("a65-02-heel-raise"), "前 2 个字相同"),
+        ("新增的级名太长", long_level, "丢掉级名"),
+    ]
+    for label, change, want in cases:
+        bm, bp, m, p = copy.deepcopy(base_m), copy.deepcopy(base_p), copy.deepcopy(base_m), copy.deepcopy(base_p)
+        change(bm, bp, m, p)
+        msgs = [x for _, x in compat.run_with(bm, bp, m, p, _read_product)]
+        if not any(want in x for x in msgs):
+            err("动作库自检", f"「{label}」应该报「{want}」，实际：{msgs[:2]}")
+    # 写全的新动作不能误报
+    bm, m = copy.deepcopy(base_m), copy.deepcopy(base_m)
+    bm["exercises"] = [e for e in bm["exercises"] if e["id"] != "pushup"]
+    if any("没写全" in x for _, x in compat.check_new_entries({"pushup"}, m, _read_product)):
+        err("动作库自检", "写全的动作不应该报没写全")
+    # 新动作短名超宽
+    bm, m = copy.deepcopy(base_m), copy.deepcopy(base_m)
+    bm["exercises"] = [e for e in bm["exercises"] if e["id"] != "plank"]
+    ex(m, "plank")["short"] = "特别特别特别特别长的名字"
+    if not any("压窄" in x for _, x in compat.check_new_names({"plank"}, base_p, m, base_p)):
+        err("动作库自检", "新动作短名超宽应该报错")
+    # 计量：计时动作放进计次的选择行
+    m, p = copy.deepcopy(base_m), copy.deepcopy(base_p)
+    ex(m, "door-row")["mode"] = "timed"
+    if not any("混了计次和计时" in x for _, x in compat.check_units(m, p)):
+        err("动作库自检", "计时动作放进计次的选择行应该报错")
+    m, p = copy.deepcopy(base_m), copy.deepcopy(base_p)
+    ex(m, "door-row")["per_side"] = True
+    if not any("分左右" in x for _, x in compat.check_units(m, p)):
+        err("动作库自检", "同一行混了每侧和不分侧应该报错")
 
 
 def check_fresh():
@@ -883,6 +998,8 @@ def main():
     check_redline_cases()
     check_exercises()
     check_plans()
+    check_move_library()
+    check_move_library_cases()
     check_plan_cases()
     check_assess_cases()
     check_stable_cases()
