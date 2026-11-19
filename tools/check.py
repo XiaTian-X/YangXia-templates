@@ -15,6 +15,7 @@
 动作库的兼容检查（和上一发布版比对、计量一致、新动作的条目和名字）在 tools/compat.py。
 """
 import copy
+import json
 import math
 import os
 import re
@@ -958,7 +959,6 @@ def check_food_guides():
 
 def check_stable_entry():
     """直接进稳定期的俯卧撑门槛：登记的级要是这份成品俯卧撑阶梯里的级，原句里写的是那一级的名字。"""
-    import json
     try:
         plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
         rules_data = json.loads((DIST / "data" / "rules.json").read_text(encoding="utf-8"))
@@ -975,6 +975,92 @@ def check_stable_entry():
             err(name, f"稳定期.md「有基础俯卧撑级」是 {par.get('number')}，这份成品的俯卧撑阶梯没有这一级")
         elif not any(lv["name"] in q["text"] for q in par.get("quotes", [])):
             err(name, f"稳定期.md「有基础俯卧撑级」第 {lv['level']} 级是「{lv['name']}」，原句里要写这一级的名字")
+
+
+def check_motions():
+    """动作示意动图：进跟练的动作都有片段，片段逐帧还原 SVG，规则表和训练单对得上。"""
+    import exercises
+    import motions
+    try:
+        plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
+        rules_data = json.loads((DIST / "data" / "rules.json").read_text(encoding="utf-8"))
+        data = json.loads((DIST / "data" / "motions.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        err("data/motions.json", f"读不了：{e}（先构建：python3 tpl.py build）")
+        return
+    if data.get("format") != motions.FORMAT:
+        err("data/motions.json", f"格式号要是 {motions.FORMAT}")
+    for m in motions.check(plans_data, motions.load_rules(), data.get("clips", {}), exercises.load(), conditions=rules_data["conditions"]):
+        err("动作示意", m)
+
+
+def check_motion_cases():
+    """动作示意自检：故意改坏一处，motions.check 必须报出来。"""
+    import exercises
+    import motions
+    try:
+        plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
+        conditions = json.loads((DIST / "data" / "rules.json").read_text(encoding="utf-8"))["conditions"]
+        base = json.loads((DIST / "data" / "motions.json").read_text(encoding="utf-8"))["clips"]
+    except (OSError, ValueError):
+        return
+    index = exercises.load()
+    rules = motions.load_rules()
+    svg = {}
+
+    def read(fig):
+        return svg.setdefault(fig, motions._dist_svg(fig))
+
+    def level(r, ladder, n):
+        return next(x for x in r["levels"] if x["ladder"] == ladder and x["level"] == n)
+
+    def poke_lottie(c, r, s):
+        shape = next(g for g in c["squat"]["lottie"]["layers"][0]["shapes"] if g["it"][0]["ty"] == "sh" and g["it"][0]["ks"]["a"])
+        shape["it"][0]["ks"]["k"][0]["s"][0]["v"][0][0] += 5
+
+    def add_path(c, r, s):
+        s["squat"] = read("squat").replace('<g fill="none" stroke-linecap="round"', '<path d="M0 0"/><g fill="none" stroke-linecap="round"', 1)
+
+    def group_anim(c, r, s):
+        s["squat"] = read("squat").replace('<g fill="none" stroke-linecap="round" stroke-linejoin="round">', '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="opacity" dur="4.00s" repeatCount="indefinite" values="1;0"/>', 1)
+
+    cases = [
+        ("进跟练的动作没有片段", lambda c, r, s: c.pop("squat")),
+        ("片段不是给这个动作用的", lambda c, r, s: c["squat"].update(exercises=[])),
+        ("Lottie 坐标和 SVG 不一致", poke_lottie),
+        ("图里有不支持的元素", add_path),
+        ("图里有整组动画", group_anim),
+        ("发力段错位", lambda c, r, s: c["a65-04-wall-pushup"]["phases"]["up"].__setitem__(0, 38)),
+        ("下放段指到不动的地方", lambda c, r, s: c["squat"]["phases"].__setitem__("down", [31, 3])),
+        ("只有发力没有下放", lambda c, r, s: c["squat"]["phases"].pop("down")),
+        ("计时动作没有撑住帧", lambda c, r, s: c["plank"].pop("hold")),
+        ("级名对不上", lambda c, r, s: level(r, "squat", 1).update(name="坐椅深蹲")),
+        ("级号错位", lambda c, r, s: level(r, "chair-dip", 1).update(level=2)),
+        ("这一级不存在", lambda c, r, s: level(r, "chair-dip", 1).update(level=9)),
+        ("片段不存在", lambda c, r, s: level(r, "squat", 1).update(clip="squat-x")),
+        ("家族不存在", lambda c, r, s: level(r, "squat", 1).update(family="a99·bw")),
+        ("有自己动作的级不用登记", lambda c, r, s: r["levels"].append({"family": "a18·bw", "ladder": "split-squat", "level": 3, "name": "保加利亚分腿蹲", "clip": "bss"})),
+        ("条件变体在训练单里没有", lambda c, r, s: r["variants"][0].update(exercise="squat")),
+        ("正文那一边不用登记", lambda c, r, s: r["variants"][0].update(value=False)),
+        ("节拍段的动作不存在", lambda c, r, s: r["beats"].__setitem__("no-such", {"panel": 1, "up": [0, 1], "down": [1, 2]})),
+        ("循环写给了按次动作", lambda c, r, s: r["loops"].append("squat")),
+    ]
+    if motions.check(plans_data, rules, base, index, read, conditions):
+        return              # 本身有错时 check_motions 已经报了，自检没有意义
+    for what, fn in cases:
+        c, r, s = copy.deepcopy(base), copy.deepcopy(rules), {}
+        fn(c, r, s)
+        if not motions.check(plans_data, r, c, index, lambda f: s[f] if f in s else read(f), conditions):
+            err("check.py", f"动作示意自检：「{what}」没有被报出来，核对失效了")
+    # 按次动作对不上节拍、计时动作找不到撑住段：生成时就要报错
+    no_label = re.sub(r"(吸气|呼气|自然呼吸|把气呼完)", "", read("squat"))
+    for what, make in (("按次动作没有呼吸标签也没登记", lambda: motions.make_clip("squat", "reps", {"squat"}, rules, lambda f: no_label)),
+                       ("连续动作没有登记循环", lambda: motions.make_clip("gym-farmer-walk", "timed", {"gym-farmer-walk"}, {**rules, "loops": []}, read))):
+        try:
+            make()
+        except motions.MotionError:
+            continue
+        err("check.py", f"动作示意自检：「{what}」没有被报出来，核对失效了")
 
 
 def check_intake():
@@ -1006,6 +1092,8 @@ def main():
     check_stable_entry()
     check_fallrisk_cases()
     check_goals_cases()
+    check_motions()
+    check_motion_cases()
     check_food_guides()
     check_fresh()
     check_intake()
