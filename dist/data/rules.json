@@ -4937,7 +4937,8 @@
    }
   ],
   "skip": [
-   "a13-jump"
+   "a13-jump",
+   "pushup"
   ]
  }
 }
