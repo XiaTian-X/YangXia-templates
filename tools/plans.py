@@ -1750,6 +1750,8 @@ def data_json(products, version, read_product=None):
     rjson.update(fallrisk.data())
     import goals
     rjson.update(goals.data(set(goal_families(products))))
+    import motions
+    rjson.update(motions.rules_data())
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"
     return {"plans.json": dump(plans), "rules.json": dump(rjson)}
 

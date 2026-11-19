@@ -396,7 +396,8 @@ def build_docs(params):
 
 
 DATA_FILES = [("data/plans.json", "yangxia.plans/1", "训练单：每份训练成品每周每天的动作、组数、次数区间、休息、条件、取舍、能不能导出；难度阶梯"),
-              ("data/rules.json", "yangxia.rules/1", "规则参数：适用条件、个人进度规则、下放放慢")]
+              ("data/rules.json", "yangxia.rules/1", "规则参数：适用条件、个人进度规则、下放放慢"),
+              ("data/motions.json", "yangxia.motions/1", "动作示意动图：进跟练的动作的 Lottie 动画和节拍段，给跟练编排器用")]
 
 
 def write_manifest(products, params, built, docs, figs):
@@ -410,8 +411,14 @@ def write_manifest(products, params, built, docs, figs):
 
 
 def data_texts(products, read_product):
+    import json
+    import exercises
+    import motions
     import plans
-    return plans.data_json(products, release_version(), read_product)
+    out = plans.data_json(products, release_version(), read_product)
+    clips = motions.build_clips(json.loads(out["plans.json"]), motions.load_rules(), exercises.load())
+    out["motions.json"] = motions.text(clips, release_version())
+    return out
 
 
 def manifest_text(products, params, built, docs, figs, read_product):
@@ -519,7 +526,7 @@ def main(argv):
         except BuildError as e:
             print(f"失败  训练单、规则：{e}")
             return 1
-        print("完成  manifest.json、data/plans.json、data/rules.json")
+        print("完成  manifest.json、data/plans.json、data/rules.json、data/motions.json")
     return 0 if ok else 1
 
 
