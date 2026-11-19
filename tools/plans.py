@@ -708,6 +708,13 @@ def _parse_cut(cell, where):
     return skip, late
 
 
+def _indexed(names, mv, where):
+    """正文里的选项、分级要在动作索引里登记，否则给一句能看懂的报错。"""
+    if mv["name"] not in names:
+        raise BuildError(f"{where}：动作「{mv['title']}」（第 {mv['line']} 行）不在动作索引里，先登记到 content/动作索引.md")
+    return names[mv["name"]]
+
+
 def _day_entries(body, names, groups, where, same_as=None):
     """一个训练日小节 → 条目列表（按正文顺序）：编号动作、分组（下面的选项或分级）、核心（- **平板支撑** …）。"""
     import exercises
@@ -723,9 +730,9 @@ def _day_entries(body, names, groups, where, same_as=None):
                 raise BuildError(f"{where}：动作「{mv['title']}」不在动作索引里")
             out.append(ent)
         elif mv["kind"] == 1 and out:
-            out[-1]["options"].append(names[mv["name"]])
+            out[-1]["options"].append(_indexed(names, mv, where))
         elif mv["kind"] == 2 and out:
-            out[-1]["levels"].append(names[mv["name"]])
+            out[-1]["levels"].append(_indexed(names, mv, where))
             out[-1]["breathing"] = out[-1]["breathing"] or mv["breathing"]
     for ent in out:
         m = re.search(r"和\s*([A-D])(\d)\s*同一个动作", ent["title"])
