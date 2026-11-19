@@ -56,7 +56,7 @@ def _split(text):
 # ---------- 规则表 ----------
 
 def load_rules(path=None):
-    """content/rules/动作示意.md → {levels, variants, beats, loops, skip}，逐格检查写法。"""
+    """content/rules/动作示意.md → {levels, variants, beats, loops, skip, hide}，逐格检查写法。"""
     path = path or RULES_FILE
     out = {"levels": [], "variants": [], "beats": {}, "loops": [], "skip": {}, "hide": []}
     seen = set()
