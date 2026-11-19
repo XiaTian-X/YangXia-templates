@@ -1053,6 +1053,23 @@ def check_motion_cases():
         fn(c, r, s)
         if not motions.check(plans_data, r, c, index, lambda f: s[f] if f in s else read(f), conditions):
             err("check.py", f"动作示意自检：「{what}」没有被报出来，核对失效了")
+    # 分级小图（figures/levels.py）：侧面组外漏了跟着动的道具、侧面没有呼吸标签，都要报出来
+    sys.path.insert(0, str(ROOT / "figures"))
+    import levels
+    demo_ok = levels.demo_svg()
+    try:
+        clip = motions.make_clip("demo#1", "reps", {"demo"}, rules, lambda f: demo_ok)
+        if not clip.get("phases") or motions.verify_clip(clip, *motions.read_panel("demo#1", rules, lambda f: demo_ok)[:2]):
+            err("check.py", "动作示意自检：正常的分级小图转不出来或核对不过")
+    except motions.MotionError as e:
+        err("check.py", f"动作示意自检：正常的分级小图转不出来（{e}）")
+    for what, svg_text in (("跟着人动的道具漏在侧面组外", levels.demo_svg(prop_in_side=False)),
+                           ("分级小图的侧面没有呼吸标签", levels.demo_svg(breath=False))):
+        try:
+            motions.make_clip("demo#1", "reps", {"demo"}, rules, lambda f, t=svg_text: t)
+            err("check.py", f"动作示意自检：「{what}」没有被报出来")
+        except motions.MotionError:
+            pass
     # 按次动作对不上节拍、计时动作找不到撑住段：生成时就要报错
     no_label = re.sub(r"(吸气|呼气|自然呼吸|把气呼完)", "", read("squat"))
     for what, make in (("按次动作没有呼吸标签也没登记", lambda: motions.make_clip("squat", "reps", {"squat"}, rules, lambda f: no_label)),

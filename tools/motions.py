@@ -19,7 +19,9 @@ EPS = 0.2                 # 简化关键帧的容差（像素）
 TOLERANCE = 0.25          # Lottie 和 SVG 每一帧允许的差（简化 0.2 + 保留一位小数 0.05）
 SAME = 0.05               # 两帧算"没动"的差
 MIN_HOLD = 3              # 计时动作的撑住段至少几帧
-LADDER = {"pushup-ladder": {"ground": 200.0, "scale": 1.5}}     # 分级图：每个面板左半是这一级的侧面
+LADDER = {"pushup-ladder": {"ground": 200.0, "scale": 1.5}}     # 俯卧撑阶梯：每个面板左半是这一级的侧面（老画法）
+SIDE_CLASS = "side"       # 新的分级小图（figures/levels.py）：侧面包在 <g class="side" data-ground data-scale> 里
+HALF = 210                # 分级面板左右两半的分界：侧面组以外动起来的东西必须整个在右半
 
 LEVEL_COLS = ["家族", "阶梯", "级", "级名", "片段", "依据"]
 VARIANT_COLS = ["家族", "动作", "条件", "值", "依据"]
@@ -246,10 +248,43 @@ def source_of(clip_id, rules):
     """片段号 → (图号, 第几个动图面板, 是否只取侧面)。"""
     if "#" in clip_id:
         fig, n = clip_id.split("#", 1)
-        if fig not in LADDER or not n.isdigit():
+        if not n.isdigit():
             raise MotionError(f"{clip_id}：分级片段的写法不对")
         return fig, int(n), True
     return clip_id, rules["beats"].get(clip_id, {}).get("panel", 1), False
+
+
+def _side_group(panel):
+    hits = [c for c in panel if _tag(c) == "g" and c.attrib.get("class") == SIDE_CLASS]
+    if len(hits) > 1:
+        raise MotionError("一个分级面板里只能有一个侧面组")
+    return hits[0] if hits else None
+
+
+def _xs(item, k):
+    """第 k 帧这个元素占的横坐标。"""
+    v = _vec(item, k)
+    t = item["tag"]
+    if t in ("polyline", "polygon", "line"):
+        return v[0::2]
+    if t in ("circle", "ellipse"):
+        return [v[0] - v[2], v[0] + v[2]]
+    return [v[0], v[0] + v[2]]
+
+
+def ladder_cfg(clip_id, rules, read_svg):
+    """分级片段的地面高度和放大倍数：新画法从侧面组读，俯卧撑阶梯用写死的；不是分级片段返回 None。"""
+    if "#" not in clip_id:
+        return None
+    fig, n, _ = source_of(clip_id, rules)
+    panel = _panels(ET.fromstring(read_svg(fig)))[n - 1]
+    group = _side_group(panel)
+    if group is None:
+        return LADDER.get(fig)
+    try:
+        return {"ground": float(group.attrib["data-ground"]), "scale": float(group.attrib["data-scale"])}
+    except (KeyError, ValueError) as e:
+        raise MotionError(f"{clip_id}：侧面组要写 data-ground、data-scale") from e
 
 
 def read_panel(clip_id, rules, read_svg):
@@ -264,8 +299,25 @@ def read_panel(clip_id, rules, read_svg):
         raise MotionError(f"{clip_id}：{fig} 没有第 {n} 个动图面板")
     panel = panels[n - 1]
     items = []
-    if side:
-        # 分级面板的左半：地面线、器材、人都排在第一个呼吸标签之前，后面是俯视
+    group = _side_group(panel) if side else None
+    if group is not None:
+        # 分级小图：只取侧面组；组外动起来的东西（漏放的哑铃、背包）必须整个在右半
+        _walk(group, {}, 0, 0, 1, items, clip_id)
+        others = []
+        for c in panel:
+            if c is not group:
+                _walk(c, {}, 0, 0, 1, others, clip_id)
+        for it in others:
+            if not it["anim"]:
+                continue
+            m = max(len(v) for v in it["anim"].values())
+            xs = [v for k in range(m) for v in _xs(it, k)]
+            if min(xs) < HALF - 0.5:
+                raise MotionError(f"{clip_id}：有动起来的 <{it['tag']}> 在侧面组外、又伸到了左半（跟着人动的道具要放进 <g class=\"side\">）")
+    elif side:
+        if fig not in LADDER:
+            raise MotionError(f"{clip_id}：分级片段要用 figures/levels.py 画（侧面包在 <g class=\"side\">）")
+        # 俯卧撑阶梯（老画法）：地面线、器材、人都排在第一个呼吸标签之前，后面是俯视
         kids = []
         for c in panel:
             if any(_tag(a) == "animate" and a.attrib["attributeName"] == "opacity" for a in c):
@@ -490,11 +542,11 @@ def _layer(index, name, shapes, n, pos=(0, 0), scale=100):
             "ao": 0, "shapes": shapes, "ip": 0, "op": n + 1, "st": 0, "bm": 0}
 
 
-def lottie(clip_id, items, n, dur):
+def lottie(clip_id, items, n, dur, cfg=None):
     fig = clip_id.split("#")[0]
     shapes = [_shape(it, n) for it in reversed(items)]         # Lottie 里排在前面的在上层
-    if fig in LADDER:
-        cfg = LADDER[fig]
+    cfg = cfg or (LADDER.get(fig) if "#" in clip_id else None)
+    if cfg:
         s = cfg["scale"]
         back = _shape({"tag": "rect", "attrs": {"fill": "#f9fafb", "stroke": "#e5e7eb"}, "dx": 0, "dy": 0, "anim": {}, "opacity": 1,
                        "a": {"x": "4", "y": "4", "width": "412", "height": "262", "rx": "10"}}, n)
@@ -523,7 +575,7 @@ def make_clip(clip_id, mode, exercises, rules, read_svg):
         if hold is None:
             raise MotionError(f"{clip_id}：计时动作找不到撑住的那一段：连续动作在动作示意.md 的计时动作登记 循环")
         clip["hold"] = hold
-    clip["lottie"] = lottie(clip_id, items, n, dur)
+    clip["lottie"] = lottie(clip_id, items, n, dur, ladder_cfg(clip_id, rules, read_svg))
     return clip
 
 
@@ -537,9 +589,8 @@ def wanted_clips(plans, rules, index):
             raise MotionError(f"{ex}：不在动作索引里")
         out.setdefault(e["figure"], (e["mode"], set()))[1].add(ex)
     ladder_of = {(p["code"], name): ls for p in plans["products"].values() for name, ls in p.get("ladders", {}).items()}
+    # 共用图的级：分级片段，或者复用别的动作的片段（同一个做法）——都要把这一级的动作记进片段
     for r in rules["levels"]:
-        if "#" not in r["clip"]:
-            continue
         lv = next((x for x in ladder_of.get((r["family"], r["ladder"]), []) if x["level"] == r["level"]), None)
         if lv and lv["exercise"] in by_id:
             out.setdefault(r["clip"], (by_id[lv["exercise"]]["mode"], set()))[1].add(lv["exercise"])
