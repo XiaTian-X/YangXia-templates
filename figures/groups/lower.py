@@ -1140,6 +1140,295 @@ def _svg(fn):
     return lambda: fn()[0]
 
 
+
+# =====================================================================
+# 补图（动作库扩充）：换了支撑、负重的难度级，分级小图（figures/levels.py，样式照俯卧撑难度阶梯）
+# 文字来自 content/adult/moves.{bw,home}.md、content/teen/moves.md 对应动作的"难度阶梯"。
+# =====================================================================
+from levels import level_cell, levels_sheet   # noqa: E402
+
+BAG = '#b45309'            # 装书的背包
+
+
+def body_axes(J):
+    """躯干方向 t（骨盆→胸口）和身体正前方 f（侧面里朝 +x）。"""
+    t = _norm(_sub(J['chest'], J['pelvis']))
+    return t, _norm((t[1], -t[0], 0))
+
+
+def box_edges(c, t, f, ht, dp, wd):
+    """以 c 为中心、沿 t 高 2ht、沿 f 厚 2dp、沿 z 宽 2wd 的盒子：12 条棱。"""
+    z = (0, 0, 1)
+    pts = {}
+    for a in (-1, 1):
+        for b in (-1, 1):
+            for d in (-1, 1):
+                pts[(a, b, d)] = _add(_add(_add(c, t, a * ht), f, b * dp), z, d * wd)
+    out = []
+    for k, p in pts.items():
+        for i in range(3):
+            if k[i] == -1:
+                q = list(k)
+                q[i] = 1
+                out.append((p, pts[tuple(q)]))
+    return out
+
+
+def bag_center(J):
+    t, f = body_axes(J)
+    return _add(_add(J['chest'], t, -12), f, 12)
+
+
+def bag_lines(J):
+    t, f = body_axes(J)
+    return [(a, b, BAG, 3) for a, b in box_edges(bag_center(J), t, f, 12, 6, 12)]
+
+
+def hug_bag(J):
+    """双手从两侧把背包抱在胸前。"""
+    c = bag_center(J)
+    for sd, sg in (('_r', 1), ('_l', -1)):
+        J = arm_to(J, sd, _add(c, (0, 0, 1), sg * 14), (0, -1, sg * 0.6))
+    return J
+
+
+# ---------- 深蹲：抱装书的背包在胸前（成人居家第 4 级、纯徒手第 5 级） ----------
+def squat_load():
+    fr, tot = timeline([(SQ_UP, ANK, 2.0, 0.6, '吸气', '自然呼吸'), (SQ_DN, ANK, 1.0, 0.4, '呼气')])
+    Js = frames_to_J(fr, lambda q, anc: hug_bag(body(q, anc)))
+    cell = level_cell('squat-load', Js, tot, 'front', moving=bag_lines, title2='正面')
+    return levels_sheet('深蹲：其他难度级', [
+        ('抱装书的背包在胸前', cell,
+         [(1, '双手从两侧把装书的背包抱在胸前，贴着身体（纯徒手版正文没写抱在哪，图上画在胸前）'), (2, '和徒手深蹲一样：屁股向后下坐，膝盖对着脚尖'),
+          (3, '吸气，下蹲约 2 秒 → 呼气，站起约 1 秒')])], '徒手深蹲')
+
+
+# ---------- 13–17 岁深蹲第 1 级：坐椅深蹲 ----------
+CH_FRONT = -18             # 椅面前沿 x：蹲到底时屁股正好在椅面上方
+CH_SEAT = 44
+
+
+def squat_chair():
+    fr, tot = timeline([(SQ_UP, ANK, 2.0, 0.6, '吸气', '自然呼吸'), (SQ_DN, ANK, 1.0, 0.4, '呼气')])
+    Js = frames_to_J(fr)
+    gap = min(J['pelvis'][1] for J in Js) - CH_SEAT
+    if not 0 < gap < 14:
+        raise SystemExit('坐椅深蹲：蹲到底时骨盆离椅面 %.1f，要正好轻轻碰到' % gap)
+    chair = [chair3d(CH_FRONT, seat_h=CH_SEAT, depth=40, half_w=22, facing=1), wall3d(CH_FRONT - 42, h=150, half_w=50)]
+    cell = level_cell('a13-squat-chair', Js, tot, 'q34', chair, light2=True)
+    return levels_sheet('深蹲：坐椅深蹲', [
+        ('坐椅深蹲', cell,
+         [(1, '身后放一把椅背靠墙的椅子'), (2, '屁股往后下坐，轻轻碰到椅面就站起来，不坐实'),
+          (3, '呼吸节奏和徒手深蹲一样，照正文')])], '徒手深蹲')
+
+
+# ---------- 臀桥第 3 级：胯骨上横放一个哑铃，双手扶住（成人居家） ----------
+def gb_bell_center(J):
+    return _add(J['pelvis'], (0, 1, 0), 9)
+
+
+def gb_bell(J):
+    return [(a, b, PROP, 4) for a, b in dumbbell3d(gb_bell_center(J), axis=(0, 0, 1), half=15)]
+
+
+def gb_db_fix(q, anc):
+    J = gb_fix(q, anc)
+    c = gb_bell_center(J)
+    for sd, sg in (('_r', 1), ('_l', -1)):
+        J = arm_to(J, sd, _add(c, (0, 0, 1), sg * 11), (0.2, 0.4, sg))
+    return J
+
+
+def glute_bridge_db():
+    fr, tot = timeline([(GB_DN, PEL0, 1.0, 0.6, '呼气'), (GB_UP, PEL0, 2.0, 2.0, '吸气', '自然呼吸')])
+    Js = frames_to_J(fr, gb_db_fix)
+    cell = level_cell('glute-bridge-db', Js, tot, 'q34', moving=gb_bell)
+    return levels_sheet('臀桥：其他难度级', [
+        ('胯骨上横放一个哑铃', cell,
+         [(1, '哑铃横放在胯骨上，双手扶住，别让它滚'), (2, '和臀桥一样：先夹屁股，再把髋顶到最高'),
+          (3, '呼气，往上顶约 1 秒 → 顶点停 2 秒，停住时自然呼吸 → 吸气，慢慢放下约 2 秒')])], '臀桥')
+
+
+# ---------- 单腿罗马尼亚硬拉：扶墙（左脚靠墙站，左手扶墙，右腿往后抬） ----------
+WL_Z = -46                                  # 墙面 z（人的左边）
+WL_ANK = ('ankle_l', (0, 4, -11))           # 左脚（靠墙一侧）站着不动
+WL_HAND = (16, 116, WL_Z + 3)               # 左手扶墙的位置（不动）
+WL_UP = dict(torso=90, head=0, uarm=-90, farm=-90, uarm_ab=4, thigh_l=-82, shin_l=-97, thigh_ab_l=2, shin_ab_l=2,
+             foot_out_l=6, foot_l=0, thigh=-104, shin=-124, foot=-24, foot_out=6, thigh_ab=3)
+# 扶墙这一级：大腿后侧拉紧就停，背保持平（正文"感到大腿后侧被拉紧就停""只下到背还能保持平的深度"），不压到水平
+WL_DN = dict(WL_UP, torso=34, head=-4, thigh_l=-80, shin_l=-95, thigh=-146, shin=-146, foot=-100, foot_out=0)
+
+
+def wl_fix(q, anc):
+    J = body(q, anc)
+    return ik(J, 'arm_l', WL_HAND, (-0.5, -1, 0))      # 肘尖朝下、朝后，回程不翻肘
+
+
+def wl_wall():
+    z = WL_Z
+    return [[((-70, 0, z), (-70, 175, z)), ((110, 0, z), (110, 175, z)), ((-70, 175, z), (110, 175, z)), ((-70, 0, z), (110, 0, z))]]
+
+
+GRIP = 10                  # 握把中心在手腕外约一掌（顺着前臂）
+
+
+def grip_of(J, side):
+    return _add(J['wr' + side], _norm(_sub(J['wr' + side], J['el' + side])), GRIP)
+
+
+def bell_in_hand(side):
+    def make(J):
+        return [(a, b, PROP, 4) for a, b in dumbbell3d(grip_of(J, side), axis=(0, 0, 1), half=8)]
+    return make
+
+
+def hip_hand(J, side, sg):
+    """一只手叉腰（照单腿罗马尼亚硬拉原图）。"""
+    p = J['pelvis']
+    return arm_to(J, side, (p[0] + 3, p[1] + 9, p[2] + sg * (HIP_W + 7)), (-0.35, 0.1, sg))
+
+
+def slide_target(J, leg, u, hand):
+    """持铃手贴着支撑腿前侧往下滑（正文"哑铃贴着腿下滑"）：沿"髋前 → 膝下一点"这条线，u=0 在髋前，u=1 最低点；
+    手臂够不到的地方不去，停在够得着的最低处（离腿前侧不变）。"""
+    sh = J['sh' + hand]
+    reach = SEG['uarm'] + SEG['farm'] - 2 + GRIP
+    top = mid3(J['hip' + leg], J['knee' + leg], 0.05)
+    low = mid3(J['knee' + leg], J['ankle' + leg], 0.2)
+    k = u
+    while True:
+        p = mid3(mid3(top, J['knee' + leg], min(1.0, k * 2)), low, max(0.0, k * 2 - 1))
+        t = (p[0] + 7, p[1], p[2])
+        if _len(_sub(t, sh)) <= reach:
+            return t
+        if k <= 0:            # 站直时手臂垂下够不到髋前：手停在朝髋前方向、手臂伸直的地方（离腿最近）
+            return _add(sh, _norm(_sub(t, sh)), reach)
+        k -= 0.02
+
+
+def _u(q, up, dn):
+    return max(0.0, min(1.0, (up['torso'] - q['torso']) / (up['torso'] - dn['torso'])))
+
+
+def bell_slide(J, hand, leg, u, sg):
+    """握把中心对准支撑腿前侧那一点：手腕放在它往肩膀方向退一掌的地方。"""
+    t = slide_target(J, leg, u, hand)
+    sh = J['sh' + hand]
+    J = arm_to(J, hand, _add(t, _norm(_sub(sh, t)), GRIP), (-0.2, 0.2, sg))
+    miss = _len(_sub(grip_of(J, hand), t))
+    if u > 0.95 and miss > 4:
+        raise SystemExit('单腿硬拉拿哑铃：最低点哑铃离支撑腿前侧太远（差 %.1f）' % miss)
+    return J
+
+
+# 拿哑铃的两格：髋再往后推一点（支撑膝角照样 165° 不变），哑铃才能贴着大腿往下滑
+RD_DB_DN = dict(RD_DN, thigh=-68, shin=-83)
+WLB_DN = dict(WL_DN, thigh_l=-68, shin_l=-83)
+
+
+def _wl_cell(name, fix, moving=None, dn=None):
+    fr, tot = timeline([(WL_UP, WL_ANK, 2.0, 0.6, '吸气', '自然呼吸'), (dn or WL_DN, WL_ANK, 1.0, 0.4, '呼气')])
+    Js = frames_to_J(fr, fix)
+    return level_cell(name, Js, tot, 'q34', wl_wall(), moving=moving, light1=True, light2=True, title1='侧面（墙在人的另一侧）')
+
+
+RDL_BREATH = '吸气，屁股往后推、上身往下压约 2 秒 → 呼气，臀部发力站直约 1 秒'
+
+
+def rd_bag_fix(q, anc):
+    return hug_bag(body(q, anc))
+
+
+def rd_bell_fix(q, anc):
+    """右腿站，左手拿哑铃（对侧手持）贴着右腿前侧往下滑，右手叉腰。"""
+    J = hip_hand(body(q, anc), '_r', 1)
+    return bell_slide(J, '_l', '_r', _u(q, RD_UP, RD_DB_DN), -1)
+
+
+def wl_hip_fix(q, anc):
+    """扶墙、空手：左手扶墙，右手叉腰。"""
+    return hip_hand(wl_fix(q, anc), '_r', 1)
+
+
+def wl_bell_fix(q, anc):
+    """扶墙、拿哑铃：左腿站、左手扶墙。髋往后推以后，固定一个扶墙点，起点和最低点没法同时舒服（不是够不着就是折得很紧），
+    所以手跟着肩顺墙往前、往下滑（和"扶墙、空手"那一格钉住不动不同，侧面看手臂保持同样的弯度），
+    右手拿哑铃（对侧手持）贴着左腿前侧往下滑。"""
+    J = body(q, anc)
+    sh = J['sh_l']
+    J = ik(J, 'arm_l', (sh[0] + 22, sh[1] - 30, WL_Z + 3), (-0.5, -1, 0))
+    return bell_slide(J, '_r', '_l', _u(q, WL_UP, WLB_DN), 1)
+
+
+def sl_rdl_bw_levels():
+    wall = _wl_cell('sl-rdl-wall', wl_hip_fix)
+    fr, tot = timeline([(RD_UP, RD_ANK, 2.0, 0.6, '吸气', '自然呼吸'), (RD_DN, RD_ANK, 1.0, 0.4, '呼气')])
+    bag = level_cell('sl-rdl-bag', frames_to_J(fr, rd_bag_fix), tot, 'q34', moving=bag_lines)
+    return levels_sheet('单腿罗马尼亚硬拉：扶墙、抱在胸前', [
+        ('扶墙', wall, [(1, '侧身站在墙边，一只手扶墙，另一只手叉腰'), (2, '大腿后侧拉紧就停，背保持平'), (3, RDL_BREATH)]),
+        ('双手抱背包', bag, [(4, '双手把背包抱在胸前（正文没写抱在哪，这里画在胸前）'), (5, '和不扶时一样：上身和后腿像跷跷板一起动'),
+                       (6, RDL_BREATH)])], '单腿罗马尼亚硬拉')
+
+
+def sl_rdl_home_levels():
+    wall = _wl_cell('sl-rdl-wall-home', wl_hip_fix)
+    wall_db = _wl_cell('sl-rdl-wall-db', wl_bell_fix, moving=bell_in_hand('_r'), dn=WLB_DN)
+    fr, tot = timeline([(RD_UP, RD_ANK, 2.0, 0.6, '吸气', '自然呼吸'), (RD_DB_DN, RD_ANK, 1.0, 0.4, '呼气')])
+    free = level_cell('sl-rdl-db', frames_to_J(fr, rd_bell_fix), tot, 'q34', moving=bell_in_hand('_l'))
+    return levels_sheet('单腿罗马尼亚硬拉：扶墙、拿哑铃', [
+        ('扶墙、空手', wall, [(1, '侧身站在墙边，一只手扶墙，另一只手叉腰'), (2, '大腿后侧拉紧就停，背保持平'), (3, RDL_BREATH)]),
+        ('扶墙、拿哑铃', wall_db, [(4, '哑铃拿在站立腿的对侧手里，贴着腿往下滑'), (5, '另一只手扶墙'), (6, RDL_BREATH)]),
+        ('不扶（拿哑铃）', free, [(7, '哑铃拿在站立腿的对侧手里，贴着腿往下滑，另一只手叉腰'), (8, '"下放 3 秒"那一级做法相同，呼吸节奏照正文')])],
+        '单腿罗马尼亚硬拉')
+
+
+
+# ---------- 13–17 岁原地分腿蹲第 1 级：扶墙（墙在左边，左手扶墙） ----------
+SW_Z = -44
+SW_HAND = (-30, 100, SW_Z + 3)
+
+
+def ss_wall_fix(q, anc):
+    """左手扶墙，跟着身体上下顺着墙滑（手在肩下方约一个前臂长），手臂不折死。"""
+    J = ss_fix(q, anc)
+    return arm_to(J, '_l', (J['pelvis'][0] + 8, J['sh_l'][1] - 40, SW_Z + 3), (-0.3, -1, -0.2))
+
+
+def split_squat_wall():
+    fr, tot = timeline([(SS_TOP, PEL0, 2.0, 0.5, '吸气', '自然呼吸'), (SS_BOT, PEL0, 1.0, 0.3, '呼气')])
+    Js = frames_to_J(fr, ss_wall_fix)
+    z = SW_Z
+    wall = [[((-120, 0, z), (-120, 170, z)), ((40, 0, z), (40, 170, z)), ((-120, 170, z), (40, 170, z)), ((-120, 0, z), (40, 0, z))]]
+    cell = level_cell('a13-split-squat-wall', Js, tot, 'q34', wall, light1=True, light2=True, title1='侧面（墙在人的另一侧）')
+    return levels_sheet('原地分腿蹲：扶墙', [
+        ('扶墙', cell, [(1, '侧身站在墙边，一只手扶墙帮助站稳'), (2, '和原地分腿蹲一样：上身直立，原地往下，后膝接近地面再起来'),
+                      (3, '呼吸节奏和原地分腿蹲一样，照正文')])], '原地分腿蹲')
+
+
+# ---------- 13–17 岁扶墙单腿硬拉第 2 级：一根手指点墙 ----------
+FG_TIP = (22, 112, WL_Z + 1)                 # 指尖点在墙上的位置（不动）
+FG_DN = dict(WL_UP, torso=16, head=-6, thigh_l=-80, shin_l=-95, thigh=-164, shin=-164, foot=-92, foot_out=0)   # 照扶墙单腿硬拉那张图
+
+
+def fg_fix(q, anc):
+    """手腕离墙一指远，只用一根手指点着墙。"""
+    J = body(q, anc)
+    return ik(J, 'arm_l', (FG_TIP[0], FG_TIP[1], FG_TIP[2] + 7), (-0.5, -1, 0))
+
+
+def finger_line(J):
+    return [(J['wr_l'], FG_TIP, INK, 2)]
+
+
+def sl_rdl_finger():
+    fr, tot = timeline([(WL_UP, WL_ANK, 2.0, 0.6, '吸气', '自然呼吸'), (FG_DN, WL_ANK, 1.0, 0.4, '呼气')])
+    Js = frames_to_J(fr, fg_fix)
+    cell = level_cell('a13-sl-rdl-finger', Js, tot, 'q34', wl_wall(), moving=finger_line, light1=True, light2=True, title1='侧面（墙在人的另一侧）')
+    return levels_sheet('扶墙单腿硬拉：一根手指点墙', [
+        ('一根手指点墙', cell, [(1, '侧身站在墙边，靠墙那只手只用一根手指点着墙，不靠墙撑'), (2, '和扶墙时一样：从头到后脚跟像一块木板绕着髋转'),
+                          (3, '吸气，慢慢前倾约 2 秒 → 呼气，回来约 1 秒')])], '扶墙单腿硬拉')
+
+
 FIGS = {
     'squat': ('徒手深蹲', _svg(squat_build)),
     'split-squat': ('原地分腿蹲', _svg(split_squat_build)),
@@ -1155,4 +1444,11 @@ FIGS = {
     'dead-bug': ('死虫式', _svg(dead_bug_build)),
     'superman': ('超人式', _svg(superman_build)),
     'bird-dog': ('鸟狗式', _svg(bird_dog_build)),
+    'squat-load': ('深蹲：其他难度级', squat_load),
+    'glute-bridge-db': ('臀桥：其他难度级', glute_bridge_db),
+    'sl-rdl-bw-levels': ('单腿罗马尼亚硬拉：扶墙、抱在胸前', sl_rdl_bw_levels),
+    'sl-rdl-home-levels': ('单腿罗马尼亚硬拉：扶墙、拿哑铃', sl_rdl_home_levels),
+    'a13-squat-chair': ('深蹲：坐椅深蹲', squat_chair),
+    'a13-split-squat-wall': ('原地分腿蹲：扶墙', split_squat_wall),
+    'a13-sl-rdl-finger': ('扶墙单腿硬拉：一根手指点墙', sl_rdl_finger),
 }

@@ -726,6 +726,72 @@ def lateral_raise():
                       '肩膀疼：只抬到比肩稍低，手臂稍往身体前面一点、拇指略朝上；还疼今天不做。')
 
 
+
+# =====================================================================
+# 补图（动作库扩充）：换了支撑的难度级，分级小图（figures/levels.py，样式照俯卧撑难度阶梯）
+# 文字来自 content/adult/moves.{bw,home}.md 对应动作的"难度阶梯"。
+# =====================================================================
+from levels import level_cell, levels_sheet   # noqa: E402
+
+
+# ---------- 椅上臂屈伸第 2、3 级：双腿伸直（脚跟着地，腿一直伸直） ----------
+DS_ANK = ((CX + 6 + 77.3, 4, 13), (CX + 6 + 77.3, 4, -13))       # 骨盆在上面时腿正好伸直
+DS_UP_PEL = ('pelvis', (CX + 6, 46, 0))
+DS_DN_PEL = ('pelvis', (CX + 6 - 7.1, 29, 0))                    # 往下时背贴着椅子边，骨盆稍往后，腿照样伸直
+
+
+def ds_fix(q, anc):
+    J = dp_fix(q, anc, DS_ANK)
+    for sd in ('_r', '_l'):                    # 脚跟着地、脚尖朝上
+        a = J['ankle' + sd]
+        J['toe' + sd] = (a[0] + 12, a[1] + 8, a[2])
+    return J
+
+
+def chair_dip_straight():
+    fr, tot = timeline([(DP_UP, DS_UP_PEL, 2.0, 0.5, '吸气', '自然呼吸'), (DP_DN, DS_DN_PEL, 1.0, 0.3, '呼气')])
+    Js = frames_to_J(fr, ds_fix)
+    ch = [chair3d(CX, seat_h=46, depth=40, half_w=24, facing=1), wall3d(CX - 43, h=150, half_w=50)]
+    cell = level_cell('chair-dip-straight', Js, tot, 'q34', ch, light2=True)
+    return levels_sheet('椅上臂屈伸：其他难度级', [
+        ('双腿伸直', cell, [(1, '双腿往前伸直，脚跟着地'), (2, '和椅上臂屈伸一样：沉肩，背贴着椅子边上下'),
+                       (3, '呼吸节奏照正文；"下放 3 秒"那一级吸气数满 3 秒')])], '椅上臂屈伸')
+
+
+# ---------- 派克俯卧撑第 4 级：脚抬高派克（双脚搭在椅子上） ----------
+PF_HANDS = ((60, 3, 24), (60, 3, -24))
+PF_FEET = ((-18, 50, 10), (-18, 50, -10))   # 脚背搭在椅面上
+PF_UP = dict(torso=-72, head=-12, thigh_ab=0, shin_ab=0, foot=-20, foot_out=0, uarm=-90, farm=-90)
+PF_DN = dict(PF_UP, torso=-80, head=-8)
+# 腿一直伸直：骨盆到脚的距离保持一条腿长（88），往下时骨盆沿弧线往手的方向走，头落在双手连线稍前方
+PF_UP_PEL = ('pelvis', (-18 + math.sqrt(88 ** 2 - 70 ** 2), 120, 0))
+PF_DN_PEL = ('pelvis', (-18 + math.sqrt(88 ** 2 - 53 ** 2), 103, 0))
+
+
+def pf_fix(q, anc):
+    J = body(q, anc)
+    J = arms_to(J, PF_HANDS[0], PF_HANDS[1])
+    J = ik(J, 'leg_r', PF_FEET[0], (0.2, 1, 0))
+    J = ik(J, 'leg_l', PF_FEET[1], (0.2, 1, 0))
+    for sd in ('_r', '_l'):
+        a = J['ankle' + sd]
+        J['toe' + sd] = (a[0] - 14, a[1] - 2, a[2])
+    return J
+
+
+def pike_pushup_levels():
+    fr, tot = timeline([(PF_UP, PF_UP_PEL, 2.0, 0.5, '吸气', '自然呼吸'), (PF_DN, PF_DN_PEL, 1.0, 0.3, '呼气')])
+    Js = frames_to_J(fr, pf_fix)
+    head = min(J['head'][1] for J in Js) - SEG['head']
+    if not 2 < head < 16:
+        raise SystemExit('脚抬高派克：头最低离地 %.1f，要接近地面（枕头）' % head)
+    ch = [chair3d(-4, seat_h=46, depth=40, half_w=24, facing=1), pillow3d(min(J['head'][0] for J in Js) + 2)]
+    cell = level_cell('pike-pushup-feet-up', Js, tot, 'top', ch, title2='俯视')
+    return levels_sheet('派克俯卧撑：其他难度级', [
+        ('脚抬高派克', cell, [(1, '双脚搭在椅子上，屁股抬高，身体更接近倒立'), (2, '和派克俯卧撑一样：头顶落向双手连线稍前方；第一次做时在头下面垫个枕头'),
+                        (3, '吸气，屈肘让头慢慢往下落约 2 秒 → 呼气，推回倒 V 约 1 秒')])], '派克俯卧撑')
+
+
 FIGS = {
     'pushup': ('俯卧撑', pushup),
     'pushup-ladder': ('俯卧撑难度阶梯', pushup_ladder),
@@ -735,4 +801,6 @@ FIGS = {
     'shoulder-tap': ('平板肩点', shoulder_tap),
     'db-shoulder-press': ('哑铃肩推', db_shoulder_press),
     'lateral-raise': ('侧平举', lateral_raise),
+    'chair-dip-straight': ('椅上臂屈伸：其他难度级', chair_dip_straight),
+    'pike-pushup-levels': ('派克俯卧撑：其他难度级', pike_pushup_levels),
 }
