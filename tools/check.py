@@ -1081,6 +1081,128 @@ def check_motion_cases():
         err("check.py", f"动作示意自检：「{what}」没有被报出来，核对失效了")
 
 
+def check_training():
+    """培训期（阶段 9）：规则、原句、呼吸练习、呼吸提示、掌握评估、要领卡（tools/training.py）。"""
+    import training
+    try:
+        plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        err("data/plans.json", f"读不了：{e}（先构建：python3 tpl.py build）")
+        return
+    for where, msg in training.check(load_products(), _read_product, plans_data=plans_data):
+        err(where, msg)
+
+
+def check_training_cases():
+    """培训期自检：故意改坏规则或成品正文的一处，training.check() 必须报出来。"""
+    import training
+    from build import BuildError
+    try:
+        base = training.load()
+    except BuildError as e:
+        err("培训期规则", str(e))
+        return
+    if base is None:
+        return
+    products = load_products()
+    plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
+
+    def row(st, table, **kw):
+        return next(r for r in st[table] if all(r.get(k) == v for k, v in kw.items()))
+
+    def param(st, name, fam=None):
+        return next(r for r in st["params"] if r["name"] == name and (fam is None or fam in r["products"]))
+
+    # 改规则表
+    def r_after_all(st):
+        row(st, "cue", when="after")["breathLead"] = "all"
+    def r_no_hold(st):
+        st["floor"] = [r for r in st["floor"] if r["who"] != "mode"]
+    def r_htn_products(st):
+        row(st, "floor", who="condition")["products"] = ["a18·bw"]
+    def r_repeat_zero(st):
+        param(st, "最多重复次数")["value"] = 0
+    def r_split_quote(st):
+        r = param(st, "课程最长分钟", "a18·bw")
+        r["value"] = 45
+    def r_drop_item(st):
+        st["items"] = [i for i in st["items"] if i["id"] != "breath"]
+    def r_extra_who(st):
+        st["who"].append(dict(st["who"][0], id="everyone"))
+    def r_hold_in_drill(st):
+        st["breathing"][0]["text"] += "吸满以后屏息 2 秒。"
+    def r_seconds(st):
+        st["breathing"][0]["inhale"] = 3
+    def r_count_repeats(st):
+        param(st, "重复周算进段末统计")["value"] = True
+    def r_optional_item(st):
+        st["items"][0]["must"] = False
+    def r_untrained_quiet(st):
+        row(st, "cue", when="untrained")["breathAfter"] = "quiet"
+    def r_who_twice(st):
+        next(r for r in st["who"] if r["id"] == "unfinished")["products"].append("a65·chair")
+    def r_symptom(st):
+        st["params"] = [r for r in st["params"] if r["name"] != "有不适的那一周"]
+    rule_cases = [("没有培训期的改成安静", r_untrained_quiet), ("unfinished 也登记 65 岁以上", r_who_twice),
+                  ("少了有不适的那一周", r_symptom),
+                  ("培训期之后改成全程", r_after_all), ("少了撑住类的下限", r_no_hold), ("高血压下限的成品写错", r_htn_products),
+                  ("最多重复改成 0", r_repeat_zero), ("拆分上限不在原句里", r_split_quote), ("删一项必做项", r_drop_item),
+                  ("规则 ID 多一个", r_extra_who), ("呼吸练习加屏息", r_hold_in_drill), ("吸气秒数和原文对不上", r_seconds),
+                  ("重复周算进段末统计", r_count_repeats), ("自查项改成不是必做", r_optional_item)]
+    texts = {}
+    def cached(n):
+        if n not in texts:
+            texts[n] = _read_product(n)
+        return texts[n]
+    before = set(training.check(products, cached, st=copy.deepcopy(base), plans_data=plans_data))
+    for what, fn in rule_cases:
+        st = copy.deepcopy(base)
+        try:
+            fn(st)
+        except StopIteration:
+            err("check.py", f"培训期自检「{what}」找不到要改的行，请更新自检")
+            continue
+        if not set(training.check(products, cached, st=st, plans_data=plans_data)) - before:
+            err("check.py", f"培训期自检：「{what}」没有被报出来，核对失效了")
+
+    # 改训练单数据：65 岁以上一行的呼吸节奏写了"憋气"（讲解时上屏）
+    pd = copy.deepcopy(plans_data)
+    r0 = next(r for r in pd["products"]["65岁以上-椅子辅助版"]["rows"] if r["export"]["ok"] and r.get("breathing"))
+    r0["breathing"] += "不憋气。"
+    if not set(training.check(products, cached, st=copy.deepcopy(base), plans_data=pd)) - before:
+        err("check.py", "培训期自检：「65 岁以上呼吸节奏写了憋气」没有被报出来，核对失效了")
+
+    # 改成品正文（只改要领卡、《培训期》一章）
+    for what, name, old, new in TRAINING_TEXT_CASES:
+        if old not in cached(name):
+            err("check.py", f"培训期自检「{what}」在「{name}」里找不到要改的原文，请更新自检")
+            continue
+        changed = cached(name).replace(old, new, 1)
+        rp = lambda n, name=name, changed=changed: changed if n == name else cached(n)
+        got = set(training.check(products, rp, st=copy.deepcopy(base), plans_data=plans_data)) - before
+        if not any(p[0] == name for p in got):
+            err("check.py", f"培训期自检：「{what}」没有被报出来，核对失效了")
+
+
+# 培训期自检改成品正文的几处：(说明, 成品, 原文, 改成)
+TRAINING_TEXT_CASES = [
+    ("删一个动作的要领卡", "18-39岁-纯徒手版", "| 超人式 | 趴着", "| 超人 | 趴着"),
+    ("多一行不进跟练的卡", "18-39岁-纯徒手版", "| 超人式 | 趴着", "| 死虫式 | 仰卧屈膝抬腿，手脚慢慢伸出去 | 腰始终贴紧地面 | 腰离开地面 | 腰始终贴紧地面 |\n| 超人式 | 趴着"),
+    ("发力不是原话", "18-39岁-纯徒手版", "| 先夹紧屁股 |", "| 腰背用力往上抬 |"),
+    ("要领卡太长", "18-39岁-纯徒手版", "| 撅屁股；塌腰 |", "| 撅屁股；塌腰；耸肩；手肘没在肩膀正下方；两只脚分得太开站不稳；头往下低去看地面；屁股往一边歪；撑的时候一直看手机分心；撑完一下子趴倒在地上 |"),
+    ("少一行难度级的做法", "18-39岁-纯徒手版", "| 俯卧撑 | 跪姿俯卧撑 |", "| 俯卧撑 | 跪姿俯卧撑（改名） |"),
+    ("起点级也写了一行做法", "18-39岁-纯徒手版", "| 俯卧撑 | 上斜俯卧撑 |", "| 俯卧撑 | 推墙俯卧撑 | 站立，双手撑墙，身体一条直线，胸口靠近墙再推回 |\n| 俯卧撑 | 上斜俯卧撑 |"),
+    ("要领卡加了原文没有的数字", "18-39岁-纯徒手版", "| 眼睛看地面；手和脚往两头伸长", "| 每次停 5 秒；眼睛看地面；手和脚往两头伸长"),
+    ("65 岁以上的卡写了憋气", "65岁以上-椅子辅助版", "| 往后一屁股坐下；膝盖往里扣 |", "| 憋气；往后一屁股坐下 |"),
+    ("13–17 岁的卡写了体重", "13-17岁-纯徒手版", "| 脚跟不离地、膝盖对着脚尖；", "| 体重压在脚跟、膝盖对着脚尖；"),
+    ("呼吸练习原文改了次数", "40-64岁-居家版", "中间不停住，做 6 次。", "中间不停住，做 8 次。"),
+    ("自查项原文改了", "65岁以上-椅子辅助版", "| 这一周练了 2 次以上 |", "| 这一周练过 |"),
+    ("起始期成品少了《培训期》一章", "18-39岁-健身房版", "## 培训期：第 1 周怎么练", "## 第 1 周怎么练"),
+    ("稳定期成品出现《培训期》一章", "18-39岁-纯徒手版（稳定期）", "## 使用说明", "## 培训期：第 1 周怎么练\n\n## 使用说明"),
+    ("稳定期的要领卡和起始期不一样", "13-17岁-纯徒手版（稳定期）", "| 膝盖往里扣；脚跟离地；蹲得太浅 |", "| 膝盖往里扣 |"),
+]
+
+
 def check_intake():
     """入口问卷：每个年龄段的筛查项都能从对应成品里摘出来。"""
     import intake
@@ -1112,6 +1234,8 @@ def main():
     check_goals_cases()
     check_motions()
     check_motion_cases()
+    check_training()
+    check_training_cases()
     check_food_guides()
     check_fresh()
     check_intake()

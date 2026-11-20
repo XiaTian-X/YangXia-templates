@@ -2,6 +2,7 @@ head
 safety
 usage
 prep
+training
 schedule
 walk
 mind

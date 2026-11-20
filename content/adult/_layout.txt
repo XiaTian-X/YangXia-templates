@@ -3,6 +3,7 @@ safety
 usage
 prep
 gear
+training
 schedule
 walk
 mind
