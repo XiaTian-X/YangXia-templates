@@ -739,6 +739,119 @@ def towel_curl():
                  note="有高血压的人跳过这个动作——用力对抗时容易憋气、血压升高。手肘疼：腿压得轻一点；还疼今天不做。")
 
 
+
+# =====================================================================
+# 补图（动作库扩充）：桌下反向划船的另外两级，分级小图（figures/levels.py）
+# 文字来自 content/adult/moves.{bw,home}.md"难度调节"。
+# =====================================================================
+from levels import level_cell, levels_sheet   # noqa: E402
+
+# 膝盖弯曲、脚踩地：脚不动，小腿接近竖直，肩、髋、膝一条直线（身体绕着脚转）
+TRB_ANK = ('ankle_r', (TR_ANK[1][0] - 38, 4, 11))
+TRB_SHIN = -104
+HEAD_GAP = 8.5                # 挂着时头离地（正文：悬着时松手后脑勺会砸地，所以头不着地）；头圈描边和地面线宽约占 5.7，画面上再留一道缝
+
+
+def _solved(dist_of, a, target, what):
+    """二分求出的身体角度要真的达到目标距离，不能停在区间边上。"""
+    if abs(dist_of(a) - target) > 1:
+        raise SystemExit('桌下划船%s：身体角度求不到肩离握点 %.0f（停在 %.1f°，距离 %.1f）' % (what, target, a, dist_of(a)))
+    return a
+
+
+def _alpha_for_head(make, anc, gap):
+    """身体角度：让头离地正好 gap（二分）。"""
+    lo, hi = -45.0, 60.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        J = body(make(m), anc)
+        if J['head'][1] - SEG['head'] < gap:
+            lo = m
+        else:
+            hi = m
+    return hi
+
+
+def trb_body(alpha):
+    return dict(torso=180 - alpha, head=-8, thigh=-alpha, shin=TRB_SHIN, thigh_ab=3, shin_ab=0, foot=0, foot_out=0)
+
+
+def _trb_alpha_for(dist):
+    lo, hi = -45.0, 60.0          # 开始时肩比膝低（头低、身体斜着），所以角度可以是负的
+    for _ in range(30):
+        m = (lo + hi) / 2
+        if _len(_sub(body(trb_body(m), TRB_ANK)['sh_r'], TR_G)) > dist:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+_trb_dist = lambda a: _len(_sub(body(trb_body(a), TRB_ANK)['sh_r'], TR_G))
+# 起始：手臂尽量伸直，但头不能着地（屈膝后身体头低脚高，手臂完全伸直头会碰地，所以手臂略弯）
+TRB_A0 = max(_trb_alpha_for(59.4), _alpha_for_head(trb_body, TRB_ANK, HEAD_GAP))
+TRB_A1 = _solved(_trb_dist, _trb_alpha_for(25), 25, '膝盖弯曲')
+
+
+def _trb_fix(q, anc):
+    return _tr_arms(body(q, anc))
+
+
+TRF_ANK = ('ankle_r', (95, 50, 11))         # 脚跟搭在椅面上（椅面高 46）
+TRF_CHAIR_FRONT = 95 - 8                     # 椅面从前沿往 +x 伸 40：脚跟落在座面上
+
+
+def _trf_alpha_for(dist):
+    lo, hi = -20.0, 40.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        if _len(_sub(body(straight_body(m), TRF_ANK)['sh_r'], TR_G)) > dist:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+# 脚垫高以后，手臂完全伸直时头会碰到地：起始姿势留出头离地（手臂接近伸直），宁可少下一点
+TRF_A0 = max(_trf_alpha_for(59.4), _alpha_for_head(straight_body, TRF_ANK, HEAD_GAP))
+TRF_A1 = _solved(lambda a: _len(_sub(body(straight_body(a), TRF_ANK)['sh_r'], TR_G)), _trf_alpha_for(25), 25, '脚搭椅子')
+
+
+TR_BREATH = '呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒'
+
+
+def table_row_levels():
+    keys = lambda a0, a1, anc: [(straight_body(a0), anc, 1.0, 0.5, '呼气'), (dict(straight_body(a1), head=-14), anc, 2.0, 1.0, '吸气', '把气呼完')]
+    fr, tot = timeline([(trb_body(TRB_A0), TRB_ANK, 1.0, 0.5, '呼气'), (dict(trb_body(TRB_A1), head=-14), TRB_ANK, 2.0, 1.0, '吸气', '把气呼完')])
+    Jb = frames_to_J(fr, _trb_fix)
+    bent = level_cell('table-row-bent', Jb, tot, 'top', [TR_TABLE], title2='俯视（桌面当作透明）')
+    fr, tot = timeline(keys(TRF_A0, TRF_A1, TRF_ANK))
+    chair = chair3d(TRF_CHAIR_FRONT, seat_h=46, depth=40, half_w=24, facing=-1)
+    for J in frames_to_J(fr, _tr_fix):
+        a = J['ankle_r']
+        if not (TRF_CHAIR_FRONT + 2 < a[0] < TRF_CHAIR_FRONT + 38 and 0 <= a[1] - 46 < 8):
+            raise SystemExit('桌下划船脚搭椅子：脚跟要落在座面上，现在在 (%.1f, %.1f)' % (a[0], a[1]))
+    Jf = frames_to_J(fr, _tr_fix)
+    for name, Js in (('膝盖弯曲', Jb), ('脚搭椅子', Jf)):
+        low = min(J['head'][1] - SEG['head'] for J in Js)
+        if low < HEAD_GAP - 0.5:
+            raise SystemExit('桌下划船%s：挂着时头离地只有 %.1f，头不能着地' % (name, low))
+        for sd in ('r', 'l'):
+            off_grip = max(_len(_sub(J['wr_' + sd], _tr_grip(sd))) for J in Js)
+            if off_grip > 1.5:
+                raise SystemExit('桌下划船%s：手离开了桌沿（最远 %.1f）' % (name, off_grip))
+        top = max(Js, key=lambda J: J['chest'][1])
+        t = _sub(top['chest'], top['pelvis'])
+        tilt = abs(math.degrees(math.atan2(t[1], -t[0])))
+        if tilt > 15 or top['chest'][0] > TR_EDGE + 6:
+            raise SystemExit('桌下划船%s：拉到最高时身体要接近水平、胸口在桌沿下方（倾斜 %.0f°，胸口 x %.0f，桌沿 %.0f）' % (name, tilt, top['chest'][0], TR_EDGE))
+    feet = level_cell('table-row-feet-up', Jf, tot, 'top', [TR_TABLE, chair], title2='俯视（桌面当作透明）')
+    return levels_sheet('桌下反向划船：其他难度级', [
+        ('膝盖弯曲、脚踩地（最简单）', bent, [(1, '膝盖弯曲，双脚踩在地上'), (2, '肩、髋、膝保持一条直线，别塌屁股'), (3, TR_BREATH)]),
+        ('脚搭在椅子上（最难）', feet, [(4, '双脚搭在另一把椅子上，身体从头到脚跟一条直线'), (5, '和双腿伸直时一样：先夹背，再把胸拉向桌沿'),
+                                (6, TR_BREATH)])], '桌下反向划船')
+
+
 FIGS = {
     "table-row": ("桌下反向划船", table_row),
     "door-row": ("门框划船", door_row),
@@ -749,4 +862,5 @@ FIGS = {
     "reverse-snow-angel": ("反向雪天使", reverse_snow_angel),
     "db-curl": ("哑铃弯举", db_curl),
     "towel-curl": ("毛巾自阻弯举", towel_curl),
+    "table-row-levels": ("桌下反向划船：其他难度级", table_row_levels),
 }

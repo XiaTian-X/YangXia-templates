@@ -61,7 +61,7 @@ def props(segs_list, view, X0, GY, s=1.0, col=PROP, w=3):
     return ''.join(prop3d(sg, view, X0, GY, s, col=col, w=w) for sg in segs_list)
 
 
-def level_cell(name, Js, tot, view2, segs=(), segs2=None, moving=None, s=0.7, light2=False, title2='斜前方'):
+def level_cell(name, Js, tot, view2, segs=(), segs2=None, moving=None, s=0.7, light1=False, light2=False, title1='侧面', title2='斜前方'):
     """一格。segs：固定道具（3D 线段组列表）；moving(J) -> [(3D 点a, 3D 点b, 颜色, 线宽)]：跟着人动的道具。
     Js 要带呼吸（timeline 关键帧写了呼吸），侧面画呼吸标签，跟练靠它对节拍。"""
     if not getattr(Js, 'breath', None):
@@ -70,7 +70,7 @@ def level_cell(name, Js, tot, view2, segs=(), segs2=None, moving=None, s=0.7, li
     mv = _moving_segs(Js, moving)
     fs, fs2 = _flat(segs) + mv, _flat(segs2) + mv
     X1 = cx_for(Js, 'side', 106, GC, s, fs)
-    side = [floor('side', 14, 204, GC), props(segs, 'side', X1, GC, s), animate(Js, tot, 'side', X1, GC, s, breath_at=(14, 38))]
+    side = [floor('side', 14, 204, GC), props(segs, 'side', X1, GC, s, col=PROP_LIGHT if light1 else PROP), animate(Js, tot, 'side', X1, GC, s, breath_at=(14, 38))]
     if moving:
         side.append(animate_prop(Js, tot, 'side', X1, GC, moving, s))
     inside(name, Js, 'side', X1, GC, s, (10, HALF - 2, 38, 212), fs)
@@ -85,21 +85,26 @@ def level_cell(name, Js, tot, view2, segs=(), segs2=None, moving=None, s=0.7, li
         inside(name, Js, 'top', X2, G2, s, (HALF + 4, 410, 38, 212), fs2)
     else:
         X2 = cx_for(Js, view2, 314, GC, s, fs2)
-        o.append(floor(view2, HALF + 4, 404, GC, X0=X2, s=s))
-        o.append(props(segs2, view2, X2, GC, s, col=PROP_LIGHT if light2 else PROP))
-        o.append(animate(Js, tot, view2, X2, GC, s))
+        G2 = GC - max(0, _bbox(Js, view2, X2, GC, s, fs2)[3] - 212)     # 斜着看时近处的脚、椅腿比地面线低：整体上移
+        o.append(floor(view2, HALF + 4, 404, G2, X0=X2, s=s))
+        o.append(props(segs2, view2, X2, G2, s, col=PROP_LIGHT if light2 else PROP))
+        o.append(animate(Js, tot, view2, X2, G2, s))
         if moving:
-            o.append(animate_prop(Js, tot, view2, X2, GC, moving, s))
-        inside(name, Js, view2, X2, GC, s, (HALF + 4, 410, 38, 212), fs2)
+            o.append(animate_prop(Js, tot, view2, X2, G2, moving, s))
+        inside(name, Js, view2, X2, G2, s, (HALF + 4, 410, 38, 212), fs2)
     o.append('<line x1="%d" y1="44" x2="%d" y2="214" stroke="#e5e7eb" stroke-width="1"/>' % (HALF, HALF))
-    o.append(small(106, 220, '侧面', anchor='middle') + small(314, 220, title2, anchor='middle'))
+    o.append(small(106, 220, title1, anchor='middle') + small(314, 220, title2, anchor='middle'))
     o.append(play_badge(358, 26))
     return ''.join(o)
 
 
-def levels_sheet(title, cells, base_title, sub='其他难度级'):
-    """cells = [(格子标题, level_cell 的结果, [(编号, 要点)])]。图下写明其余做法见哪张图。"""
-    return collection(title, cells, note='其余做法、要点和常见错误见《%s》那张图；从哪一级开始、用到哪一级，以正文为准。' % base_title, sub=sub)
+def levels_sheet(title, cells, base_title, sub=None):
+    """cells = [(格子标题, level_cell 的结果, [(编号, 要点)])]。图下写明其余做法见哪张图。一格时图宽 420，两格以上每行两格。"""
+    cols = min(len(cells), 2)
+    if sub is None and not title.endswith('其他难度级'):
+        sub = '其他难度级'
+    return collection(title, cells, W=420 * cols, cols=cols, sub=sub,
+                      note='其余做法、要点和常见错误见《%s》那张图；从哪一级开始、用到哪一级，以正文为准。' % base_title)
 
 
 def demo_svg(prop_in_side=True, breath=True):
