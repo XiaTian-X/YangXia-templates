@@ -478,11 +478,11 @@ def check(products, read_product, st=None):
         for c in [c for c in st["cardio"] if fam in c["products"]]:
             for nm in {"起始": [bp["文件名"]], "稳定": [name]}.get(c.get("phase"), [name, bp["文件名"]]):
                 out += [(nm, m) for m in _in_text(c["quotes"], read_product(nm), c["where"])]
-        # 稳定期成品：照起始期正文走——起始期成品的每一章（除了"下一轮的方向"）都要原样在里面
+        # 稳定期成品：照起始期正文走——起始期成品的每一章（除了"下一轮的方向"和只在起始期的《培训期》）都要原样在里面
         base_secs = {t: (i, e) for lv, t, i, e in plans.sections(read_product(bp["文件名"])) if lv == 2}
         stab_secs = {t for lv, t, i, e in plans.sections(text) if lv == 2}
         for t in base_secs:
-            if t.startswith("下一轮的方向") or t.startswith("附：依据版本"):
+            if t.startswith("下一轮的方向") or t.startswith("附：依据版本") or t.startswith("培训期"):
                 continue
             if t not in stab_secs:
                 out.append((name, f"稳定期成品要照起始期正文走，少了起始期的《{t}》一章"))

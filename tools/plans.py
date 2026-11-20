@@ -981,6 +981,14 @@ def check_product(p, text, rows, ladders, segs, conditions, index, groups, rules
         quotes += [q["text"] for r in (rules or {}).get("progress", []) + (rules or {}).get("slowdown", [])
                    if code in r["products"] for q in r["quotes"]]
         quotes += [q["text"] for lv in ladders if code in lv["products"] or code in lv["later"] for q in lv["quotes"]]
+        import training
+        try:
+            tst = training.load()
+        except BuildError:
+            tst = None                    # 规则表写错由 training.check 报
+        if tst:
+            quotes += [q["text"] for r in tst["who"] + tst["params"] + tst["cue"] + tst["floor"] if code in r["products"] for q in r["quotes"]]
+            quotes += [r["text"] for r in tst["breathing"] + tst["items"] if code in r["products"]]
         problems += check_coverage(code, text, quotes, registry, where)
     return problems
 
@@ -1168,7 +1176,7 @@ def derive_gym(text, index, groups, where):
 
 # ---------- 漏转：处方句要么被训练单引用，要么登记"不影响训练单" ----------
 
-COVER_CHAPTERS = ("安全须知", "训练框架", "动作库", "每周打卡", "下一轮的方向")
+COVER_CHAPTERS = ("安全须知", "训练框架", "动作库", "每周打卡", "下一轮的方向", "培训期")   # 培训期：阶段 9 的新章，原句由 rules/培训期.md 引用
 # 处方句：数字 + 组次秒轮，或者成品写安全限制、取舍、进阶时用的说法
 RX_SENTENCE = re.compile(r"\d+(?:\s*[–-]\s*\d+)?\s*(?:组|次|秒|轮)|不做|换成|砍|轮换|先别|别做|不要做|不要练|不练|别练|跳过|停做|留到下一轮|这一轮(?:都)?不用|升一级|背包|负重")
 # 写着组数、周次的句子必须逐句登记，不能靠"行首：标签"整类放行
@@ -1736,6 +1744,13 @@ def data_json(products, version, read_product=None):
             out[sp["文件名"]] = entry
     for name, entry in out.items():
         entry.setdefault("phase", "起始")
+    # 阶段 9：每份训练成品的《跟练要领卡》（从成品正文读，问题由 check.py 报）
+    import training
+    if read_product is not None:
+        for name, entry in out.items():
+            cues = training.cues_for(read_product(name), entry, index)
+            if cues:
+                entry["cues"] = cues
     plans = {"format": "yangxia.plans/1", "version": version, "products": out}
     rjson = {
         "format": "yangxia.rules/1", "version": version,
@@ -1752,6 +1767,10 @@ def data_json(products, version, read_product=None):
     rjson.update(goals.data(set(goal_families(products))))
     import motions
     rjson.update(motions.rules_data())
+    tr = training.data(products)
+    if tr:
+        rjson["training"], rjson["breathCue"] = tr["training"], tr["breathCue"]
+        rjson["assess"]["mastery"] = tr["mastery"]
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"
     return {"plans.json": dump(plans), "rules.json": dump(rjson)}
 
