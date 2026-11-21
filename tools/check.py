@@ -1174,6 +1174,13 @@ def check_training_cases():
     if not set(training.check(products, cached, st=copy.deepcopy(base), plans_data=pd)) - before:
         err("check.py", "培训期自检：「65 岁以上呼吸节奏写了憋气」没有被报出来，核对失效了")
 
+    # 改 manifest：65 岁以上一个动作自己的呼吸节奏写了"憋气"（按器材选一个、换了动作 ID 的级用这一条）
+    mf = json.loads((DIST / "manifest.json").read_text(encoding="utf-8"))
+    u0 = next(u for e in mf["exercises"] for u in e["used_in"] if u["product"] == "65岁以上-椅子辅助版" and u.get("breathing"))
+    u0["breathing"] += "不憋气。"
+    if not set(training.check(products, cached, st=copy.deepcopy(base), plans_data=plans_data, manifest=mf)) - before:
+        err("check.py", "培训期自检：「65 岁以上动作自己的呼吸节奏写了憋气」没有被报出来，核对失效了")
+
     # 改成品正文（只改要领卡、《培训期》一章）
     for what, name, old, new in TRAINING_TEXT_CASES:
         if old not in cached(name):
