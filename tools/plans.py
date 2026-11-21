@@ -1748,7 +1748,8 @@ def data_json(products, version, read_product=None):
     import training
     if read_product is not None:
         for name, entry in out.items():
-            cues = training.cues_for(read_product(name), entry, index)
+            # 稳定期成品的卡按同一家族起始期成品的训练单读（进跟练的动作、同一 ID 的几级都按起始期算）
+            cues = training.cues_for(read_product(name), out.get(entry.get("base"), entry), index)
             if cues:
                 entry["cues"] = cues
     plans = {"format": "yangxia.plans/1", "version": version, "products": out}

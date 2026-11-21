@@ -1109,8 +1109,8 @@
       "a13·bw"
      ],
      "must": true,
-     "text": "这一周排的每个动作都跟着讲解练过一遍",
-     "note": "设计值 MASTERY_ITEMS：按这一段的段型排的训练日（标准段、减量段不一样），每个进跟练的动作都跟着讲解练过"
+     "text": "这一周排的跟练课程都练过，课程里每个动作都听过讲解",
+     "note": "设计值 MASTERY_ITEMS：按这一段的段型排的训练日；不在跟练课程里的动作、当天照成品去掉的不算没练"
     },
     {
      "id": "covered",
@@ -5457,7 +5457,24 @@
      "a40·home",
      "a18·gym",
      "a40·gym",
-     "a13·bw",
+     "a13·bw"
+    ],
+    "quotes": [
+     {
+      "section": "培训期给谁",
+      "text": "稳定期的每一周"
+     },
+     {
+      "section": "培训期给谁",
+      "text": "第 1 周排的训练日都没有跟练课程的一段"
+     }
+    ],
+    "note": "设计值 TRAINING_WHO、TRAINING_COURSE_DAYS：稳定期的段（包括直接从稳定期开始的那一段）；第 1 周排的训练日都没有跟练课程的一段（健身房减量段）；6–12 岁；不在这张表里的成品（上级方案第十节第 6 条 A）；这一段开始时档案还没有培训期这一项的旧档案（上级方案第十节第 2 条\"已经在练的人默认不补\"）。什么时候判定见参数\"判定时机\""
+   },
+   {
+    "id": "none",
+    "result": "none",
+    "products": [
      "a65·chair"
     ],
     "quotes": [
@@ -5466,7 +5483,7 @@
       "text": "稳定期的每一周"
      }
     ],
-    "note": "稳定期的段（包括直接从稳定期开始的那一段）；一段已经开始了（不补、不撤）；6–12 岁；不在这张表里的成品（上级方案第十节第 6 条 A）；这一段开始时档案还没有培训期这一项的旧档案（上级方案第十节第 2 条\"已经在练的人默认不补\"）"
+    "note": "同上（65 岁以上每一天都有跟练课程）"
    },
    {
     "id": "firstInFamily",
@@ -5551,7 +5568,7 @@
       "text": "上一次培训期没掌握"
      }
     ],
-    "note": "设计值 TRAINING_WHO：这个家族最近一次培训期最后一份掌握评估的结论不是\"掌握\"（没做完、没做评估就断了，或者用完次数还没掌握），又新开一段起始期；从来没有过培训期的不算"
+    "note": "设计值 TRAINING_WHO：这个家族最近一次培训期不是\"掌握了、进了第 2 周\"结束的（没练完、没做评估就断了；掌握了但还没进第 2 周就断了；用完次数进的第 2 周），又新开一段起始期；从来没有过培训期的不算"
    },
    {
     "id": "choose",
@@ -5598,6 +5615,9 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
+    "chooseDefault": "none",
+    "plainDay": "plain",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -5626,7 +5646,7 @@
       "course",
       "stretch"
      ],
-     "outside": "lastPart",
+     "outside": "inOrder",
      "cut": "asWritten",
      "breathingEachPart": true,
      "count": "sameDayOnce",
@@ -5658,6 +5678,9 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
+    "chooseDefault": "none",
+    "plainDay": "plain",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -5686,7 +5709,7 @@
       "course",
       "stretch"
      ],
-     "outside": "lastPart",
+     "outside": "inOrder",
      "cut": "asWritten",
      "breathingEachPart": true,
      "count": "sameDayOnce",
@@ -5718,6 +5741,9 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
+    "chooseDefault": "none",
+    "plainDay": "plain",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -5746,7 +5772,7 @@
       "course",
       "stretch"
      ],
-     "outside": "lastPart",
+     "outside": "inOrder",
      "cut": "asWritten",
      "breathingEachPart": true,
      "count": "sameDayOnce",
@@ -5778,6 +5804,9 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
+    "chooseDefault": "none",
+    "plainDay": "plain",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -5806,7 +5835,7 @@
       "course",
       "stretch"
      ],
-     "outside": "lastPart",
+     "outside": "inOrder",
      "cut": "asWritten",
      "breathingEachPart": true,
      "count": "sameDayOnce",
@@ -5838,6 +5867,9 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
+    "chooseDefault": "none",
+    "plainDay": "plain",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -5866,7 +5898,7 @@
       "course",
       "stretch"
      ],
-     "outside": "lastPart",
+     "outside": "inOrder",
      "cut": "asWritten",
      "breathingEachPart": true,
      "count": "sameDayOnce",
@@ -5898,6 +5930,9 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
+    "chooseDefault": "none",
+    "plainDay": "plain",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -5926,7 +5961,7 @@
       "course",
       "stretch"
      ],
-     "outside": "lastPart",
+     "outside": "inOrder",
      "cut": "asWritten",
      "breathingEachPart": true,
      "count": "sameDayOnce",
@@ -5958,6 +5993,9 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
+    "chooseDefault": "none",
+    "plainDay": "plain",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -5985,6 +6023,7 @@
       "course",
       "stretch"
      ],
+     "outside": "inOrder",
      "cut": "asWritten",
      "breathingEachPart": true,
      "count": "sameDayOnce",
@@ -6016,6 +6055,7 @@
      "charsPerSecond": 4
     },
     "week": 1,
+    "decideAt": "segmentStart",
     "maxRepeats": 2,
     "missingAssessment": "notMastered",
     "repeatWeek": "week1",
@@ -6038,7 +6078,7 @@
      "maxMinutes": 18,
      "scope": "training",
      "at": "betweenItems",
-     "outside": "lastPart",
+     "outside": "inOrder",
      "cut": "asWritten",
      "eachPart": [
       "warmup",
@@ -6094,6 +6134,67 @@
      }
     ],
     "note": "同上"
+   },
+   {
+    "name": "判定时机",
+    "value": "一段开始之前",
+    "products": [
+     "a18·bw",
+     "a40·bw",
+     "a18·home",
+     "a40·home",
+     "a18·gym",
+     "a40·gym",
+     "a13·bw",
+     "a65·chair"
+    ],
+    "quotes": [
+     {
+      "section": "培训期给谁",
+      "text": "一段开始以后不补、不撤"
+     }
+    ],
+    "note": "设计值 TRAINING_WHO：只在一段开始之前判定一次，结果记进这一段，之后不再判定"
+   },
+   {
+    "name": "没问没记",
+    "value": "按不要",
+    "products": [
+     "a18·bw",
+     "a40·bw",
+     "a18·home",
+     "a40·home",
+     "a18·gym",
+     "a40·gym",
+     "a13·bw"
+    ],
+    "quotes": [
+     {
+      "section": "培训期给谁",
+      "text": "没问、没选的按不要"
+     }
+    ],
+    "note": "设计值 TRAINING_CHOOSE"
+   },
+   {
+    "name": "没有课程的日子",
+    "value": "不做呼吸练习和讲解",
+    "products": [
+     "a18·bw",
+     "a40·bw",
+     "a18·home",
+     "a40·home",
+     "a18·gym",
+     "a40·gym",
+     "a13·bw"
+    ],
+    "quotes": [
+     {
+      "section": "培训期每次训练怎么练",
+      "text": "没有跟练课程的日子（这一天的动作都照成品做），照第五章练，不做呼吸练习和讲解"
+     }
+    ],
+    "note": "设计值 TRAINING_COURSE_DAYS"
    },
    {
     "name": "最多重复次数",
@@ -6443,7 +6544,7 @@
    },
    {
     "name": "拆分·不在课程里的",
-    "value": "放在最后一部分",
+    "value": "照原来的顺序",
     "products": [
      "a18·bw",
      "a40·bw",
@@ -6455,21 +6556,35 @@
     "quotes": [
      {
       "section": "培训期的课太长怎么拆",
-      "text": "不在课程里的有氧只做一次，放在最后一部分"
+      "text": "不在课程里的（有氧、照成品做的动作）只做一次，照成品原来的顺序，放进它前后动作所在的那一部分"
      }
     ],
     "note": "设计值 TRAINING_SPLIT_RULES"
    },
    {
     "name": "拆分·不在课程里的",
-    "value": "放在最后一部分",
+    "value": "照原来的顺序",
+    "products": [
+     "a13·bw"
+    ],
+    "quotes": [
+     {
+      "section": "培训期的课太长怎么拆",
+      "text": "不在课程里的（跳跃组、照成品做的动作）只做一次，照成品原来的顺序，放进它前后动作所在的那一部分"
+     }
+    ],
+    "note": "设计值 TRAINING_SPLIT_RULES：跳跃组放第一部分开头"
+   },
+   {
+    "name": "拆分·不在课程里的",
+    "value": "照原来的顺序",
     "products": [
      "a65·chair"
     ],
     "quotes": [
      {
       "section": "培训期的课太长怎么拆",
-      "text": "不在课程里的平衡动作只做一次，放在最后一部分"
+      "text": "不在课程里的平衡动作只做一次，照成品原来的顺序排在力量后面，放在最后一部分"
      }
     ],
     "note": "设计值 TRAINING_SPLIT_RULES"
@@ -6493,7 +6608,7 @@
      },
      {
       "section": "培训期的课太长怎么拆",
-      "text": "时间不够先砍\"照第五章，还是你当天定"
+      "text": "要不要砍动作照第五章，还是你当天定"
      }
     ],
     "note": "设计值 TRAINING_SPLIT_RULES"
