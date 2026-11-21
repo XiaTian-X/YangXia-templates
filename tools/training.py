@@ -45,6 +45,9 @@ ALL_FAMS = ("firstInFamily", "none")       # 其余两条（unfinished、choose�
 AFTER_MAX = {"next": 2, "keep": ["breathing", "cue", "explain"], "assess": False}
 PARAMS = {
     "培训周": ("week", "int", None),
+    "判定时机": ("decideAt", "enum", {"一段开始之前": "segmentStart"}),
+    "没问没记": ("chooseDefault", "enum", {"按不要": "none"}),
+    "没有课程的日子": ("plainDay", "enum", {"不做呼吸练习和讲解": "plain"}),
     "最多重复次数": ("maxRepeats", "int", None),
     "没做评估": ("missingAssessment", "enum", {"没掌握": "notMastered"}),
     "重复周照": ("repeatWeek", "enum", {"第 1 周": "week1"}),
@@ -60,7 +63,7 @@ PARAMS = {
     "拆分·每部分": ("split.eachPart", "enum", {"热身、课程、拉伸": ["warmup", "course", "stretch"],
                                            "热身、课程、整理": ["warmup", "course", "cooldown"]}),
     "拆分·每部分呼吸练习": ("split.breathingEachPart", "bool", None),
-    "拆分·不在课程里的": ("split.outside", "enum", {"放在最后一部分": "lastPart"}),
+    "拆分·不在课程里的": ("split.outside", "enum", {"照原来的顺序": "inOrder"}),
     "拆分·超时先砍": ("split.cut", "enum", {"照常由本人定": "asWritten"}),
     "拆分·几部分算几次": ("split.count", "enum", {"同一天算一次": "sameDayOnce"}),
     "拆分·隔天": ("split.acrossDays", "bool", None),
@@ -71,7 +74,7 @@ PARAMS = {
     "掌握评估·练习记录": ("mastery.feel", "text", None),
     "掌握评估·家人在场": ("mastery.companion", "bool", None),
 }
-OPTIONAL = {"专项热身", "掌握评估·家人在场", "拆分·轮换", "拆分·不在课程里的"}
+OPTIONAL = {"专项热身", "掌握评估·家人在场", "拆分·轮换", "没问没记", "没有课程的日子"}
 MUST_VALUE = {"重复周算进段末统计": False, "拆分·隔天": False, "拆分·每部分呼吸练习": True}
 WHEN = {"培训期": "training", "培训期之后": "after", "没有培训期": "untrained"}
 WANT_CUE = {"training": ("all", "pluck"), "after": (2, "quiet"), "untrained": (2, "pluck")}
@@ -81,7 +84,9 @@ FLOOR_WHO = {"65 岁以上": "age", "高血压": "condition", "撑住类": "mode
 FLOOR_SCOPE = {"整节课": "course", "这个动作": "item"}
 ITEMS = ("covered", "breath", "form", "force")
 # 要领卡里写的数字（秒、次、组、kg、cm、°）要在这个动作的条目里找得到：不加原文没有的要求
-CARD_NUM = re.compile(r"\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:秒|次|组|kg|cm|°)")
+CARD_NUM = re.compile(r"\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:秒|次|组|分钟|kg|cm|ml|L|步|°|%)")
+# 要领卡不写节奏的秒数（停几秒、下放几秒）：节奏由讲解先念的呼吸节奏原文给，只改节奏的级、循环里的行节奏不一样
+CARD_TEMPO = re.compile(r"(?:\d+(?:\.\d+)?|半)\s*秒")
 
 
 def _split(cell):
@@ -379,9 +384,10 @@ def _chapter(text):
         return None
 
 
-def check_cards(name, age, text, entry, index, rl):
+def check_cards(name, age, text, entry, index, rl, own_breathing=None):
     """一份成品的要领卡：每个进跟练的动作都有、没有多的、长度、发力是原话、上屏红线、呼吸节奏上屏红线。"""
     import plans
+    own_breathing = own_breathing or {}
     out = []
     cards, probs = read_cues(text, entry, index)
     out += probs
@@ -423,6 +429,10 @@ def check_cards(name, age, text, entry, index, rl):
                     out.append(f"《{CUE_SECTION}》「{label}」写了「{m}」，这个动作的条目里没有（要领卡不加原文没有的要求）")
         for h in ("做法", "要点", "常见错误"):
             nums_ok(f"{nm}」的「{h}", c[CUE_KEYS[h]])
+        for h in ("做法", "发力"):          # 要点、常见错误里的秒数是安全检查（如"挂上去 5–10 秒"），不是节奏
+            k = CUE_KEYS[h]
+            if CARD_TEMPO.search(c[k]):
+                out.append(f"《{CUE_SECTION}》「{nm}」的{h}写了「{CARD_TEMPO.search(c[k]).group(0)}」：要领卡不写节奏的秒数（节奏照呼吸节奏原文，只改节奏的级、循环里不一样）")
         for lv in c.get("levels", []):
             if "from" in lv:
                 continue
@@ -431,15 +441,22 @@ def check_cards(name, age, text, entry, index, rl):
             for w in _onscreen(rl, age, lv["how"]):
                 out.append(f"《{CUE_SECTION}》难度级「{nm}·{lv['name']}」有上屏红线词「{w}」")
             nums_ok(f"{nm}·{lv['name']}」的「做法", lv["how"])
-    # 讲解的"呼吸"念的是呼吸节奏原文：进跟练的行和动作在这份成品里的呼吸节奏都要过上屏红线
+            if CARD_TEMPO.search(lv["how"]):
+                out.append(f"《{CUE_SECTION}》难度级「{nm}·{lv['name']}」的做法写了「{CARD_TEMPO.search(lv['how']).group(0)}」：要领卡不写节奏的秒数")
+    # 讲解的"呼吸"念的是呼吸节奏原文：进跟练的行、进跟练的动作在这份成品里自己的呼吸节奏都要过上屏红线
+    # （主仓库按器材选一个的逐组训练、难度级换了动作 ID 的，用动作自己的那一条）
     for r in entry["rows"]:
         if r["export"]["ok"] and r.get("breathing"):
             for w in _onscreen(rl, age, r["breathing"]):
                 out.append(f"{'/'.join(r['moves'])} 的呼吸节奏有上屏红线词「{w}」（讲解时会上屏）")
+    for eid in sorted(ids):
+        for u in own_breathing.get(eid, []):
+            for w in _onscreen(rl, age, u):
+                out.append(f"「{short.get(eid, eid)}」的呼吸节奏有上屏红线词「{w}」（讲解时会上屏）")
     return out
 
 
-def check(products, read_product, st=None, plans_data=None, index=None):
+def check(products, read_product, st=None, plans_data=None, index=None, manifest=None):
     """返回 [(文件, 说明)]。st、plans_data 给了就用（自检时传改坏的）。"""
     import json
     import exercises
@@ -460,6 +477,8 @@ def check(products, read_product, st=None, plans_data=None, index=None):
             official |= {r["ID"].strip("`") for r in rs}
     if plans_data is None:
         plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
+    if manifest is None and (DIST / "manifest.json").exists():
+        manifest = json.loads((DIST / "manifest.json").read_text(encoding="utf-8"))
     index = index or exercises.load()
     rl = redlines.load()
     fams = families(st)
@@ -622,7 +641,10 @@ def check(products, read_product, st=None, plans_data=None, index=None):
                 continue
             # 稳定期成品的卡照起始期成品核（进跟练的动作按起始期的训练单算）
             ent = entries[bp0["文件名"]] if bp0 and bp0["文件名"] in entries else entries[p["文件名"]]
-            for m in check_cards(p["文件名"], p["年龄段"], text_of(p), ent, index, rl):
+            own = {}
+            for e in (manifest or {}).get("exercises", []):
+                own[e["id"]] = [u["breathing"] for u in e.get("used_in", []) if u.get("product") == p["文件名"] and u.get("breathing")]
+            for m in check_cards(p["文件名"], p["年龄段"], text_of(p), ent, index, rl, own):
                 out.append((p["文件名"], m))
         bp, sp = by_fam.get(c), stable_of.get(c)
         if bp and sp and bp["文件名"] in entries and sp["文件名"] in entries:
