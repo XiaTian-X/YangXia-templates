@@ -83,7 +83,7 @@ AFTER = ("quiet", "pluck")
 FLOOR_WHO = {"65 岁以上": "age", "高血压": "condition", "撑住类": "mode"}
 FLOOR_SCOPE = {"整节课": "course", "这个动作": "item"}
 ITEMS = ("covered", "breath", "form", "force")
-# 要领卡里写的数字（秒、次、组、kg、cm、°）要在这个动作的条目里找得到：不加原文没有的要求
+# 要领卡里写的数字（秒、次、组、分钟、kg、cm、ml、L、步、°、%）要在这个动作的条目里找得到：不加原文没有的要求
 CARD_NUM = re.compile(r"\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:秒|次|组|分钟|kg|cm|ml|L|步|°|%)")
 # 要领卡不写节奏的秒数（停几秒、下放几秒）：节奏由讲解先念的呼吸节奏原文给，只改节奏的级、循环里的行节奏不一样
 CARD_TEMPO = re.compile(r"(?:\d+(?:\.\d+)?|半)\s*秒")
