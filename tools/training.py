@@ -4,11 +4,12 @@
 - needed(entry)：一份成品（plans.json 的一项）进跟练的动作 ID，和要写"难度级怎么摆"的级；
 - read_cues(text, entry, index)：从一份成品正文读《跟练要领卡》，返回 ({动作 ID: 卡}, 问题列表)；
 - check(products, read_product, st=None, plans_data=None)：规则、原句、要领卡、上屏红线；
-- data(products)：rules.json 的 "training"、"breathCue" 和 "assess" 里的 "mastery"；
+- data(products)：rules.json 的 "training"（含课程上的提醒：byProduct[家族].explain.reminders、breathing.reminders）、
+  "breathCue" 和 "assess" 里的 "mastery"；
   cues_for(text, entry, index)：plans.json 每份成品的 "cues"。
 
 判断逻辑（谁有培训期、重复第 1 周、掌握评估的结论、怎么拆课、呼吸提示的下限）写在主仓库课程核心库，
-这里只放参数和出处。上屏文字（要领卡、呼吸练习、自查项、呼吸节奏）按字幕和画面的红线核对，不用否定语境白名单。
+这里只放参数和出处。上屏文字（要领卡、呼吸练习、课程上的提醒、自查项、呼吸节奏）按字幕和画面的红线核对，不用否定语境白名单。
 只用 Python 标准库。
 """
 import re
@@ -27,6 +28,7 @@ BREATH_COLS = ["成品", "原文", "吸", "呼", "次数", "姿势", "解读"]
 CUE_RULE_COLS = ["时候", "成品", "breathLead", "breathAfter", "来源", "解读"]
 FLOOR_COLS = ["给谁", "成品", "范围", "下限", "来源", "解读"]
 ITEM_COLS = ["自查项", "成品", "必做", "原文", "解读"]
+REMINDER_COLS = ["提醒", "成品", "什么时候", "原文", "来源", "解读"]
 
 CUE_HEAD = ["动作", "做法", "要点", "常见错误", "发力"]
 LEVEL_HEAD = ["动作", "难度级", "做法"]
@@ -83,6 +85,10 @@ AFTER = ("quiet", "pluck")
 FLOOR_WHO = {"65 岁以上": "age", "高血压": "condition", "撑住类": "mode"}
 FLOOR_SCOPE = {"整节课": "course", "这个动作": "item"}
 ITEMS = ("covered", "breath", "form", "force")
+# 课程上的提醒：ID 固定，什么时候固定（设计值 TRAINING_REMINDERS）。(给谁, 什么时候, 原文里一定要有的词)
+REMINDER_WHEN = {"呼吸练习": "breathing", "讲解开头": "explainStart", "讲解结尾": "explainEnd"}
+REMINDERS = {"dizzy": ("all", {"breathing", "explainEnd"}, ("头晕", "停下来", "正常呼吸")),
+             "seated": ("a65", {"explainStart"}, ("坐在 B 椅上", "扶好椅子", "站起来"))}
 # 要领卡里写的数字（秒、次、组、分钟、kg、cm、ml、L、步、°、%）要在这个动作的条目里找得到：不加原文没有的要求
 CARD_NUM = re.compile(r"\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:秒|次|组|分钟|kg|cm|ml|L|步|°|%)")
 # 要领卡不写节奏的秒数（停几秒、下放几秒）：节奏由讲解先念的呼吸节奏原文给，只改节奏的级、循环里的行节奏不一样
@@ -104,10 +110,10 @@ def _int(text, where):
 
 
 def load():
-    """读规则表：{"who", "params", "breathing", "cue", "floor", "items"}；没有这个文件返回 None。"""
+    """读规则表：{"who", "params", "breathing", "reminders", "cue", "floor", "items"}；没有这个文件返回 None。"""
     if not PATH.exists():
         return None
-    st = {"who": [], "params": [], "breathing": [], "cue": [], "floor": [], "items": []}
+    st = {"who": [], "params": [], "breathing": [], "reminders": [], "cue": [], "floor": [], "items": []}
     for head, rs in md_tables(PATH):
         for i, r in enumerate(rs, 1):
             if head == WHO_COLS:
@@ -140,6 +146,15 @@ def load():
                 st["breathing"].append({"products": _split(r["成品"]), "text": r["原文"], "inhale": _int(r["吸"], where),
                                         "exhale": _int(r["呼"], where), "count": _int(r["次数"], where),
                                         "posture": r["姿势"], "note": r["解读"], "where": where})
+            elif head == REMINDER_COLS:
+                where = f"培训期.md 课程上的提醒第 {i} 行"
+                when = _split(r["什么时候"])
+                if not when or any(w not in REMINDER_WHEN for w in when) or len(set(when)) != len(when):
+                    raise BuildError(f"{where}：什么时候写 {' / '.join(REMINDER_WHEN)}（几个用、连起来，不重复）")
+                if not r["原文"]:
+                    raise BuildError(f"{where}：原文不能空")
+                st["reminders"].append({"id": r["提醒"], "products": _split(r["成品"]), "when": [REMINDER_WHEN[w] for w in when],
+                                        "text": r["原文"], "quotes": _quotes(r["来源"]), "note": r["解读"], "where": where})
             elif head == CUE_RULE_COLS:
                 where = f"培训期.md 呼吸提示第 {i} 行"
                 if r["时候"] not in WHEN:
@@ -510,7 +525,7 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
     for code, p in stable_of.items():
         if _chapter(text_of(p)) is not None:
             out.append((p["文件名"], f"稳定期成品不该有《{CHAPTER}》一章（培训期只在起始期）"))
-    for r in st["who"] + st["params"] + st["cue"] + st["floor"]:
+    for r in st["who"] + st["params"] + st["reminders"] + st["cue"] + st["floor"]:
         for c in r["products"]:
             if c not in fams:
                 err(f"{r['where']}：「{c}」不在谁有培训期的家族里")
@@ -599,6 +614,36 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
         if not DESIGN_ID.findall(r["note"]):
             err(f"{r['where']}：解读要写设计值 ID")
 
+    # 5b. 课程上的提醒：ID 正好是固定的一组；每个家族该有的都有、各一行，不该有的没有；什么时候对；原文要有关键的词、不屏息、长度
+    rids = {r["id"] for r in st["reminders"]}
+    if rids != set(REMINDERS):
+        err(f"课程上的提醒要正好是 {'、'.join(REMINDERS)} 这几条，写的是 {'、'.join(sorted(rids)) or '（没有）'}")
+    for rid, (who, when, words) in REMINDERS.items():
+        for c in fams:
+            n = sum(1 for r in st["reminders"] if r["id"] == rid and c in r["products"])
+            want = 1 if who == "all" or c.startswith(who) else 0
+            if n != want:
+                err(f"课程上的提醒「{rid}」在 {c} 要{'正好一行' if want else '没有（只给 65 岁以上）'}，现在 {n} 行")
+    for r in st["reminders"]:
+        if r["id"] not in REMINDERS:
+            continue
+        _, when, words = REMINDERS[r["id"]]
+        if set(r["when"]) != when:
+            names = {v: k for k, v in REMINDER_WHEN.items()}
+            err(f"{r['where']}：「{r['id']}」的什么时候要是 {'、'.join(names[w] for w in sorted(when))}")
+        t = r["text"]
+        for w in words:
+            if w not in plans.norm(t):
+                err(f"{r['where']}：原文要写到「{w}」")
+        if "屏" in t or "憋" in t:
+            err(f"{r['where']}：提醒的原文不写屏息、憋气（所有年龄段都不屏息）")
+        if len(t) < CELL_MIN or len(t) > CELL_MAX:
+            err(f"{r['where']}：原文要 {CELL_MIN}–{CELL_MAX} 字，现在 {len(t)} 字")
+        if not r["quotes"]:
+            err(f"{r['where']}：要写成品原句")
+        if not DESIGN_ID.findall(r["note"]):
+            err(f"{r['where']}：解读要写设计值 ID")
+
     # 6. 掌握评估：每个家族正好四项，都是必做项
     for c in fams:
         got = sorted(i["id"] for i in st["items"] if c in i["products"])
@@ -609,7 +654,7 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
             err(f"{i['where']}：四项都是必做项")
 
     # 设计值、官方参数 ID 都登记过
-    for r in st["who"] + st["params"] + st["breathing"] + st["cue"] + st["floor"] + st["items"]:
+    for r in st["who"] + st["params"] + st["breathing"] + st["reminders"] + st["cue"] + st["floor"] + st["items"]:
         for i in DESIGN_ID.findall(r["note"]):
             if i not in design and i not in official:
                 err(f"{r['where']}：{i} 没有登记在 设计值.md 或 官方参数.md")
@@ -621,10 +666,10 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
             continue
         text, age = text_of(p), p["年龄段"]
         chap = _chapter(text) or ""
-        for r in st["who"] + st["params"] + st["cue"] + st["floor"]:
+        for r in st["who"] + st["params"] + st["reminders"] + st["cue"] + st["floor"]:
             if c in r["products"]:
                 out += [(p["文件名"], m) for m in _in_section(r["quotes"], text, r["where"])]
-        for r in [x for x in st["breathing"] + st["items"] if c in x["products"]]:
+        for r in [x for x in st["breathing"] + st["reminders"] + st["items"] if c in x["products"]]:
             if plans.norm(r["text"]) not in plans.norm(chap):
                 out.append((p["文件名"], f"{r['where']} 的原文不在《{CHAPTER}》里：「{r['text'][:40]}」"))
             for w in _onscreen(rl, age, r["text"]) + (_onscreen(rl, age, r.get("posture", "")) if "posture" in r else []):
@@ -687,6 +732,13 @@ def data(products):
         for c in r["products"]:
             byp[c]["breathing"] = {"text": r["text"], "inhale": r["inhale"], "exhale": r["exhale"], "count": r["count"],
                                    "seconds": (r["inhale"] + r["exhale"]) * r["count"], "posture": r["posture"]}
+    # 课程上的提醒：讲解开头的排在前面（at: start），讲解结尾的排在后面（at: end）；呼吸练习的跟原文一起上屏
+    for c in fams:
+        rows = [r for r in st["reminders"] if c in r["products"]]
+        byp[c]["explain"]["reminders"] = (
+            [{"id": r["id"], "at": "start", "text": r["text"]} for r in rows if "explainStart" in r["when"]]
+            + [{"id": r["id"], "at": "end", "text": r["text"]} for r in rows if "explainEnd" in r["when"]])
+        byp[c].setdefault("breathing", {})["reminders"] = [{"id": r["id"], "text": r["text"]} for r in rows if "breathing" in r["when"]]
     cue = {c: {} for c in fams}
     for r in st["cue"]:
         for c in r["products"]:
@@ -712,6 +764,7 @@ def data(products):
             "who": [clean(r) for r in st["who"]],
             "byProduct": byp,
             "params": [clean(r) for r in st["params"]],
+            "reminders": [clean(r) for r in st["reminders"]],
         },
         "breathCue": {
             "byProduct": cue,
