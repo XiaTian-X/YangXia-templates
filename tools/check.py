@@ -1145,12 +1145,28 @@ def check_training_cases():
         st["params"] = [r for r in st["params"] if r["name"] != "有不适的那一周"]
     def r_result(st):
         next(r for r in st["who"] if r["id"] == "firstInFamily")["result"] = "choose"
+    def r_no_seated(st):
+        st["reminders"] = [r for r in st["reminders"] if r["id"] != "seated"]
+    def r_seated_adult(st):
+        row(st, "reminders", id="seated")["products"].append("a18·bw")
+    def r_dizzy_missing(st):
+        r = next(r for r in st["reminders"] if r["id"] == "dizzy" and "a13·bw" in r["products"])
+        r["products"].remove("a13·bw")
+    def r_dizzy_when(st):
+        next(r for r in st["reminders"] if r["id"] == "dizzy")["when"] = ["explainEnd"]
+    def r_reminder_hold(st):
+        next(r for r in st["reminders"] if r["id"] == "dizzy" and "a65·chair" in r["products"])["text"] += "别憋气。"
+    def r_reminder_words(st):
+        row(st, "reminders", id="seated")["text"] = "坐在 B 椅上听讲解。"
     rule_cases = [("规则结论写错", r_result), ("没有培训期的改成安静", r_untrained_quiet), ("unfinished 也登记 65 岁以上", r_who_twice),
                   ("少了有不适的那一周", r_symptom),
                   ("培训期之后改成全程", r_after_all), ("少了撑住类的下限", r_no_hold), ("高血压下限的成品写错", r_htn_products),
                   ("最多重复改成 0", r_repeat_zero), ("拆分上限不在原句里", r_split_quote), ("删一项必做项", r_drop_item),
                   ("规则 ID 多一个", r_extra_who), ("呼吸练习加屏息", r_hold_in_drill), ("吸气秒数和原文对不上", r_seconds),
-                  ("重复周算进段末统计", r_count_repeats), ("自查项改成不是必做", r_optional_item)]
+                  ("重复周算进段末统计", r_count_repeats), ("自查项改成不是必做", r_optional_item),
+                  ("65 岁以上少了坐着听讲解的提醒", r_no_seated), ("坐着听讲解的提醒也登记成人", r_seated_adult),
+                  ("13–17 岁少了头晕的提醒", r_dizzy_missing), ("头晕的提醒不在呼吸练习里", r_dizzy_when),
+                  ("提醒的原文写了憋气", r_reminder_hold), ("坐着听讲解的提醒少了扶椅子站起来", r_reminder_words)]
     texts = {}
     def cached(n):
         if n not in texts:
@@ -1209,6 +1225,8 @@ TRAINING_TEXT_CASES = [
     ("13–17 岁的卡写了体重", "13-17岁-纯徒手版", "| 脚跟不离地、膝盖对着脚尖；", "| 体重压在脚跟、膝盖对着脚尖；"),
     ("呼吸练习原文改了次数", "40-64岁-居家版", "中间不停住，做 6 次。", "中间不停住，做 8 次。"),
     ("自查项原文改了", "65岁以上-椅子辅助版", "| 这一周练了 2 次以上 |", "| 这一周练过 |"),
+    ("坐着听讲解的提醒原文改了", "65岁以上-椅子辅助版", "讲完扶好椅子再站起来。", "讲完再站起来。"),
+    ("头晕的提醒原文改了", "18-39岁-健身房版", "觉得头晕、手麻，就停下来正常呼吸。", "觉得头晕，就歇一会儿。"),
     ("起始期成品少了《培训期》一章", "18-39岁-健身房版", "## 培训期：第 1 周怎么练", "## 第 1 周怎么练"),
     ("稳定期成品出现《培训期》一章", "18-39岁-纯徒手版（稳定期）", "## 使用说明", "## 培训期：第 1 周怎么练\n\n## 使用说明"),
     ("稳定期的要领卡和起始期不一样", "13-17岁-纯徒手版（稳定期）", "| 膝盖往里扣；脚跟离地；蹲得太浅 |", "| 膝盖往里扣 |"),
