@@ -3,7 +3,8 @@
 - load()：读规则表，检查写法；
 - needed(entry)：一份成品（plans.json 的一项）进跟练的动作 ID，和要写"难度级怎么摆"的级；
 - read_cues(text, entry, index)：从一份成品正文读《跟练要领卡》，返回 ({动作 ID: 卡}, 问题列表)；
-- check(products, read_product, st=None, plans_data=None)：规则、原句、要领卡、上屏红线；
+- check(products, read_product, st=None, plans_data=None)：规则、原句、要领卡、上屏红线、正文的课程上的提醒和规则表逐条一致；
+- read_reminders(text)：从一份成品正文读"课程上的提醒"（"- 什么时候：原文"）；
 - data(products)：rules.json 的 "training"（含课程上的提醒：byProduct[家族].explain.reminders、breathing.reminders）、
   "breathCue" 和 "assess" 里的 "mastery"；
   cues_for(text, entry, index)：plans.json 每份成品的 "cues"。
@@ -89,6 +90,10 @@ ITEMS = ("covered", "breath", "form", "force")
 REMINDER_WHEN = {"呼吸练习": "breathing", "讲解开头": "explainStart", "讲解结尾": "explainEnd"}
 REMINDERS = {"dizzy": ("all", {"breathing", "explainEnd"}, ("头晕", "停下来", "正常呼吸")),
              "seated": ("a65", {"explainStart"}, ("坐在 B 椅上", "扶好椅子", "站起来"))}
+# 正文《培训期每次训练怎么练》里的"课程上的提醒"：一条一行"- 什么时候：原文"，什么时候用这几种说法（几个用、连起来），逐条和规则表核对
+REMINDER_SECTION = "培训期每次训练怎么练"
+REMINDER_HEAD = "**课程上的提醒**："
+REMINDER_TEXT_WHEN = {"呼吸练习的时候": "breathing", "每个动作讲解的开头": "explainStart", "每个动作讲解的最后": "explainEnd"}
 # 要领卡里写的数字（秒、次、组、分钟、kg、cm、ml、L、步、°、%）要在这个动作的条目里找得到：不加原文没有的要求
 CARD_NUM = re.compile(r"\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:秒|次|组|分钟|kg|cm|ml|L|步|°|%)")
 # 要领卡不写节奏的秒数（停几秒、下放几秒）：节奏由讲解先念的呼吸节奏原文给，只改节奏的级、循环里的行节奏不一样
@@ -390,6 +395,35 @@ def _in_section(quotes, text, where):
     return out
 
 
+def read_reminders(text):
+    """正文《培训期每次训练怎么练》里"课程上的提醒"：({(什么时候, 原文)}, 问题列表)；没有小标题时第一项是 None。"""
+    import plans
+    try:
+        _, body = plans.find_section(text, REMINDER_SECTION)
+    except BuildError as e:
+        return None, [str(e)]
+    lines = body.split("\n")
+    at = [i for i, ln in enumerate(lines) if ln.strip() == REMINDER_HEAD]
+    if len(at) != 1:
+        return None, [f"《{REMINDER_SECTION}》要有一个小标题「{REMINDER_HEAD}」，现在 {len(at)} 个"]
+    got, probs = set(), []
+    for ln in lines[at[0] + 1:]:
+        s = ln.strip()
+        if not s:
+            continue
+        if not s.startswith("- "):
+            break
+        head, sep, t = s[2:].partition("：")
+        whens = head.split("、")
+        if not sep or not t.strip() or len(set(whens)) != len(whens) or any(w not in REMINDER_TEXT_WHEN for w in whens):
+            probs.append(f"「{REMINDER_HEAD}」下面一条写一行\"- 什么时候：原文\"，什么时候写 {' / '.join(REMINDER_TEXT_WHEN)}（几个用、连起来）：「{s[:40]}」")
+            continue
+        got |= {(REMINDER_TEXT_WHEN[w], plans.norm(t.strip())) for w in whens}
+    if not got and not probs:
+        probs.append(f"「{REMINDER_HEAD}」下面没有提醒")
+    return got, probs
+
+
 def _chapter(text):
     import plans
     try:
@@ -676,6 +710,16 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
                 out.append((p["文件名"], f"{r['where']} 有上屏红线词「{w}」"))
             if "posture" in r and plans.norm(r["posture"]) not in plans.norm(chap):
                 out.append((p["文件名"], f"{r['where']} 的姿势不在《{CHAPTER}》里：「{r['posture'][:40]}」"))
+        # 正文"课程上的提醒"逐条和规则表核对：时机、原文一一对上，少了、多了都报
+        got, probs = read_reminders(text)
+        out += [(p["文件名"], m) for m in probs]
+        if got is not None:
+            names = {v: k for k, v in REMINDER_TEXT_WHEN.items()}
+            want = {(w, plans.norm(r["text"])) for r in st["reminders"] if c in r["products"] for w in r["when"]}
+            for w, t in sorted(want - got):
+                out.append((p["文件名"], f"规则表的提醒在「{names[w]}」，《{REMINDER_SECTION}》的「{REMINDER_HEAD}」里没这样写：「{t[:40]}」"))
+            for w, t in sorted(got - want):
+                out.append((p["文件名"], f"《{REMINDER_SECTION}》的「{REMINDER_HEAD}」写了「{names[w]}」，规则表里没有：「{t[:40]}」"))
 
     # 8. 要领卡：起始期、稳定期成品都要有；稳定期和起始期一样
     entries = plans_data["products"]
@@ -732,7 +776,8 @@ def data(products):
         for c in r["products"]:
             byp[c]["breathing"] = {"text": r["text"], "inhale": r["inhale"], "exhale": r["exhale"], "count": r["count"],
                                    "seconds": (r["inhale"] + r["exhale"]) * r["count"], "posture": r["posture"]}
-    # 课程上的提醒：讲解开头的排在前面（at: start），讲解结尾的排在后面（at: end）；呼吸练习的跟原文一起上屏
+    # 课程上的提醒：讲解开头的排在前面（at: start），讲解结尾的排在后面（at: end），每个动作的讲解各带一次（循环里的也一样）；
+    # 呼吸练习的跟呼吸练习原文一起上屏，念不念跟原文一样
     for c in fams:
         rows = [r for r in st["reminders"] if c in r["products"]]
         byp[c]["explain"]["reminders"] = (
