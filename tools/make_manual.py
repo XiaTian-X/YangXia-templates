@@ -17,9 +17,7 @@ IMG = DIST / "img"
 sys.path.insert(0, str(ROOT / "tools"))
 
 import make_figures  # noqa: E402
-from build import load_products  # noqa: E402
-
-VERSION_FALLBACK = ""   # products.md 里读不到版本号时，从 CHANGELOG 第一条读
+from build import DISCLAIMER, load_products, release_label  # noqa: E402
 
 CHAPTERS = [
     ("热身与拉伸（成人版）", "18–39 岁、40–64 岁三个场地版本的热身、专项热身和各训练日拉伸。",
@@ -64,15 +62,6 @@ def fmt_usage(names):
     return "、".join(parts + other)
 
 
-def version():
-    for p in load_products():
-        v = p.get("版本")
-        if v:
-            return v if v.startswith("v") else "v" + v
-    m = re.search(r"^## (v[\d.]+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
-    return m.group(1) if m else VERSION_FALLBACK
-
-
 CSS = """
 @page { size: A4; margin: 14mm 13mm 16mm 13mm; }
 * { box-sizing: border-box; }
@@ -105,7 +94,7 @@ h2 { font-size: 17pt; margin: 0 0 2mm; padding-bottom: 2mm; border-bottom: 2px s
 def build_html():
     figs, owner = make_figures.load()
     use = usage_map()
-    ver = version()
+    ver = release_label()
     used = set(use)
     unused = sorted(set(figs) - used)
     if unused:
@@ -126,7 +115,7 @@ def build_html():
         raise SystemExit(f"这些图没有归到任何一章：{missing}")
     h = [f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><title>动作图解手册</title><style>{CSS}</style></head><body>"]
     h.append("<section class='cover'><h1>动作图解手册</h1>"
-             f"<div class='sub'>养夏计划模板 {ver} 配套　｜　共 {n} 张示意图</div>"
+             f"<div class='sub'>养夏计划模板　｜　{ver}　｜　共 {n} 张示意图</div>"
              "<div class='legend'><b>怎么看图</b><ul>"
              "<li>每个动作上排是<b>两个视角</b>（侧面 + 最能看清要点的正面、斜前方、背面或俯视）。"
              "在电脑、手机上打开模板 md 文件或 SVG 图片时，上排是<b>循环动图</b>；本手册是印刷版，只印出动作的起始姿势（拉伸印的是拉伸到位的姿势）。</li>"
@@ -137,7 +126,7 @@ def build_html():
              "<span class='dot r'>5</span> 红色编号和红叉是常见错误。</li>"
              "<li>图下方按「准备 → 做法 → 要点 → 常见错误 → 呼吸节奏」写全了要点：发力时呼气、还原时吸气，停住时自然呼吸，全程不憋气。动图左上角的「吸气 / 呼气 / 自然呼吸」提示跟着动作同步切换（本手册印的是第一帧的提示）。图里不写组数、次数和重量——这些以你那份模板的正文为准。</li>"
              "</ul></div>"
-             "<p class='note'>本手册由养夏计划模板生成，未经专业审核，不是医学建议。示意图只帮助理解动作姿势，不能替代医生或专业教练的当面指导。"
+             f"<p class='note'>本手册由养夏计划模板生成，{DISCLAIMER}示意图只帮助理解动作姿势，不能替代医生或专业教练的当面指导。"
              "练的时候出现疼痛、头晕、胸闷，按模板里\"疼了怎么办\"和安全章节处理。"
              "6–12 岁版是游戏，不配动作图。</p></section>")
     h.append("<section class='toc'><h2>目录</h2>")
