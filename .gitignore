@@ -37,11 +37,13 @@ secrets.*
 .npmrc
 .netrc
 
-# Claude Code 个人设置
+# Claude Code 个人设置和本地工作树
 .claude/settings.local.json
 CLAUDE.local.md
+/.claude/worktrees/
 
-# 个人日历（训练安排导出的 .ics 属于个人数据）
+# 个人档案和日历
+/profiles/
 *.ics
 
 # 压缩包

@@ -66,6 +66,11 @@ def release_version():
     return VERSION
 
 
+def release_label():
+    state = "未发布，最近发布" if PENDING else "已发布"
+    return f"{state} {VERSION}（{TODAY}）"
+
+
 def digest(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -102,7 +107,8 @@ AGE_LABEL = {"a06": "6–12 岁", "a13": "13–17 岁", "a18": "18–39 岁",
 
 
 # 所有生成的计划都要带的声明（目前没有专业人员审核，总方案第十一节第 6 条）
-DECLARATION = "本计划由养夏计划模板生成，未经专业审核，不是医学建议，不能替代医生的判断。"
+DISCLAIMER = "未经专业审核，不是医学建议，不能替代医生的判断。"
+DECLARATION = f"本计划由养夏计划模板生成，{DISCLAIMER}"
 
 class BuildError(Exception):
     pass
@@ -392,8 +398,7 @@ class Builder:
         if not out.endswith("\n"):
             out += "\n"
         out += "\n".join(self.basis())
-        state = "未发布，最近发布" if PENDING else "已发布"
-        stamp = f"{STAMP}{state} {VERSION}（{TODAY}）｜原编号 {self.p['原编号']}｜本份内容 {product_digest(out)[:16]}"
+        stamp = f"{STAMP}{release_label()}｜原编号 {self.p['原编号']}｜本份内容 {product_digest(out)[:16]}"
         return out.replace(STAMP + "\n", stamp + "\n")
 
 

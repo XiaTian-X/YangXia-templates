@@ -4,6 +4,7 @@ import copy
 import io
 import json
 from pathlib import Path
+import runpy
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build
 import intake
+import make_manual
 import verify
 
 
@@ -96,6 +98,15 @@ class Content(unittest.TestCase):
 
 
 class BuildRules(unittest.TestCase):
+    def test_manual_cover_and_footer_label(self):
+        for pending, state in ((True, "未发布，最近发布"), (False, "已发布")):
+            with self.subTest(pending=pending), patch.object(build, "PENDING", pending):
+                html, label, _ = make_manual.build_html()
+                cover = html.split("</section>", 1)[0]
+                self.assertEqual(label, f"{state} {build.VERSION}（{build.TODAY}）")
+                self.assertIn(label, cover)
+                self.assertIn("未经专业审核，不是医学建议，不能替代医生的判断", cover)
+
     def test_autolink(self):
         self.assertEqual(build.autolink("https://a/（一）.pdf；转载（https://b/c）。"),
                          "<https://a/（一）.pdf>；转载（<https://b/c>）。")
@@ -163,9 +174,32 @@ class BuildRules(unittest.TestCase):
                     f.unlink()
                 self.assertEqual(verify.main([str(right)]), 1)
 
+    def test_env_example_only_exempts_env_name(self):
+        hook = runpy.run_path(str(ROOT / ".githooks/pre-commit"))["main"]
+        for path, expected in ((".env.example", 0), ("docs/.env.example", 0),
+                               (".env.example.local", 1), ("profiles/.env.example", 1),
+                               (".secrets/.env.example", 1)):
+            def git(cmd, *args):
+                return path.encode() + b"\0" if cmd == "diff" else b""
+
+            with self.subTest(path=path), patch.dict(hook.__globals__, git=git, template_checks=lambda _: []):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(hook(), expected)
+
+    def test_missing_template_entry(self):
+        check = runpy.run_path(str(ROOT / ".githooks/pre-commit"))["template_checks"]
+        with tempfile.TemporaryDirectory() as tmp:
+            for changed, tracked, reject in ((["tpl.py"], False, True),
+                                             (["CHANGELOG.md"], True, True),
+                                             (["CHANGELOG.md"], False, False)):
+                def git(cmd, *args):
+                    return tmp.encode() if cmd == "rev-parse" else (b"tpl.py\n" if tracked else b"")
+
+                with self.subTest(changed=changed, tracked=tracked), patch.dict(check.__globals__, git=git):
+                    self.assertEqual(bool(check(changed)), reject)
+
     def test_staged_deletion_runs_template_check(self):
         # 模拟 git 的两种路径清单。删除项没有可读取的暂存内容。
-        import runpy
         hook = runpy.run_path(str(ROOT / ".githooks/pre-commit"))["main"]
         seen = []
 
