@@ -1240,13 +1240,20 @@ TRAINING_TEXT_CASES = [
 def check_intake():
     """入口问卷：每个年龄段的筛查项都能从对应成品里摘出来。"""
     import intake
-    names = {p["文件名"] for p in load_products()}
-    data = intake.with_screening_items(intake.load(load_params()), _read_product)
+    from build import BuildError, stage_of
+    products = load_products()
+    try:
+        data = intake.with_screening_items(intake.load(load_params()), _read_product)
+    except (BuildError, OSError) as exc:
+        err("入口问卷.md", str(exc))
+        return
     for s in data["screening"]:
-        if s["product"] not in names:
-            err("入口问卷.md", f"{s['age']} 的筛查摘自不存在的成品「{s['product']}」")
-        elif len(s["items"]) < 3:
-            err("入口问卷.md", f"{s['age']}：在「{s['product']}」的「{s['heading']}」下只摘到 {len(s['items'])} 项，标题是不是改了？")
+        candidates = [p["文件名"] for p in products if p["年龄段"] == s["age"] and stage_of(p) != "附册"]
+        if s["product"] not in candidates:
+            err("入口问卷.md", f"{s['age']} 的筛查来源不属于该年龄的成品")
+        for name in candidates:
+            if intake.extract_items(_read_product(name), s["heading"]) != s["items"]:
+                err("入口问卷.md", f"{name} 筛查项与本年龄入口不一致，检查原句和顺序")
 
 
 def main():

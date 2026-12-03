@@ -1,9 +1,10 @@
 # 成品清单
 
 > 构建脚本按这张表生成 `dist/` 里的成品。"相关官方参数"会列在成品末尾的"依据版本"页，供用户了解本年龄段的官方推荐量。
+> 原编号保留旧编号体系的最后标记，供历史查找。当前版本随更新记录，开发期间注明未发布，用内容摘要区分。
 > 审核状态：目前没有专业人员审核，**每份成品都写"未经专业审核"**，封面醒目标注并附声明（`check.py` 会查）。
 
-| 文件名 | 年龄段 | 场地 | 类型 | 适用人群 | 场地说明 | 版本 | 审核 | 相关官方参数 |
+| 文件名 | 年龄段 | 场地 | 类型 | 适用人群 | 场地说明 | 原编号 | 审核 | 相关官方参数 |
 |---|---|---|---|---|---|---|---|---|
 | 18-39岁-健身房版 | a18 | gym | 起始 | 18–39 岁健康成年人 | 健身房 | v3.4 | 原健身房版（多轮自查）经 v1.2 独立审查修订，未经专业审核 | PA_ADULT_AEROBIC、PA_ADULT_STRENGTH、PA_STEPS、SLEEP_ADULT、SLEEP_BEDTIME_ADULT、SALT_CN、OIL_CN、SUGAR_CN、SUGAR_WHO、VEG_CN、FRUIT_CN、MILK_CN、FIBER_WHO、ALCOHOL_WHO、ALCOHOL_CN、NSS_WHO、BMI_CN、WAIST_CN、LOSS_REF、LOW_NA_SALT_CAUTION |
 | 18-39岁-健身房版（稳定期） | a18 | gym | 稳定 | 18–39 岁，起始期练完一轮到了进阶线的健康成年人 | 健身房 | v3.4 | 稳定期：每周照起始期第 4 周练、重量按原文的双进阶加，新定的只有周期和评估；未经专业审核 | PA_ADULT_AEROBIC、PA_ADULT_STRENGTH、PA_STEPS、SLEEP_ADULT、SLEEP_BEDTIME_ADULT、SALT_CN、OIL_CN、SUGAR_CN、SUGAR_WHO、VEG_CN、FRUIT_CN、MILK_CN、FIBER_WHO、ALCOHOL_WHO、ALCOHOL_CN、NSS_WHO、BMI_CN、WAIST_CN、LOSS_REF、LOW_NA_SALT_CAUTION |

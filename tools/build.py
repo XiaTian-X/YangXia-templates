@@ -19,9 +19,10 @@
   条件词：健身房 / 居家 / 徒手（或 gym / home / bw）、18-39 / 40-64（或 a18 / a40），
   "年龄·场地"表示两者都要满足；用"、"分隔的多个条件是"或"
 - {{ID}} / {{ID:短}} 替换成官方参数的"取值" / "短写"（content/params/官方参数.md）
-- 引用不存在的参数、引用 ⚠️ 参数、引用设计值、版本块写错 → 构建失败
+- 引用不存在的参数、引用未明确核实的参数、引用设计值、版本块写错 → 构建失败
 """
-import datetime
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -43,41 +44,52 @@ STAGES = ("起始", "稳定", "附册")
 PLAN_TABLE = "<!-- 训练单：12 周 -->"      # 稳定期成品里由训练单生成的 12 周表
 FOOD_GUIDES = "<!-- 食养指南 -->"          # 由 content/params/食养指南.md 按年龄段生成的官方清单
 PARAM = re.compile(r"\{\{([A-Z0-9_]+)(:短)?\}\}")
-URL = re.compile(r"https?://[^\s|<>]+")
+URL = re.compile(r"(<https?://[^>]+>|\]\(https?://[^\s]+\))|https?://[^\s|<>；，。、]+")
 
 
-def release_date():
-    """封面和依据页写"版本发布日期"（CHANGELOG 第一条 `## vX · 日期`），而不是构建当天：
-    内容没变时换一天重新构建，成品也不会变。读不到时退回今天。"""
-    try:
-        for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n"):
-            m = re.match(r"## v[\d.]+ · (\d{4}-\d{2}-\d{2})", line)
-            if m:
-                return m.group(1)
-    except OSError:
-        pass
-    return datetime.date.today().isoformat()
+def _release():
+    """发布信息只取 CHANGELOG，未发布内容也要标清最近一次发布。"""
+    pending = False
+    for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines():
+        if line == "## 未发布":
+            pending = True
+        m = re.fullmatch(r"## (v[\d.]+) · (\d{4}-\d{2}-\d{2})", line)
+        if m:
+            return m[1], m[2], pending
+    raise ValueError("CHANGELOG.md 缺少最近发布版本和日期")
 
 
-TODAY = release_date()
+VERSION, TODAY, PENDING = _release()
 
 
 def release_version():
-    """模板的发布版本号：CHANGELOG 第一条 `## vX · 日期` 的 vX（"## 未发布" 不算）。manifest 的 version 只取这里。"""
-    try:
-        for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n"):
-            m = re.match(r"## (v[\d.]+) · \d{4}-\d{2}-\d{2}", line)
-            if m:
-                return m.group(1)
-    except OSError:
-        pass
-    return ""
+    return VERSION
+
+
+def digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def data_digest(text):
+    """摘要跟着机器数据变化，单独变更发布号不改变摘要。"""
+    obj = json.loads(text)
+    obj.pop("version")
+    return digest(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+
+
+STAMP = "> **版本记录** "
+
+
+def product_digest(text):
+    return digest("".join(line for line in text.splitlines(keepends=True) if not line.startswith(STAMP)))
 
 
 def autolink(cell):
     """裸 URL 包成 <...>：GitHub 等渲染器会把紧跟的全角"）"吞进链接，点开是 404。
     紧跟的全角标点留在链接外；URL 自身含成对（）时保留。"""
     def fix(m):
+        if m.group(1):
+            return m.group(1)
         u, tail = m.group(0), ""
         while u and u[-1] in "）。，；、" and (u[-1] != "）" or u.count("）") > u.count("（")):
             u, tail = u[:-1], u[-1] + tail
@@ -94,6 +106,12 @@ DECLARATION = "本计划由养夏计划模板生成，未经专业审核，不�
 
 class BuildError(Exception):
     pass
+
+
+def require_verified(pid, row):
+    marks = set(row.get("核实", "").split())
+    if row.get("类型") != "官方" or not marks or not marks <= {"✅", "☑️"}:
+        raise BuildError(f"官方参数 {pid} 未明确核实，禁止进入成品")
 
 
 def read_lines(path):
@@ -275,8 +293,7 @@ class Builder:
             r = self.params[pid]
             if r.get("类型") != "官方":
                 raise BuildError(f"{pid} 是设计值，不能用 {{{{}}}} 引用（设计值直接写在正文里）")
-            if "⚠️" in r.get("核实", ""):
-                raise BuildError(f"参数 {pid} 核实为 ⚠️，禁止进入成品")
+            require_verified(pid, r)
             if pid not in self.used:
                 self.used.append(pid)
             return r["短写"] if short else r["取值"]
@@ -318,7 +335,8 @@ class Builder:
         review = p["审核"]
         warn = "未经专业审核" in review
         lines = ["<!-- cover:start -->", "",
-                 f"> **本份适用**：{p['适用人群']}｜**场地**：{p['场地说明']}｜**版本**：{p['版本']}（{TODAY} 发布）",
+                 f"> **本份适用**：{p['适用人群']}｜**场地**：{p['场地说明']}",
+                 STAMP,
                  f"> **审核状态**：{'⚠️ ' if warn else ''}{review}｜其他年龄段和场地的版本见 `README.md`",
                  ">",
                  f"> **声明**：{DECLARATION}",
@@ -340,7 +358,8 @@ class Builder:
             return f"| {r['取值']} | {autolink(r['依据'])} | {r['核实']} |"
         lines = ["", "<!-- basis:start -->", "", "---", "",
                  "## 附：依据版本", "",
-                 f"> 本页由构建脚本根据 `content/params/官方参数.md` 自动生成（{self.p['版本']}，{TODAY}）。"
+                 STAMP,
+                 f"> 本页由构建脚本根据 `content/params/官方参数.md` 自动生成。"
                  f"只列**官方**数字；模板自己定的数字（{self.design_examples()}）是设计值，理由登记在 `content/params/设计值.md`。",
                  ""]
         if self.used:
@@ -353,8 +372,7 @@ class Builder:
         for pid in related:
             if pid not in self.params:
                 raise BuildError(f"成品清单引用了未定义参数 {pid}")
-            if "⚠️" in self.params[pid]["核实"]:
-                raise BuildError(f"成品清单引用了 ⚠️ 参数 {pid}")
+            require_verified(pid, self.params[pid])
         if related:
             lines += [f"### {AGE_LABEL[self.age]}的其他官方推荐（供参考）", "",
                       "| 内容 | 依据 | 核实 |", "|---|---|---|"]
@@ -373,7 +391,10 @@ class Builder:
         out = first + "\n" + "\n".join(self.cover()) + "\n" + rest
         if not out.endswith("\n"):
             out += "\n"
-        return out + "\n".join(self.basis())
+        out += "\n".join(self.basis())
+        state = "未发布，最近发布" if PENDING else "已发布"
+        stamp = f"{STAMP}{state} {VERSION}（{TODAY}）｜原编号 {self.p['原编号']}｜本份内容 {product_digest(out)[:16]}"
+        return out.replace(STAMP + "\n", stamp + "\n")
 
 
 def strip_generated(text):
@@ -404,14 +425,14 @@ def write_manifest(products, params, built, docs, figs):
     """dist/manifest.json 和 dist/data/：机器可读的清单和处方数据，方便别的项目接入（不用解析 Markdown）。"""
     def read_product(name):
         return (DIST / f"{name}.md").read_text(encoding="utf-8")
-    (DIST / "manifest.json").write_text(manifest_text(products, params, built, docs, figs, read_product), encoding="utf-8")
+    data = data_texts(products, read_product)
+    (DIST / "manifest.json").write_text(manifest_text(products, params, built, docs, figs, read_product, data), encoding="utf-8")
     (DIST / "data").mkdir(exist_ok=True)
-    for name, text in data_texts(products, read_product).items():
+    for name, text in data.items():
         (DIST / "data" / name).write_text(text, encoding="utf-8")
 
 
 def data_texts(products, read_product):
-    import json
     import exercises
     import motions
     import plans
@@ -421,8 +442,7 @@ def data_texts(products, read_product):
     return out
 
 
-def manifest_text(products, params, built, docs, figs, read_product):
-    import json
+def manifest_text(products, params, built, docs, figs, read_product, payloads):
     use = {}
     items = []
     for p, used in built:
@@ -434,7 +454,8 @@ def manifest_text(products, params, built, docs, figs, read_product):
         items.append({
             "file": f"{p['文件名']}.md", "name": p["文件名"], "audience": AUDIENCE[p["年龄段"]],
             "age": p["年龄段"], "venue": p["场地"], "phase": stage_of(p), "for": p["适用人群"], "venue_note": p["场地说明"],
-            "version": p["版本"], "review": p["审核"], "figures": fids,
+            "version": VERSION, "legacyVersion": p["原编号"], "contentSha256": product_digest(text),
+            "review": p["审核"], "figures": fids,
             "params_used": used, "params_related": [x for x in related if x not in used],
         })
     import exercises
@@ -444,7 +465,7 @@ def manifest_text(products, params, built, docs, figs, read_product):
     moves, _ = exercises.with_usage(exercises.load(), products, read_product)   # 问题由 check.py 报
     data = {
         "format": "yangxia.manifest/1",
-        "project": "养夏计划模板", "version": release_version(), "released": TODAY,
+        "project": "养夏计划模板", "version": release_version(), "released": TODAY, "unreleased": PENDING,
         "products": items,
         "documents": [{"file": d} for d in docs],
         "figures": [{"id": fid, "title": figs[fid][0], "file": f"img/{fid}.svg", "used_by": use.get(fid, [])}
@@ -457,7 +478,7 @@ def manifest_text(products, params, built, docs, figs, read_product):
                        "mode": e["mode"], "per_side": e["per_side"], "figure": e["figure"],
                        "used": e["used"], "used_in": e["used_in"]} for e in moves],
         "redlines": redlines.load(),
-        "data": [{"file": f, "format": fmt, "about": about} for f, fmt, about in DATA_FILES],
+        "data": [{"file": f, "format": fmt, "about": about, "contentSha256": data_digest(payloads[Path(f).name])} for f, fmt, about in DATA_FILES],
     }
     return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
 
@@ -481,8 +502,9 @@ def expected_outputs():
         out[f.name] = b.subst(f.read_text(encoding="utf-8"))
         docs.append(f.name)
     figs, _ = make_figures.load()
-    out["manifest.json"] = manifest_text(products, params, built, docs, figs, lambda n: out[f"{n}.md"])
-    for name, text in data_texts(products, lambda n: out[f"{n}.md"]).items():
+    data = data_texts(products, lambda n: out[f"{n}.md"])
+    out["manifest.json"] = manifest_text(products, params, built, docs, figs, lambda n: out[f"{n}.md"], data)
+    for name, text in data.items():
         out[f"data/{name}"] = text
     return out
 
