@@ -1772,6 +1772,11 @@ def data_json(products, version, read_product=None):
     if tr:
         rjson["training"], rjson["breathCue"] = tr["training"], tr["breathCue"]
         rjson["assess"]["mastery"] = tr["mastery"]
+    if read_product is not None:
+        import readiness
+        import external_moves
+        rjson["readiness"] = readiness.data(out, read_product)
+        rjson["externalMoves"] = external_moves.data(out, index, read_product)
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"
     return {"plans.json": dump(plans), "rules.json": dump(rjson)}
 
