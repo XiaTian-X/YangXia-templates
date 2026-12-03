@@ -37,6 +37,7 @@ CONTENT = [
     (re.compile(rb"\bAKIA[0-9A-Z]{16}\b"), "AWS 访问密钥"),
 ]
 # 声明自己是个人档案 / 练习记录的数据文件（JSON 的 "schema": "…"，含压成一行的 {"schema":…}；或 Markdown 开头的 schema: …）
+PRIVATE_RECORD = re.compile(rb'(^|[\n{,])\s*"?schema"?\s*:\s*"?yangxia\.(consents|day|activity)/')
 PERSONAL = re.compile(rb'(^|[\n{,])\s*"?schema"?\s*:\s*"?yangxia\.(profile|session|review|assessment)/')
 TEMPLATE_DIRS = ("content/", "tools/", "figures/", "dist/")   # 模板仓库：改了这些就要跑 tpl.py check
 
@@ -89,8 +90,8 @@ def main():
         for pat, what in CONTENT:
             if pat.search(blob):
                 problems.append(f"{path}：内容里像是有{what}")
-        if not path.startswith(FIXTURE_PREFIXES) and PERSONAL.search(blob):
-            problems.append(f"{path}：这是个人档案或练习记录，只能放在 profiles/（不提交）")
+        if not path.startswith(FIXTURE_PREFIXES) and (PERSONAL.search(blob) or PRIVATE_RECORD.search(blob)):
+            problems.append(f"{path}：这是个人记录，只能放在 profiles/（不提交）")
     # 包含纯删除及重命名的原路径。已删除的文件没有暂存内容，不能送进上面的逐文件检查。
     changed = git("diff", "--cached", "--name-only", "--no-renames", "-z")
     problems += template_checks([p.decode("utf-8") for p in changed.split(b"\0") if p])

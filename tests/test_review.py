@@ -186,6 +186,12 @@ class BuildRules(unittest.TestCase):
                 with contextlib.redirect_stderr(io.StringIO()):
                     self.assertEqual(hook(), expected)
 
+    def test_private_records(self):
+        pattern = runpy.run_path(str(ROOT / ".githooks/pre-commit"))["PRIVATE_RECORD"]
+        for kind in ("consents", "day", "activity"):
+            blob = json.dumps([{"schema": "yangxia." + kind + "/1"}]).encode()
+            self.assertIsNotNone(pattern.search(blob))
+
     def test_missing_template_entry(self):
         check = runpy.run_path(str(ROOT / ".githooks/pre-commit"))["template_checks"]
         with tempfile.TemporaryDirectory() as tmp:
