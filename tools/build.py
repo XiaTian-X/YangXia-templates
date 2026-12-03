@@ -431,7 +431,12 @@ def write_manifest(products, params, built, docs, figs):
     def read_product(name):
         return (DIST / f"{name}.md").read_text(encoding="utf-8")
     data = data_texts(products, read_product)
-    (DIST / "manifest.json").write_text(manifest_text(products, params, built, docs, figs, read_product, data), encoding="utf-8")
+    texts = {p["文件名"]: read_product(p["文件名"]) for p, _ in built}
+    manifest = manifest_text(products, params, built, docs, figs, texts, data)
+    for name, text in texts.items():
+        if text != read_product(name):
+            (DIST / f"{name}.md").write_text(text, encoding="utf-8")
+    (DIST / "manifest.json").write_text(manifest, encoding="utf-8")
     (DIST / "data").mkdir(exist_ok=True)
     for name, text in data.items():
         (DIST / "data" / name).write_text(text, encoding="utf-8")
@@ -447,11 +452,24 @@ def data_texts(products, read_product):
     return out
 
 
-def manifest_text(products, params, built, docs, figs, read_product, payloads):
+def manifest_text(products, params, built, docs, figs, texts, payloads):
+    """在 texts 内更新匹配到的章节审核声明，清单取更新后的封面和摘要。"""
+    import intake
+    import section_review
+    read_product = texts.__getitem__
+    form = intake.with_screening_items(intake.load(params), read_product)
+    plans = json.loads(payloads["plans.json"])["products"]
+    rules = json.loads(payloads["rules.json"])
+    clips = json.loads(payloads["motions.json"])["clips"]
+    approvals = section_review.records()
     use = {}
     items = []
     for p, used in built:
-        text = read_product(p["文件名"])
+        name = p["文件名"]
+        text = read_product(name)
+        sections = section_review.sections(p, text, form, plans, rules, clips, approvals)
+        text, review = section_review.cover(text, p["审核"], sections)
+        texts[name] = text
         fids = list(dict.fromkeys(re.findall(r"\(img/([a-z0-9-]+)\.svg\)", text)))
         for fid in fids:
             use.setdefault(fid, []).append(p["文件名"])
@@ -460,11 +478,10 @@ def manifest_text(products, params, built, docs, figs, read_product, payloads):
             "file": f"{p['文件名']}.md", "name": p["文件名"], "audience": AUDIENCE[p["年龄段"]],
             "age": p["年龄段"], "venue": p["场地"], "phase": stage_of(p), "for": p["适用人群"], "venue_note": p["场地说明"],
             "version": VERSION, "legacyVersion": p["原编号"], "contentSha256": product_digest(text),
-            "review": p["审核"], "figures": fids,
+            "review": review, "sections": sections, "figures": fids,
             "params_used": used, "params_related": [x for x in related if x not in used],
         })
     import exercises
-    import intake
     import redlines
 
     moves, _ = exercises.with_usage(exercises.load(), products, read_product)   # 问题由 check.py 报
@@ -478,7 +495,7 @@ def manifest_text(products, params, built, docs, figs, read_product, payloads):
         "params": [{"id": pid, "meaning": r.get("含义", ""), "value": r["取值"], "short": r.get("短写", ""),
                     "applies_to": r.get("适用", ""), "source": r.get("依据", ""), "verified": r.get("核实", "")}
                    for pid, r in params.items() if r.get("类型") == "官方"],
-        "intake": intake.with_screening_items(intake.load(params), read_product),
+        "intake": form,
         "exercises": [{"id": e["id"], "name": e["name"], "aliases": e["aliases"], "short": e["short"],
                        "mode": e["mode"], "per_side": e["per_side"], "figure": e["figure"],
                        "used": e["used"], "used_in": e["used_in"]} for e in moves],
@@ -508,7 +525,9 @@ def expected_outputs():
         docs.append(f.name)
     figs, _ = make_figures.load()
     data = data_texts(products, lambda n: out[f"{n}.md"])
-    out["manifest.json"] = manifest_text(products, params, built, docs, figs, lambda n: out[f"{n}.md"], data)
+    texts = {p["文件名"]: out[p["文件名"] + ".md"] for p, _ in built}
+    out["manifest.json"] = manifest_text(products, params, built, docs, figs, texts, data)
+    out.update({name + ".md": text for name, text in texts.items()})
     for name, text in data.items():
         out[f"data/{name}"] = text
     return out
@@ -525,6 +544,9 @@ def main(argv):
     DIST.mkdir(exist_ok=True)
     import make_figures                     # 动作示意图 → dist/img/
     figs = make_figures.build_all(quiet=False)
+    # 有审核记录时，单份预览也要依据完整规则核对范围，不能丢掉有效记录。
+    import section_review
+    reviewed = expected_outputs() if wanted and section_review.records() else {}
     ok, built = True, []
     for p in products:
         name = p["文件名"]
@@ -532,7 +554,7 @@ def main(argv):
             continue
         try:
             b = Builder(p, params)
-            out = b.build()
+            out = reviewed[f"{name}.md"] if reviewed else b.build()
         except BuildError as e:
             print(f"失败  {name}：{e}")
             ok = False

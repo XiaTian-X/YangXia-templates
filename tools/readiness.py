@@ -1,0 +1,211 @@
+"""从当天规则表生成分成品的练前问题和可用版本。每个来源必须能在点选的成品中找到。"""
+import json
+
+from build import CONTENT, BuildError, load_params, md_tables, strip_generated
+import redlines
+
+PATH = CONTENT / "rules" / "当天状态.md"
+SCOPE = {
+    "全部": lambda p: True,
+    "成人": lambda p: p["age"] in ("a18", "a40"),
+    "家或徒": lambda p: p["age"] in ("a18", "a40") and p["venue"] in ("home", "bw"),
+    "居家": lambda p: p["venue"] == "home",
+    "徒手": lambda p: p["age"] in ("a18", "a40") and p["venue"] == "bw",
+    "健身房": lambda p: p["venue"] == "gym",
+    "青少年": lambda p: p["age"] == "a13",
+    "老年": lambda p: p["age"] == "a65",
+}
+ORDER = ["今天不练", "生病停练", "按非训练日过", "最低可行", "精简版", "照常"]
+COMMON = {"pain", "calf", "dizzy", "chest", "ill"}
+SYMPTOMS = {"pain": "pain", "calf": "pain", "dizzy": "dizzy", "chest": "chest"}
+# 字段为消费方已实现的派生方式。数值照原文和规则表双重核对。
+VARIANTS = {
+    "short": {"take": 3, "sets": 2},
+    "pe": {"day": "A", "moves": ["squat", "split-squat"], "sets": 2},
+    "lower": {"levelsDown": 1, "setsLess": 1},
+    "minimum-push": {"move": "pushup", "sets": 1},
+    "minimum-squat": {"move": "squat", "sets": 1},
+    "grip": {"day": "D", "order": 3, "move": "superman", "reps": 15,
+             "breathing": "呼气，抬起约 1 秒 → 吸气，放下约 1 秒。"},
+}
+
+
+def require(ok, msg):
+    if not ok:
+        raise BuildError("当天状态：" + msg)
+
+
+def unique(items):
+    ids = [x["id"] for x in items]
+    require(len(ids) == len(set(ids)), f"重复编号 {ids}")
+    return set(ids)
+
+
+# 原句不光要存在，还须支持所写的判断。尤其不能把病后半量、感冒强度减半和精简版互换。
+SUPPORT = {
+    "pain": "关节肿痛", "calf": "小腿突然又肿又疼", "dizzy": "眼前发黑",
+    "chest": "胸", "postIll": "病", "overtime": "加班", "late": "晚归",
+    "alcohol": "喝了酒", "pressure": "血压", "glucose": "降糖药",
+    "testSoon": "不做 A 日", "exam": "考试周", "pe": "体育课",
+    "short": "各 2 组", "lower": "少做一组", "minimum-push": "做一组", "minimum-squat": "做一组",
+}
+
+
+def evidence(row, name, body):
+    quotes = row["依据"].split("／")
+    for q in quotes:
+        require(q and q in body, f"{name} 找不到依据「{q}」")
+    key = row.get("编号")
+    term = SUPPORT.get(key)
+    if key == "pe" and "派生参数" in row:
+        term = "只做深蹲、分腿蹲"
+    if key == "ill":
+        term = "发烧" if row["标记"] != "adult" else "退烧后 48 小时"
+    if key == "cold":
+        term = "少做一组" if row["变体"] == "lower" else "强度减半"
+    if term:
+        require(any(term in q for q in quotes), f"{name} {key} 的依据没有「{term}」")
+    return quotes
+
+
+def product_spec(name, p, text, tables, params, bans):
+    body = strip_generated(text)
+    age, venue = p["age"], p["venue"]
+    teen, senior = age == "a13", age == "a65"
+    adult = not (teen or senior)
+    gym = adult and venue == "gym"
+    questions, variants, relax, schedule = [], [], [], []
+    rest = ["stretch", "mindful", "breathe", "ride" if venue == "home" else "slow"]
+    for head, rows in tables:
+        for row in rows:
+            require(row.get("范围") in SCOPE and len(row) == len(head), f"规则表的范围或列数有误 {row}")
+            if not SCOPE[row["范围"]](p):
+                continue
+            quotes = evidence(row, name, body)
+            if "挪课" in row:
+                schedule.append(dict(moveDay=row["挪课"], recovery=row["恢复"], evidence=quotes))
+                continue
+            key = row["编号"]
+            item = dict(id=key, evidence=quotes)
+            if "派生参数" in row:
+                data = json.loads(row["派生参数"])
+                require(key in VARIANTS and data == VARIANTS[key], f"{key} 派生与原文约定不符")
+                item.update(label=row["名称"], **data)
+                variants.append(item)
+            elif "做法" in row:
+                item.update(label=row["名称"], text=row["做法"], design="DAY_REST")
+                for field, col in (("seconds", "秒"), ("week3Seconds", "第三周起秒")):
+                    if row[col]:
+                        item[field] = int(row[col])
+                if key == "breathe":
+                    item.update(inhaleSeconds=4, exhaleSeconds=6)
+                relax.append(item)
+            else:
+                item.update(text=row["问题"], outcome=row["结论"], notice=row["提示"])
+                if row["设计"]:
+                    require(row["设计"] in params, f"未登记设计值 {key}")
+                    item["design"] = row["设计"]
+                if row["标记"]:
+                    item["symptom" if key in SYMPTOMS else "recovery"] = row["标记"]
+                if row["变体"]:
+                    item["variants"] = row["变体"].split()
+                if row["放松"]:
+                    item["relax"] = rest if row["放松"] == "常用" else row["放松"].split()
+                require(row["选休"] in ("", "是"), f"{key} 选休只能写是或留空")
+                if row["选休"]:
+                    item["optionalRest"] = True
+                questions.append(item)
+    require(len(schedule) == 1, f"{name} 挪课和恢复规则应有一条")
+    expected = ({"sleep", "pressure", "glucose", "tired"} if senior else
+                {"testSoon", "tired", "cold", "pe", "exam"} if teen else
+                {"overtime", "sleep", "alcohol", "cold", "tired", "reluctant", "time"} | (set() if gym else {"late"}))
+    if not senior:
+        expected.add("postIll")
+    require(unique(questions) == COMMON | expected, f"{name} 缺题或有不适用问题")
+    expected_variants = ({"pe", "lower", "short"} if teen else set() if senior or gym else
+                         {"short", "minimum-push", "minimum-squat"} | ({"grip"} if venue == "bw" else set()))
+    vids, aids = unique(variants), unique(relax)
+    require(vids == expected_variants, f"{name} 派生版本缺失或越界")
+    require({q["id"]: q["symptom"] for q in questions if "symptom" in q} == SYMPTOMS, f"{name} 不适漏记或错记")
+    # 不允许漏掉恢复限制，也不能把原文限定为散步的一天改成自选训练。
+    choices = ({"pe": ["pe"], "exam": ["short"], "cold": ["lower"]} if teen else
+               {} if senior or gym else
+               {"time": ["short"], "tired": ["short"], "reluctant": ["minimum-push", "minimum-squat"]})
+    restrict = ({"testSoon": ["warmup"], "cold": ["warmup", "stretch"], "tired": ["stretch", "breathe"]}
+                if teen else {} if senior else
+                {"sleep": ["walk30"], "alcohol": ["stroll"], "cold": [],
+                 **({} if gym else {"late": ["walk", "stretch"]})})
+    times = ({"warmup": 360, "stretch": 240, "breathe": 180} if teen else {} if senior else
+             {"stretch": 720, "mindful": 1200, "walk30": 1800, "breathe": 300, "stroll": None,
+              **({} if gym else {"walk": 1200}), **({"ride": 1200} if venue == "home" else {"slow": None})})
+    require({x["id"]: x.get("seconds") for x in relax} == times and
+            {x["id"]: x["week3Seconds"] for x in relax if "week3Seconds" in x} == ({"breathe": 300} if teen else {}),
+            f"{name} 放松选项或计时与原文不符")
+    kind = "teen" if teen else "senior" if senior else "adult"
+    for q in questions:
+        k = q["id"]
+        require(q["text"] and q["notice"] and q["outcome"] in ORDER, f"{name} {k} 题目不完整")
+        require(set(q.get("variants", [])) <= vids and set(q.get("relax", [])) <= aids, f"{name} {k} 选项不适用")
+        require(q.get("recovery") == (kind if k in ("ill", "postIll") else None), f"{name} {k} 恢复条件错误")
+        stop = k in COMMON or k in ("postIll", "overtime") or senior
+        outcome = ("生病停练" if k == "ill" else "今天不练" if stop else "按非训练日过" if k not in choices
+                   else "最低可行" if k == "reluctant" else "精简版")
+        optional = k in ({"cold", "pe"} if teen else set() if senior or gym else {"tired", "reluctant"})
+        require(q["outcome"] == outcome and q.get("variants", []) == choices.get(k, [])
+                and q.get("optionalRest", False) == optional, f"{name} {k} 结论或版本与规则不符")
+        expected_rest = restrict.get(k, rest if adult and (k in ("tired", "reluctant") or (gym and k == "time")) else [])
+        require(q.get("relax", []) == expected_rest, f"{name} {k} 放松选项与规则不符")
+    if not senior:
+        require("新出现关节肿痛或一侧小腿突然又肿又疼，今天不要练" in body, f"{name} 漏了停练原句")
+    if "grip" in vids:
+        rows = [r for r in p["rows"] if r["day"] == "D" and r["block"] == "circuit" and r["order"] == 3]
+        grip = next(v for v in variants if v["id"] == "grip")
+        require(rows and all(set(r["moves"]) == {"table-row", "door-row"}
+                             and grip["breathing"] in r["breathing"]
+                             and any(q in r["breathing"] and grip["breathing"] in q for q in grip["evidence"])
+                             and all(any(q in r["evidence"][str(w)] for q in grip["evidence"]) for w in r["weeks"])
+                             for r in rows),
+                f"{name} 握力替换的位置或节奏不符")
+    spec = dict(age=age, venue=venue, questions=questions, variants=variants, relax=relax, **schedule[0])
+    spec["moveRule"] = "peNextDay" if teen else "none" if senior else "sameWeekFreeDay"
+    spec["recoveryRule"] = (dict(kind=kind, doctor=True, restartWeek=1) if senior else
+                            dict(kind=kind, waitHoursAfterFever=48, firstHalf=True) if adult else
+                            dict(kind=kind, waitDaysAfterEnergyAndAppetiteReturn=2, firstHalf=True))
+
+    def line(fragment):
+        lines = [s for s in body.splitlines() if fragment in s]
+        require(len(lines) == 1, f"{name} 排课原句应唯一：{fragment}")
+        spec["evidence"].append(lines[0])
+        return lines[0].removeprefix("- ").replace("**", "")
+
+    if senior:
+        spec["existingFallCheck"] = "最近摔倒过还没告诉医生的，今天不练。先看医生，同意后再练平衡动作。"
+    if teen:
+        spec["school"] = dict(exam=line("考试周练 2 次"), highSchool=line("周末挑一个没补课"),
+                              beforeTest=line("不做 A 日，不换新动作"), movePE=line("体育课跑跳多的那天"))
+    if adult:
+        spec["moveDay"] += line("晚归（19:30 后才到家）")
+    bad = redlines.hits(bans, age, json.dumps(spec, ensure_ascii=False), False)
+    require(not bad, f"{name} 界面红线 {bad}")
+    return spec
+
+
+def data(plans, read_product):
+    tables = md_tables(PATH)
+    require([head for head, _ in tables] == [
+        "范围 编号 问题 结论 标记 变体 放松 选休 提示 依据 设计".split(),
+        "范围 编号 名称 派生参数 依据".split(),
+        "范围 编号 名称 秒 第三周起秒 做法 依据".split(),
+        "范围 挪课 恢复 依据".split(),
+    ], "当天规则缺表或表头不匹配")
+    params, bans = load_params(), redlines.load()
+    require("DAY_COUNT" in params, "没有登记计数设计值")
+    by_name = {n: product_spec(n, p, read_product(n), tables, params, bans) for n, p in plans.items()}
+    # 只用于已经完成的一练。普通课原有的半量、中断和安全限制仍需单独核对。
+    counts = {k: dict(training=True, advance=not k.startswith("minimum-"), increase=False,
+                      breaksGap=True, rotation=True, mastery=False) for k in VARIANTS}
+    for k in ("rest", "activity"):
+        counts[k] = dict(training=False, advance=False, increase=False, breaksGap=False, rotation=False, mastery=False)
+    return dict(version=1, outcomeOrder=ORDER, byProduct=by_name, counts=counts, countDesign="DAY_COUNT",
+                limits=dict(oneWorkoutPerLocalDay=True, mergeSymptoms=True, mergeRecovery=True,
+                            chooseBeforeFirstPart=True, combineVariants=False, variantsDuringTrainingWeek=False))

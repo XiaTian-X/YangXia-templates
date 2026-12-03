@@ -4,6 +4,7 @@
 构建时从每份成品"先问医生"那一节原样摘出来（参数已替换），保证和成品一字不差。
 """
 import re
+from hashlib import sha256
 
 from build import CONTENT, AUDIENCE, BuildError, md_tables, require_verified
 
@@ -88,10 +89,32 @@ def extract_items(text, heading):
     return items
 
 
+# 老档案按位置存答案。用发布过的原题顺序作断言，不能把改过的题当作已回答。
+_ADULT_PREFIX = (8, "ef3142827b692d035bd6cade590be78e670f437ef1fbd91cd882f8fd88a2713c")
+_LEGACY = {
+    "a06": (9, "0ec0a959729b8abfbc48f283e52a9dcae5143b8fa241dfdfa64822ccd6737d69"),
+    "a13": (9, "6a3cf237911212f359fdacc2c85005d419f21060578cd4d8c858716797173b04"),
+    "a18": _ADULT_PREFIX, "a40": _ADULT_PREFIX,
+}
+
+
 def with_screening_items(intake, read_product):
     """给每个筛查条目填上从成品摘出来的 items。read_product(成品名) 返回成品全文。"""
+    for stage in intake["stages"]:
+        if stage.get("age") in ("a06", "a13"):
+            note = "打卡用推算的时间，更早也算。实际安排取推算时间和建议最晚就寝时间中更早的那个。"
+            if stage["age"] == "a13":
+                note += ("住校按宿舍熄灯时间。学校作息有困难，先定一个比平时早 15–30 分钟、"
+                         "真的能做到的时间打卡，做稳了先挪到建议范围内，再向推算时间靠。")
+            stage["bedtimeNote"] = note
     for s in intake["screening"]:
         s["items"] = extract_items(read_product(s["product"]), s["heading"])
         if len(s["items"]) < 3 or len(set(s["items"])) != len(s["items"]):
             raise BuildError(f"入口问卷：{s['age']} 的筛查项缺失或重复")
+        if s["age"] in _LEGACY:
+            n, old = _LEGACY[s["age"]]
+            actual = sha256("\n".join(s["items"][:n]).encode()).hexdigest()
+            if len(s["items"]) <= n or actual != old:
+                raise BuildError(f"入口问卷：{s['age']} 旧题或顺序改变，须先明确旧档案迁移规则")
+            s["legacyCount"] = n
     return intake
