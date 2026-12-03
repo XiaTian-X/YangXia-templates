@@ -5,7 +5,7 @@
 """
 import re
 
-from build import CONTENT, AUDIENCE, BuildError, md_tables
+from build import CONTENT, AUDIENCE, BuildError, md_tables, require_verified
 
 PATH = CONTENT / "入口问卷.md"
 KINDS = {"任一项": "any", "所有人": "all"}
@@ -39,6 +39,7 @@ def load(params):
                 if not m or m.group(1) not in params:
                     raise BuildError(f"入口问卷：阶段「{r['阶段']}」的官方最晚就寝要写成已登记的参数 ID")
                 pid = m.group(1)
+                require_verified(pid, params[pid])
                 stages.append({"stage": r["阶段"], "age": age, "sleep_hours": float(r["目标睡眠（小时）"]),
                                "official_bedtime": {"param": pid, "text": params[pid]["取值"]}})
         elif head == ["年龄段", "摘自成品", "小节标题", "类型", "规则原话"]:
@@ -53,6 +54,9 @@ def load(params):
             raise BuildError(f"入口问卷.md 里有不认识的表格，表头：{head}")
     if not (questions and stages and screening):
         raise BuildError("入口问卷.md 缺少问题、阶段或筛查表")
+    expected = {age: "all" if age == "a65" else "any" for age in ("a06", "a13", "a18", "a40", "a65", "fam")}
+    if len(screening) != len(expected) or {s["age"]: s["kind"] for s in screening} != expected:
+        raise BuildError("入口问卷：六类筛查各写一次，65 岁以上必须所有人先问医生，其余按任一项")
     return {
         "questions": questions,
         "bedtime": {"formula": "起床时间 − 目标睡眠 − 入睡缓冲",
@@ -88,4 +92,6 @@ def with_screening_items(intake, read_product):
     """给每个筛查条目填上从成品摘出来的 items。read_product(成品名) 返回成品全文。"""
     for s in intake["screening"]:
         s["items"] = extract_items(read_product(s["product"]), s["heading"])
+        if len(s["items"]) < 3 or len(set(s["items"])) != len(s["items"]):
+            raise BuildError(f"入口问卷：{s['age']} 的筛查项缺失或重复")
     return intake

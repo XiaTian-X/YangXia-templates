@@ -17,7 +17,7 @@ CYCLE_WEEKS = 12
 PARAM_COLS = ["参数", "成品", "值", "来源", "解读"]
 NEXT_COLS = ["成品", "顺序", "条件", "结论", "下一段", "来源", "解读"]
 CARDIO_COLS = ["成品", "阶段", "周", "做法", "时长", "什么时候", "来源", "解读"]
-ADD_COLS = ["成品", "加项", "动作", "改什么", "值", "二选一", "要条件", "来源", "解读"]
+ADD_COLS = ["成品", "加项", "动作", "改什么", "值", "二选一", "要条件", "每次要求", "来源", "解读"]
 ADD_KINDS = {"次数上限": "repsMax", "组数": "sets", "照成品做": "follow"}
 DERIVED_COLS = ["组合条件", "由什么组成", "解读"]
 
@@ -142,6 +142,15 @@ def load(codes):
                     if not m:
                         raise BuildError(f"{where}：要条件写成 条件=是 / 条件=否")
                     item["requires"] = {"name": m.group(1), "value": m.group(2) == "是"}
+                if r["每次要求"]:
+                    if not any(r["每次要求"] in quote["text"] for quote in q):
+                        raise BuildError(f"{where}：每次要求要引用原句")
+                    item["requiresEachTime"] = r["每次要求"]
+                if item["id"] == "step" and (
+                    item.get("requires") != {"name": "家里没有别人", "value": False}
+                    or item.get("requiresEachTime") != "每次都有家人在旁边"
+                ):
+                    raise BuildError(f"{where}：上下台阶同时要求家里有人、每次都有家人在旁边")
                 out["addOns"].append(item)
     f = RULES / "有氧.md"
     if f.exists():
@@ -186,7 +195,22 @@ def _plan_context(products):
     conditions = plans.load_conditions(codes)
     rows, ladders, segs = plans.load(index, codes, conditions)
     rules = plans.load_rules(codes, index)
-    return rows, rules
+    return rows, rules, conditions, {e["id"]: e["short"] for e in index}
+
+
+def _sets_summary(rows, week, conditions, names):
+    """周表列正文逐组动作的例外。替换和循环另有规则，避免把替换项列成加练。"""
+    by_sets = {}
+    for row in rows:
+        cond = row["condition"]
+        if week not in row["weeks"] or (cond and cond["value"] != conditions[cond["name"]]["text"]):
+            continue
+        label = row["day"] + " 日" + "或".join(names.get(m, m).strip("（）") for m in row["moves"])
+        by_sets.setdefault(row["sets"], []).append(label)
+    usual = max(by_sets, key=lambda n: len(by_sets[n]))
+    notes = [f"通常 {usual} 组"]
+    notes.extend(f"{'、'.join(by_sets[n])} {n} 组" for n in sorted(by_sets) if n != usual)
+    return "，".join(notes)
 
 
 def round_week(week):
@@ -200,10 +224,10 @@ def plan_table(product):
     from build import load_products
     products = load_products()
     fam = exercises.family_code(product)
-    rows, rules = _plan_context(products)
+    rows, rules, conditions, names = _plan_context(products)
     st = load(_family_codes(products))
     mine = [r for r in rows if fam in r["products"] and "标准" in r["segments"] and r["block"] == "sets"
-            and r["trim"]["kind"] == "keep" and r["sets"]]
+            and r["sets"]]
     if not mine:
         raise BuildError(f"{product['文件名']}：训练单里没有 {fam} 标准段的行，生成不了 12 周表")
     if product["场地"] == "gym":
@@ -214,12 +238,12 @@ def plan_table(product):
     direct = next((x["value"] for x in st["params"] if x["name"] == "直接进入" and fam in x["products"]), "是")
     who = "找级只给两种人（见下）" if direct == "是" else "找级只给断了四周以上回来的人（见下）"
     cardio_col = product["年龄段"] not in NO_CARDIO_AGES
-    out = (["| 周 | 这一轮的第几周 | 力量（每个动作） | 节奏 | 难度级 | 有氧 |", "|---|---|---|---|---|---|"] if cardio_col
-           else ["| 周 | 这一轮的第几周 | 力量（每个动作） | 节奏 | 难度级 |", "|---|---|---|---|---|"])
+    out = (["| 周 | 这一轮的第几周 | 力量组数 | 节奏 | 难度级 | 有氧 |", "|---|---|---|---|---|---|"] if cardio_col
+           else ["| 周 | 这一轮的第几周 | 力量组数 | 节奏 | 难度级 |", "|---|---|---|---|---|"])
+    out[:0] = ["组数只看当天选中的逐组动作。选做、替换、循环和减量照对应说明。", ""]
     for w in range(1, CYCLE_WEEKS + 1):
         rnd, k = round_week(w)
-        sets = [r["sets"] for r in mine if k in r["weeks"]]
-        n = max(set(sets), key=sets.count)
+        volume = _sets_summary(mine, k, conditions, names)
         slow = [s for s in rules["slowdown"] if fam in s["products"] and s["moves"] is None and k in s["weeks"]]
         some = [s for s in rules["slowdown"] if fam in s["products"] and s["moves"] is not None and k in s["weeks"]]
         tempo = (f"下放放慢到 {slow[0]['down']} 秒" if slow else f"有下放的动作放慢到 {some[0]['down']} 秒" if some else "正常速度")
@@ -230,20 +254,20 @@ def plan_table(product):
         elif find and find["min"] <= k <= find["max"]:
             level = f"接着用上一轮的；{who}"
         elif up and up["min"] <= k <= up["max"]:
-            level = "达标的动作升一级"
+            level = "达标的动作升一级" + ("（上一周期习惯未达标的，本轮不升）" if rnd == 1 else "")
         else:
             level = "不动"
         if not cardio_col:
-            out.append(f"| 第 {w} 周 | 第 {rnd} 轮 · 第 {k} 周 | {n} 组 | {tempo} | {level} |")
+            out.append(f"| 第 {w} 周 | 第 {rnd} 轮 · 第 {k} 周 | {volume} | {tempo} | {level} |")
             continue
         modes = cardio_rows(st, fam, "稳定", k)
         if any(c["mode"] == "间歇" for c in modes):
-            cardio = "间歇（先自查；有高血压先问医生）"
+            cardio = "自查通过才做间歇。有高血压或 BMI ≥ 37.5 还需医生同意，否则继续稳态"
         elif modes:
             cardio = "稳态"
         else:
             cardio = "照第七章"
-        out.append(f"| 第 {w} 周 | 第 {rnd} 轮 · 第 {k} 周 | {n} 组 | {tempo} | {level} | {cardio} |")
+        out.append(f"| 第 {w} 周 | 第 {rnd} 轮 · 第 {k} 周 | {volume} | {tempo} | {level} | {cardio} |")
     return out
 
 
@@ -255,7 +279,9 @@ def cardio_rows(st, fam, phase, week):
 def _gym_table(product, fam, mine, st):
     """健身房稳定期的表：不分轮，每周一样（第 4 周的组数，主项双进阶）。"""
     sets = [r["sets"] for r in mine if 4 in r["weeks"]]
-    n = max(set(sets), key=sets.count)
+    if len(set(sets)) != 1:
+        raise BuildError(f"{product['文件名']}：第 4 周组数不统一，需在周表列出动作例外")
+    n = sets[0]
     fixed = sorted({r["moves"][0] for r in mine if 4 in r["weeks"] and r.get("reps_from") == "week"})
     if not fixed:
         raise BuildError(f"{product['文件名']}：训练单第 4 周没有周表定次数的动作，生成不了双进阶的表")
@@ -272,7 +298,9 @@ def _week4_table(product, fam, mine):
     sets = [r["sets"] for r in mine if 4 in r["weeks"]]
     if not sets:
         raise BuildError(f"{product['文件名']}：训练单第 4 周没有力量动作的行，生成不了每周照第 4 周的表")
-    n = max(set(sets), key=sets.count)
+    if len(set(sets)) != 1:
+        raise BuildError(f"{product['文件名']}：第 4 周组数不统一，需在周表列出动作例外")
+    n = sets[0]
     return ["| 周 | 力量（每个动作） | 节奏 | 平衡（全程扶着，不松手） |", "|---|---|---|---|",
             f"| 第 1–12 周（每周一样） | {n} 组（照第 4 周） | 照第 4 周（坐站起坐下数 3 秒、踮脚放下数 3 秒） | 照第五章训练单第 4 周那一列的扶法 |"]
 
@@ -382,7 +410,7 @@ def check(products, read_product, st=None):
         return [("稳定期规则", str(e))]
     design = plans.load_design_ids()
     try:
-        _, prules = _plan_context(products)
+        _, prules, _, _ = _plan_context(products)
     except BuildError as e:
         return [("稳定期规则", str(e))]
     for r in st["params"] + st["next"] + st["cardio"]:
