@@ -16,8 +16,12 @@ SCOPE = {
     "老年": lambda p: p["age"] == "a65",
 }
 ORDER = ["今天不练", "生病停练", "按非训练日过", "最低可行", "精简版", "照常"]
-COMMON = {"pain", "calf", "dizzy", "chest", "ill"}
-SYMPTOMS = {"pain": "pain", "calf": "pain", "dizzy": "dizzy", "chest": "chest"}
+COMMON = {"pain", "calf", "dizzy", "chest", "ill", "painMedical", "dizzyMedical", "otherMedical"}
+SYMPTOMS = {"pain": "pain", "calf": "pain", "painMedical": "pain", "dizzy": "dizzy",
+            "dizzyMedical": "dizzy", "chest": "chest", "illChest": "chest",
+            "glucoseChest": "chest", "glucoseDizzy": "dizzy"}
+MEDICAL = {"otherMedical", "calf", "chest", "painMedical", "dizzyMedical", "postIll", "illChest",
+           "glucoseChest", "glucoseDizzy", "glucoseSpeech"}
 # 字段为消费方已实现的派生方式。数值照原文和规则表双重核对。
 VARIANTS = {
     "short": {"take": 3, "sets": 2},
@@ -44,6 +48,8 @@ def unique(items):
 # 原句不光要存在，还须支持所写的判断。尤其不能把病后半量、感冒强度减半和精简版互换。
 SUPPORT = {
     "pain": "关节肿痛", "calf": "小腿突然又肿又疼", "dizzy": "眼前发黑",
+    "illChest": "胸", "glucoseChest": "心慌", "glucoseDizzy": "头晕",
+    "glucoseSpeech": "说话糊涂", "glucoseSymptoms": "出冷汗",
     "chest": "胸", "postIll": "病", "overtime": "加班", "late": "晚归",
     "alcohol": "喝了酒", "pressure": "血压", "glucose": "降糖药",
     "testSoon": "不做 A 日", "exam": "考试周", "pe": "体育课",
@@ -60,7 +66,7 @@ def evidence(row, name, body):
     if key == "pe" and "派生参数" in row:
         term = "只做深蹲、分腿蹲"
     if key == "ill":
-        term = "发烧" if row["标记"] != "adult" else "退烧后 48 小时"
+        term = "发烧" if "adult" not in row["标记"].split() else "退烧后 48 小时"
     if key == "cold":
         term = "少做一组" if row["变体"] == "lower" else "强度减半"
     if term:
@@ -105,8 +111,17 @@ def product_spec(name, p, text, tables, params, bans):
                 if row["设计"]:
                     require(row["设计"] in params, f"未登记设计值 {key}")
                     item["design"] = row["设计"]
-                if row["标记"]:
-                    item["symptom" if key in SYMPTOMS else "recovery"] = row["标记"]
+                for tag in row["标记"].split():
+                    if tag == "medical":
+                        field, value = "medical", True
+                    elif tag in ("pain", "chest", "dizzy"):
+                        field, value = "symptom", tag
+                    elif tag in ("adult", "teen", "senior"):
+                        field, value = "recovery", tag
+                    else:
+                        raise BuildError(f"当天状态：未知标记 {tag}")
+                    require(field not in item, f"{name} {key} 重复标记 {field}")
+                    item[field] = value
                 if row["变体"]:
                     item["variants"] = row["变体"].split()
                 if row["放松"]:
@@ -116,17 +131,17 @@ def product_spec(name, p, text, tables, params, bans):
                     item["optionalRest"] = True
                 questions.append(item)
     require(len(schedule) == 1, f"{name} 挪课和恢复规则应有一条")
-    expected = ({"sleep", "pressure", "glucose", "tired"} if senior else
+    expected = ({"sleep", "pressure", "glucose", "glucoseChest", "glucoseDizzy",
+                 "glucoseSymptoms", "glucoseSpeech", "tired"} if senior else
                 {"testSoon", "tired", "cold", "pe", "exam"} if teen else
                 {"overtime", "sleep", "alcohol", "cold", "tired", "reluctant", "time"} | (set() if gym else {"late"}))
     if not senior:
-        expected.add("postIll")
+        expected.update(("postIll", "illChest"))
     require(unique(questions) == COMMON | expected, f"{name} 缺题或有不适用问题")
     expected_variants = ({"pe", "lower", "short"} if teen else set() if senior or gym else
                          {"short", "minimum-push", "minimum-squat"} | ({"grip"} if venue == "bw" else set()))
     vids, aids = unique(variants), unique(relax)
     require(vids == expected_variants, f"{name} 派生版本缺失或越界")
-    require({q["id"]: q["symptom"] for q in questions if "symptom" in q} == SYMPTOMS, f"{name} 不适漏记或错记")
     # 不允许漏掉恢复限制，也不能把原文限定为散步的一天改成自选训练。
     choices = ({"pe": ["pe"], "exam": ["short"], "cold": ["lower"]} if teen else
                {} if senior or gym else
@@ -146,8 +161,10 @@ def product_spec(name, p, text, tables, params, bans):
         k = q["id"]
         require(q["text"] and q["notice"] and q["outcome"] in ORDER, f"{name} {k} 题目不完整")
         require(set(q.get("variants", [])) <= vids and set(q.get("relax", [])) <= aids, f"{name} {k} 选项不适用")
-        require(q.get("recovery") == (kind if k in ("ill", "postIll") else None), f"{name} {k} 恢复条件错误")
-        stop = k in COMMON or k in ("postIll", "overtime") or senior
+        require(q.get("symptom") == SYMPTOMS.get(k), f"{name} {k} 不适漏记或错记")
+        require(q.get("medical", False) == (k in MEDICAL or (senior and k == "ill")), f"{name} {k} 就医标记错误")
+        require(q.get("recovery") == (kind if k in ("ill", "postIll", "illChest") else None), f"{name} {k} 恢复条件错误")
+        stop = k in COMMON or k in ("postIll", "illChest", "overtime") or senior
         outcome = ("生病停练" if k == "ill" else "今天不练" if stop else "按非训练日过" if k not in choices
                    else "最低可行" if k == "reluctant" else "精简版")
         optional = k in ({"cold", "pe"} if teen else set() if senior or gym else {"tired", "reluctant"})
@@ -207,5 +224,5 @@ def data(plans, read_product):
     for k in ("rest", "activity"):
         counts[k] = dict(training=False, advance=False, increase=False, breaksGap=False, rotation=False, mastery=False)
     return dict(version=1, outcomeOrder=ORDER, byProduct=by_name, counts=counts, countDesign="DAY_COUNT",
-                limits=dict(oneWorkoutPerLocalDay=True, mergeSymptoms=True, mergeRecovery=True,
+                limits=dict(oneWorkoutPerLocalDay=True, mergeSymptoms=True, mergeRecovery=True, mergeMedical=True,
                             chooseBeforeFirstPart=True, combineVariants=False, variantsDuringTrainingWeek=False))

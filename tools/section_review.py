@@ -98,7 +98,7 @@ def dependencies(product, chapters, intake, plans, rules, clips):
             if plan:
                 d["limits"] = day["limits"]
             d.update(screening=screening, excluded=intake["not_covered"] if age in ("a18", "a40") else [],
-                     gates=[q for q in spec.get("questions", []) if q.get("symptom") or q.get("recovery")])
+                     gates=[q for q in spec.get("questions", []) if q.get("symptom") or q.get("recovery") or q.get("medical")])
             attach("conditions", "derivedConditions")
         if "作息" in title and stages:
             d.update(stages=stages, bedtime=intake["bedtime"])

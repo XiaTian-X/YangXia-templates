@@ -81,6 +81,71 @@ class Adaptation(unittest.TestCase):
                 self.assertNotIn("symptom", qs["postIll"])
                 self.assertTrue(spec["recoveryRule"]["firstHalf"])
 
+    def test_stop_collects_independent_obligations(self):
+        for spec in SPECS.values():
+            q = {x["id"]: x for x in spec["questions"]}
+            for key in ("calf", "chest", "painMedical", "dizzyMedical", "otherMedical"):
+                self.assertIs(q[key]["medical"], True)
+                self.assertEqual(q[key]["outcome"], "今天不练")
+            self.assertNotIn("symptom", q["otherMedical"])
+            if spec["age"] == "a65":
+                self.assertEqual(q["ill"]["recovery"], "senior")
+                self.assertTrue(q["ill"]["medical"])
+                for key in ("glucose", "glucoseSymptoms", "glucoseDizzy", "glucoseChest", "glucoseSpeech"):
+                    self.assertIn("胰岛素", q[key]["text"])
+                    self.assertEqual(q[key]["outcome"], "今天不练")
+                self.assertIn("还没吃饭", q["glucose"]["text"])
+                self.assertNotIn("吃糖", q["glucose"]["notice"])
+                for key in ("glucose", "glucoseSymptoms", "glucoseSpeech"):
+                    self.assertNotIn("symptom", q[key])
+                self.assertEqual(q["glucoseDizzy"]["symptom"], "dizzy")
+                self.assertEqual(q["glucoseChest"]["symptom"], "chest")
+                self.assertTrue(q["glucoseSpeech"]["medical"])
+                self.assertIn("120", q["glucoseSpeech"]["notice"])
+            else:
+                expected = "teen" if spec["age"] == "a13" else "adult"
+                for key in ("postIll", "illChest"):
+                    self.assertTrue(q[key]["medical"])
+                    self.assertEqual(q[key]["recovery"], expected)
+                self.assertEqual(q["illChest"]["symptom"], "chest")
+                if expected == "adult":
+                    self.assertIn("咳嗽到胸口发闷", q["illChest"]["text"])
+                self.assertNotIn("胸口发闷", q["ill"]["text"])
+
+    def test_reject_missing_parallel_obligation(self):
+        for flags in ("chest adult", "adult medical", "chest medical", "chest teen medical", "chest adult medical pain"):
+            tables = build.md_tables(readiness.PATH)
+            row = next(r for r in tables[0][1] if r["范围"] == "成人" and r["编号"] == "illChest")
+            row["标记"] = flags
+            with self.subTest(flags=flags), self.assertRaises(build.BuildError):
+                readiness.product_spec(BW, PLANS[BW], product(BW), tables, build.load_params(), redlines.load())
+
+    def test_lookup_keeps_later_levels_and_step_limits(self):
+        def find(name, key):
+            selected = [m for m in RULES["externalMoves"] if m.get("moveId") == key and name in m["products"]]
+            self.assertEqual(len(selected), 1)
+            m = selected[0]
+            loc = next(x for x in m["locations"] if x["product"] == name)
+            self.assertIn(loc["requirement"], m["reason"])
+            return m, loc
+
+        for suffix in ("", "（稳定期）"):
+            for age, earliest in (("18-39", 2), ("40-64", 3)):
+                for venue in ("居家", "纯徒手"):
+                    name = age + "岁-" + venue + "版" + suffix
+                    _, bss = find(name, "bss")
+                    self.assertEqual((bss["day"], bss["order"], bss["level"], bss["minRound"]), ("A", 2, 3, earliest))
+                    _, stool = find(name, "split-squat-stool")
+                    self.assertEqual(stool.get("minRound"), None if earliest == 2 else 2)
+            step, loc = find(OLDER + suffix, "a65-10-step")
+            self.assertIn("上下台阶", step["aliases"])
+            self.assertEqual((loc["order"], loc["kind"]), (10, "addOn" if suffix else "optional"))
+            self.assertIn(loc["requiresEachTime"], step["reason"])
+            self.assertIn("膝盖疼、没有扶手也不做", step["reason"])
+            if suffix:
+                self.assertIn("医生须同意加这一项", loc["requirement"])
+                self.assertIn("每轮最多加一项", loc["requirement"])
+
     def test_school_and_alternatives(self):
         teen = SPECS[TEEN]
         self.assertIn("不做 A 日", teen["school"]["beforeTest"])
