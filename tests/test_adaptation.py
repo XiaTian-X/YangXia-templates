@@ -10,11 +10,14 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build
+import equipment
 import external_moves
 import intake
+import plans
 import readiness
 import redlines
 import section_review as review
+import stretches
 
 
 def read(file):
@@ -156,7 +159,8 @@ class Adaptation(unittest.TestCase):
         self.assertEqual(versions["short"]["take"], 3)
         self.assertEqual(versions["lower"]["setsLess"], 1)
         self.assertEqual(SPECS[BW]["recoveryRule"]["waitHoursAfterFever"], 48)
-        self.assertFalse(SPECS[GYM]["variants"])
+        self.assertEqual({v["id"] for v in SPECS[GYM]["variants"]},
+                         {"swap-smith", "swap-leg", "swap-row", "swap-press"})
         self.assertIn("周末集中", SPECS[GYM]["moveDay"])
         self.assertNotIn("late", [q["id"] for q in SPECS[GYM]["questions"]])
         for name, spec in SPECS.items():
@@ -173,7 +177,13 @@ class Adaptation(unittest.TestCase):
             self.assertTrue(READY["counts"][key]["breaksGap"])
             self.assertFalse(READY["counts"][key]["increase"])
         self.assertFalse(any(READY["counts"]["activity"].values()))
-        self.assertTrue(all(not r["export"]["ok"] for r in PLANS[BW]["rows"] if r["day"] == "B+C"))
+        for r in PLANS[BW]["rows"]:
+            if r["day"] != "B+C":
+                continue
+            easier = r["order"] == 3 and r["moves"] == ["pushup"]
+            self.assertEqual(r["export"]["ok"], not easier and r["moves"] != ["ytw"])
+            if easier:
+                self.assertIn("多做 1 组俯卧撑", r["export"]["reason"])
 
     def test_reject_rule_damage(self):
         for name, mode in [(OLDER, "missing"), (OLDER, "redline"), (TEEN, "quote"), (TEEN, "wrong"), (TEEN, "dose"),
@@ -213,7 +223,7 @@ class Adaptation(unittest.TestCase):
     def test_lookup_never_creates_a_prescription(self):
         moves = RULES["externalMoves"]
         self.assertFalse(any("hint" in m for m in moves))
-        bar = next(m for m in moves if m["name"] == "单杠")
+        bar = next(m for m in moves if m["name"] == "高单杠")
         self.assertEqual(bar["status"], "候选")
         self.assertIn("引体向上", bar["aliases"])
         self.assertIn(BW, bar["products"])
@@ -226,6 +236,134 @@ class Adaptation(unittest.TestCase):
                 self.assertIn(x["moveId"], {m["id"] for m in M["exercises"]})
                 for pos in x["locations"]:
                     self.assertIn((pos["day"], pos["order"]), external_moves.rows_for(PLANS[pos["product"]], x["moveId"]))
+
+
+class Expansion(unittest.TestCase):
+    def test_gym_reduced_rotation_only_publishes_three_days_per_week(self):
+        for name, p in PLANS.items():
+            if p["venue"] != "gym" or p["phase"] != "起始":
+                continue
+            segment = p["segments"]["减量"]
+            self.assertEqual(segment["days"], list("ABCD"))
+            self.assertEqual(segment["daysByWeek"], {str(i): list(days) for i, days in
+                             enumerate(("ABC", "DAB", "CDA", "BCD"), 1)})
+            for key, days in segment["daysByWeek"].items():
+                def active(kind):
+                    return [r for r in p["rows"] if kind in r["segments"] and int(key) in r["weeks"]]
+                self.assertEqual({r["day"] for r in active("减量")}, set(days))
+                def dose(rows):
+                    return [{k: v for k, v in r.items() if k not in ("weeks", "segments", "evidence")} for r in rows]
+                self.assertEqual(dose(active("减量")), dose([r for r in active("标准") if r["day"] in days]))
+        wrong = copy.deepcopy(PLANS[GYM])
+        wrong["segments"]["减量"]["quotes"] = []
+        with self.assertRaisesRegex(build.BuildError, "逐周"):
+            plans.gym_rotation(wrong)
+
+    def test_combined_uses_correct_day_not_circuit_or_larger_quote(self):
+        import exercises
+        index = exercises.load()
+        codes = {p["code"] for p in PLANS.values()}
+        rows, _, _ = plans.load(index, codes, plans.load_conditions(codes))
+        for code in ("a18·home", "a40·home", "a18·bw", "a40·bw"):
+            self.assertEqual(plans.check_combined(code, rows, code), [])
+            changed = copy.deepcopy(rows)
+            first = next(r for r in changed if code in r["products"] and r["day"] == "B+C" and
+                         r["order"] == 1 and 1 in r["weeks"])
+            self.assertEqual(first["sets"], 2)
+            first["sets"] = 3
+            self.assertTrue(plans.check_combined(code, changed, code))
+
+    def test_alternation_is_explicit_and_old_readers_stay_on_text(self):
+        for p in PLANS.values():
+            if p["age"] == "a65":
+                continue
+            for row in p["rows"]:
+                if row["moves"] == ["dead-bug"]:
+                    self.assertEqual(row["alternate"]["first"], "leftLeg" if p["age"] == "a13" else "rightLeg")
+                    self.assertEqual(row["export"], dict(ok=False, reason="需交替报数"))
+                    self.assertIn("dead-bug", p["cues"])
+                elif row["moves"] == ["shoulder-tap"]:
+                    self.assertTrue(row["manualAlternate"])
+                    self.assertFalse(row["export"]["ok"])
+                    self.assertIn("停顿未写秒数", row["export"]["reason"])
+                    self.assertIn("levels", p["cues"]["shoulder-tap"])
+        wrong = copy.deepcopy(PLANS[TEEN])
+        next(r for r in wrong["rows"] if r.get("alternate"))["alternate"]["first"] = "rightLeg"
+        with self.assertRaisesRegex(build.BuildError, "起侧"):
+            plans.check_alternating(wrong)
+
+    def test_stretches_are_specific_to_age_day_and_context(self):
+        for n, spec in SPECS.items():
+            seq = spec["stretches"]
+            self.assertTrue(all("## " + v["source"] in product(n) for v in seq.values()))
+            if spec["age"] == "a65":
+                self.assertEqual(set(seq), {"all"})
+                self.assertEqual([(s["perSide"], s["seconds"]) for s in seq["all"]["steps"]],
+                                 [(True, 20), (True, 20), (False, 20), (True, 20), (False, 90)])
+                self.assertIn("扶 A 椅", seq["all"]["steps"][1]["text"])
+            elif spec["age"] == "a13":
+                self.assertEqual(set(seq), set("ABC"))
+                self.assertEqual(seq["B"]["steps"][-1], seq["C"]["steps"][0])
+                self.assertNotIn("seconds", seq["C"]["steps"][-1])
+            else:
+                self.assertEqual(set(seq), {"A", "B", "C", "D", "rest"})
+                for d in "ABCD":
+                    regular, end = seq[d]["steps"][:-1], seq[d]["steps"][-1]
+                    self.assertEqual({s["seconds"] for s in regular}, {20})
+                    self.assertEqual((end["seconds"], end["inhaleSeconds"], end["exhaleSeconds"]), (50, 4, 6))
+                rest = seq["rest"]["steps"]
+                self.assertEqual([s["seconds"] for s in rest], [30]*9 + [240])
+                self.assertEqual(sum(s["seconds"] * (2 if s["perSide"] else 1) for s in rest), 720)
+        with self.assertRaises(build.BuildError):
+            stretches.data(product(OLDER).replace("每侧 20 秒（约 1 分钟）", "20 秒"), "a65", "chair")
+        with self.assertRaisesRegex(build.BuildError, "日标题"):
+            stretches.data(product(TEEN).replace("**B 日（上肢推）**", "**A 日（上肢推）**"), "a13", "bw")
+
+    def test_bar_is_local_to_product_and_never_in_the_regular_adult_row(self):
+        for n, p in PLANS.items():
+            s = SPECS[n]
+            versions = [v for v in s["variants"] if v["id"] == "low-bar"]
+            if p["venue"] != "bw":
+                self.assertFalse(versions or s.get("bars"))
+                continue
+            variant, = versions
+            bar, = s["bars"]
+            self.assertEqual(bar["kind"], "low")
+            self.assertIn("承重", "".join(bar["checks"]))
+            self.assertEqual(bar["move"], variant["move"])
+            self.assertIn(bar["move"], p["cues"])
+            if p["age"] == "a13":
+                self.assertIn("腰到胸口之间", "".join(bar["checks"]))
+                self.assertIn("毛巾", variant["fallback"])
+                self.assertIn("墙面天使", variant["fallbackC5"])
+            else:
+                self.assertEqual((variant["move"], variant["day"], variant["order"]), ("low-bar-row", "C", 1))
+                self.assertFalse(any("low-bar-row" in r["moves"] for r in p["rows"]))
+                self.assertIn("不补量", variant["fallback"])
+                self.assertEqual(variant["byWeek"], {
+                    str(w): dict(sets=3 if w % 4 == 1 else 4, reps=8, rest=90)
+                    for w in range(1, 13 if p["phase"] == "稳定" else 5)})
+        with self.assertRaises(build.BuildError):
+            equipment.adult_bar(PLANS[BW], product(BW).replace("额定承重适合本人", "能挂住"))
+        with self.assertRaises(build.BuildError):
+            equipment.teen_bar(PLANS[TEEN], product(TEEN).replace("高度在你腰到胸口之间", "高杠也可"))
+        with self.assertRaises(build.BuildError):
+            equipment.teen_bar(PLANS[TEEN], product(TEEN).replace("不套用这里的组数", "沿用普通课组数"))
+        changed = copy.deepcopy(PLANS[BW])
+        next(r for r in changed["rows"] if r["day"] == "C" and r["order"] == 1)["rest"] = 45
+        with self.assertRaisesRegex(build.BuildError, "与 C1 不符"):
+            equipment.adult_bar(changed, product(BW))
+
+    def test_swaps_require_explicit_permission_and_matching_doses(self):
+        p = copy.deepcopy(PLANS[GYM])
+        for n, spec in SPECS.items():
+            swaps = [v for v in spec["variants"] if v.get("kind") == "swap"]
+            self.assertEqual(len(swaps), 4 if spec["venue"] == "gym" else 0)
+        with self.assertRaises(build.BuildError):
+            equipment.gym_swaps(p, product(GYM).replace("| 腿举机 / 高脚杯深蹲 |", "| 腿举机 |"))
+        next(r for r in p["rows"] if r["moves"] == ["gym-goblet-squat"])["rest"] -= 1
+        with self.assertRaisesRegex(build.BuildError, "不一致"):
+            equipment.gym_swaps(p, product(GYM))
 
 
 class Chapters(unittest.TestCase):
@@ -241,6 +379,14 @@ class Chapters(unittest.TestCase):
                     clips=self.clips, approvals={})
         args.update(options)
         return review.sections(**args)
+
+    def test_stretch_rules_expire_the_source_chapter(self):
+        rules = copy.deepcopy(RULES)
+        series = rules["readiness"]["byProduct"][BW]["stretches"]["A"]
+        series["steps"][0]["seconds"] += 1
+        before = {c["title"]: c["contentSha256"] for c in self.sections()}
+        after = {c["title"]: c["contentSha256"] for c in self.sections(rules=rules)}
+        self.assertNotEqual(before[series["source"]], after[series["source"]])
 
     def test_no_approval_preserves_declaration_and_release_is_independent(self):
         sections = self.sections()
@@ -288,9 +434,10 @@ class Chapters(unittest.TestCase):
             for args in (dict(verified="否"), dict(scope="未确认"), dict(status="待处理"), dict(status="撤回")):
                 path.write_text(header + row(first, **args), encoding="utf-8")
                 self.assertNotIn("review", self.sections(approvals=review.records(path))[1])
-            path.write_text(header + row(first, role="私人身份"), encoding="utf-8")
-            with self.assertRaises(build.BuildError):
-                review.records(path)
+            for role in ("私人身份", "AI"):
+                path.write_text(header + row(first, role=role), encoding="utf-8")
+                with self.assertRaises(build.BuildError):
+                    review.records(path)
 
     def test_figure_and_machine_rule_dependencies(self):
         text = "# 示例\n## 甲\n![图](img/test.svg)\n## 乙\n无图\n"

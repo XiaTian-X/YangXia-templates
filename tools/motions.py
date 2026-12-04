@@ -10,6 +10,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from build import CONTENT, DIST, BuildError, md_tables
+import equipment
 
 RULES_FILE = CONTENT / "rules" / "动作示意.md"
 FORMAT = "yangxia.motions/1"
@@ -130,6 +131,7 @@ def needed(plans):
     """训练单标了可导出的动作，加上这些行能用到的难度级对应的动作。"""
     out = set()
     for p in plans["products"].values():
+        out.update(equipment.extra_moves(p["code"]))
         ladders = p.get("ladders", {})
         for r in p["rows"]:
             if not r["export"].get("ok"):

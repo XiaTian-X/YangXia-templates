@@ -16,6 +16,7 @@
 import re
 
 from build import CONTENT, DIST, BuildError, md_tables
+import equipment
 
 PATH = CONTENT / "rules" / "培训期.md"
 CHAPTER = "培训期：第 1 周怎么练"         # 成品里的章名（不编章号）
@@ -208,9 +209,9 @@ def needed(entry):
     """(进跟练的动作 ID 集合, 要写做法的级 {(阶梯, 级): 级}, 每个同 ID 的级组 [(阶梯, 动作 ID, 起点级, [级…])])。
     进跟练：训练单可导出的行用到的动作；阶梯行展开成能导出的每一级（这一轮以后才用的也算）；括号写的不算。"""
     code = entry["code"]
-    ids, used = set(), []
+    ids, used = equipment.extra_moves(code), []
     for r in entry["rows"]:
-        if not r["export"]["ok"]:
+        if not (r["export"]["ok"] or r.get("alternate") or r.get("manualAlternate")):
             continue
         for mv in r["moves"]:
             if mv.startswith("（"):
@@ -495,7 +496,7 @@ def check_cards(name, age, text, entry, index, rl, own_breathing=None):
     # 讲解的"呼吸"念的是呼吸节奏原文：进跟练的行、进跟练的动作在这份成品里自己的呼吸节奏都要过上屏红线
     # （主仓库按器材选一个的逐组训练、难度级换了动作 ID 的，用动作自己的那一条）
     for r in entry["rows"]:
-        if r["export"]["ok"] and r.get("breathing"):
+        if (r["export"]["ok"] or r.get("alternate") or r.get("manualAlternate")) and r.get("breathing"):
             for w in _onscreen(rl, age, r["breathing"]):
                 out.append(f"{'/'.join(r['moves'])} 的呼吸节奏有上屏红线词「{w}」（讲解时会上屏）")
     for eid in sorted(ids):

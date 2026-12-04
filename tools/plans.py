@@ -321,6 +321,19 @@ def _plan_row(r, where, ids, codes, conditions):
         out["export"] = {"ok": False, "reason": r["导出"][5:]}
     else:
         raise BuildError(f"{where}：导出写 可导出，或 照成品做：原因")
+    # 旧端按文字显示，不能把交替解读成两侧整组或只做一侧。
+    if out["moves"] == ["dead-bug"]:
+        first = {"leftLeg" if c == "a13·bw" else "rightLeg" for c in out["products"]}
+        if len(first) != 1 or out["export"].get("reason") != "需交替报数":
+            raise BuildError(f"{where}：死虫式须按年龄分行、标需交替报数")
+        out["alternate"] = {"first": first.pop()}
+    if out["moves"] == ["shoulder-tap"]:
+        if out["export"].get("reason") != "碰肩停顿未写秒数，按原文左右交替":
+            raise BuildError(f"{where}：平板肩点须手动交替")
+        out["manualAlternate"] = True
+    if ("alternate" in out or "manualAlternate" in out) and (
+            not out["sets"] or not out["reps"] or out["reps"]["unit"] != "reps" or not out["rest"]):
+        raise BuildError(f"{where}：交替动作须有组数、每侧次数和组间休息")
     if out["export"]["ok"]:
         if any(mv.startswith("（") for mv in out["moves"]) and out["trim"]["kind"] != "choose":
             raise BuildError(f"{where}：（名称）只能照成品做，或者作为按器材选一个里的一项")
@@ -971,6 +984,10 @@ def check_product(p, text, rows, ladders, segs, conditions, index, groups, rules
     problems += check_ladder_rules(code, ladders, rows, text, index, where)
     problems += check_variants(code, rows, conditions, where, index, ladders)
     problems += check_reduced(code, rows, conditions, where)
+    if code in ("a18·home", "a40·home", "a18·bw", "a40·bw") and any(
+        code in sg["products"] and sg["segment"] == "减量" for sg in segs
+    ):
+        problems += check_combined(code, rows, where)
     problems += check_checkin(text, where)
     if rules:
         problems += check_rule_numbers(code, rules, load_design_ids(), text, where)
@@ -1400,9 +1417,7 @@ def check_reduced(code, rows, conditions, where):
             continue
         cond = r["condition"]
         std = [x for x in rows if code in x["products"] and "标准" in x["segments"] and x["moves"] == r["moves"]
-               and set(r["weeks"]) <= set(x["weeks"]) | set() and x["condition"] == cond]
-        std = [x for x in rows if code in x["products"] and "标准" in x["segments"] and x["moves"] == r["moves"]
-               and x["condition"] == cond and set(r["weeks"]) & set(x["weeks"])]
+               and x["block"] == r["block"] and x["condition"] == cond and set(r["weeks"]) & set(x["weeks"])]
         tag = f"{where}：{r['where']}（减量段）"
         if not r["quotes"]:
             problems.append(f"{tag}：减量段专有的行要写正文原句")
@@ -1416,6 +1431,31 @@ def check_reduced(code, rows, conditions, where):
                         problems.append(f"{tag}：第 {w} 周组数 {r[k]} 和标准段（{x[k]}）不一样，原句里也没有")
                 if r["reps"] != x["reps"] or r["rest"] != x["rest"] or r["levels"] != x["levels"] or r["reps_from"] != x["reps_from"]:
                     problems.append(f"{tag}：第 {w} 周的次数、休息、级要和标准段 {x['where']} 一样")
+    return problems
+
+
+def check_combined(code, rows, where):
+    """B+C 五项逐个核对原日和条件。不能用 D 日循环，或用另一条原句碰巧有的组数。"""
+    problems = []
+    positions = [("B", 1), ("C", 1), ("B", 2), ("C", 3 if code.endswith("·bw") else 4), ("A", 7)]
+    for w in range(1, 5):
+        current = [r for r in rows if code in r["products"] and w in r["weeks"]]
+        combined = [r for r in current if "减量" in r["segments"] and r["day"] == "B+C"]
+        if {r["order"] for r in combined} != set(range(1, 6)):
+            problems.append(f"{where} 第 {w} 周 B+C 顺序或项数不对")
+        for i, (day, order) in enumerate(positions, 1):
+            originals = [r for r in current if "标准" in r["segments"] and r["day"] == day and r["order"] == order]
+            selected = [r for r in combined if r["order"] == i]
+            if not originals or len(selected) != len(originals) or any(
+                sum(r["condition"] == o["condition"] for r in selected) != 1 for o in originals
+            ):
+                problems.append(f"{where} 第 {w} 周 B+C 第 {i} 项条件分支不全")
+            for r in selected:
+                original = next((o for o in originals if o["condition"] == r["condition"]), None)
+                keys = ("moves", "block", "reps", "reps_from", "levels", "rest", "export")
+                if (not original or original["sets"] is None or any(r[k] != original[k] for k in keys)
+                        or r["sets"] != min(original["sets"], 3)):
+                    problems.append(f"{where} 第 {w} 周 B+C 第 {i} 项应沿用 {day}{order} 的条件和做法，组数不超过合并日上限")
     return problems
 
 
@@ -1685,6 +1725,50 @@ def evidence(code, rows, derived, conditions):
     return out
 
 
+def gym_rotation(entry):
+    """同一训练单按处方周排三天。减量的行也只发布该周可练的日子。"""
+    reduced = entry["segments"]["减量"]
+    schedule = {str(w): list(days) for w, days in enumerate(("ABC", "DAB", "CDA", "BCD"), 1)}
+    source = "，".join(f"第 {w} 周 " + "、".join(days) for w, days in schedule.items())
+    if reduced["days"] != list("ABCD") or source not in [q["text"] for q in reduced["quotes"]]:
+        raise BuildError("健身房减量轮换须逐周对应下一轮原文")
+    reduced["daysByWeek"] = schedule
+    rows = []
+    for r in entry["rows"]:
+        if r["segments"] != ["标准", "减量"]:
+            raise BuildError("健身房减量须共用标准段的当周训练单")
+        rows.append(dict(r, segments=["标准"]))
+        weeks = [w for w in r["weeks"] if r["day"] in schedule[str(w)]]
+        if weeks:
+            selected = dict(r, segments=["减量"], weeks=weeks)
+            if "evidence" in r:
+                selected["evidence"] = {w: refs for w, refs in r["evidence"].items() if int(w) in weeks}
+            rows.append(selected)
+    entry["rows"] = rows
+
+
+def check_alternating(entry):
+    """确认标记与年龄、原文方向和节奏相符。动作索引的旧 perSide 含义保持不变。"""
+    teen = entry["age"] == "a13"
+    for row in entry["rows"]:
+        alternating, manual = row.get("alternate"), row.get("manualAlternate")
+        if not (alternating or manual):
+            continue
+        words = " ".join(q["text"] for q in row["quotes"])
+        breath = row.get("breathing", "")
+        if alternating:
+            first = "leftLeg" if teen else "rightLeg"
+            start = "右手往头后方、左腿往前" if teen else "慢慢伸直右腿"
+            ok = (not manual and row["moves"] == ["dead-bug"] and alternating == {"first": first}
+                  and start in words and (teen or "左手" in words) and "换" in words
+                  and "伸出去约 2 秒" in breath and ("收回约 2 秒" if teen else "收回来约 2 秒") in breath)
+        else:
+            ok = (manual is True and row["moves"] == ["shoulder-tap"] and
+                  "碰到停一下" in words and "换另一只手" in breath)
+        if not ok or row["export"]["ok"]:
+            raise BuildError(f"{entry['code']} {row['moves']}：核对交替动作的起侧、做法和节奏")
+
+
 def data_json(products, version, read_product=None):
     """dist/data/plans.json 和 rules.json 的内容（字符串）。读的一方忽略不认识的字段。"""
     import json
@@ -1734,6 +1818,8 @@ def data_json(products, version, read_product=None):
                          for sg in segs if code in sg["products"]},
             "rows": prow, "ladders": lads,
         }
+        if p["场地"] == "gym":
+            gym_rotation(out[p["文件名"]])
     # 稳定期成品：由同一家族起始期成品的标准段派生（tools/stable.py）
     import stable
     for sp, bp in stable.stable_products(products):
@@ -1744,6 +1830,8 @@ def data_json(products, version, read_product=None):
             out[sp["文件名"]] = entry
     for name, entry in out.items():
         entry.setdefault("phase", "起始")
+        if read_product is not None:
+            check_alternating(entry)
     # 阶段 9：每份训练成品的《跟练要领卡》（从成品正文读，问题由 check.py 报）
     import training
     if read_product is not None:
