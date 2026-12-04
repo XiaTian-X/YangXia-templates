@@ -1876,8 +1876,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -1907,8 +1908,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -3206,8 +3208,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -3237,8 +3240,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -4330,8 +4334,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -4361,8 +4366,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -5160,8 +5166,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -5209,8 +5216,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -8150,8 +8158,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "单车按 D 日第一部分的时长和间歇骑"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -12517,8 +12526,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按 D 日第一部分的时长和间歇做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -15884,8 +15894,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -15915,8 +15926,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -17214,8 +17226,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -17245,8 +17258,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -18338,8 +18352,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -18369,8 +18384,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -19168,8 +19184,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -19217,8 +19234,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按当周递进的时长做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -22335,8 +22353,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "单车按 D 日第一部分的时长和间歇骑"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -26835,8 +26854,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按 D 日第一部分的时长和间歇做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -28289,8 +28309,10 @@
       "kind": "keep"
      },
      "export": {
-      "ok": true
+      "ok": false,
+      "reason": "坐站起按原文换气，坐稳后手动确认"
      },
+     "manualStand": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -28331,8 +28353,10 @@
       "kind": "keep"
      },
      "export": {
-      "ok": true
+      "ok": false,
+      "reason": "坐站起按原文换气，坐稳后手动确认"
      },
+     "manualStand": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -28384,8 +28408,10 @@
       "kind": "keep"
      },
      "export": {
-      "ok": true
+      "ok": false,
+      "reason": "坐站起按原文换气，坐稳后手动确认"
      },
+     "manualStand": true,
      "quotes": [
       {
        "section": "下一轮的方向",
@@ -33593,6 +33619,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -34240,6 +34267,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -34866,6 +34894,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -35362,6 +35391,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -35417,6 +35447,20 @@
     }
    ],
    "ladders": {},
+   "sourceWeeks": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
    "cues": {
     "dead-bug": {
      "name": "死虫式",
@@ -38704,8 +38748,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "单车按 D 日第一部分的时长和间歇骑"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -39891,6 +39936,20 @@
      }
     ]
    },
+   "sourceWeeks": [
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4
+   ],
    "cues": {
     "dead-bug": {
      "name": "死虫式",
@@ -43664,8 +43723,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按 D 日第一部分的时长和间歇做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -44983,6 +45043,20 @@
      }
     ]
    },
+   "sourceWeeks": [
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4
+   ],
    "cues": {
     "dead-bug": {
      "name": "死虫式",
@@ -46259,6 +46333,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -46906,6 +46981,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -47532,6 +47608,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -48028,6 +48105,7 @@
       "ok": false,
       "reason": "有氧每次多久见《稳定期说明》（有高血压没问过医生的保持第 2 周）"
      },
+     "cardio": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -48083,6 +48161,20 @@
     }
    ],
    "ladders": {},
+   "sourceWeeks": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
    "cues": {
     "dead-bug": {
      "name": "死虫式",
@@ -51560,8 +51652,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "单车按 D 日第一部分的时长和间歇骑"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -52747,6 +52840,20 @@
      }
     ]
    },
+   "sourceWeeks": [
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4
+   ],
    "cues": {
     "dead-bug": {
      "name": "死虫式",
@@ -56658,8 +56765,9 @@
      },
      "export": {
       "ok": false,
-      "reason": "有氧按 D 日第一部分的时长和间歇做"
+      "reason": "有氧按本周核定的方式和时长做"
      },
+     "cardio": true,
      "quotes": [],
      "note": ""
     },
@@ -57977,6 +58085,20 @@
      }
     ]
    },
+   "sourceWeeks": [
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4
+   ],
    "cues": {
     "dead-bug": {
      "name": "死虫式",
@@ -58342,8 +58464,10 @@
       "kind": "keep"
      },
      "export": {
-      "ok": true
+      "ok": false,
+      "reason": "坐站起按原文换气，坐稳后手动确认"
      },
+     "manualStand": true,
      "quotes": [],
      "note": "",
      "evidence": {
@@ -59432,6 +59556,20 @@
     }
    ],
    "ladders": {},
+   "sourceWeeks": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
    "cues": {
     "a65-01-sit-to-stand": {
      "name": "坐站起",
@@ -62863,6 +63001,20 @@
      }
     ]
    },
+   "sourceWeeks": [
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4
+   ],
    "cues": {
     "dead-bug": {
      "name": "死虫式",

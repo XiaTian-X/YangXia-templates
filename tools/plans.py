@@ -321,6 +321,14 @@ def _plan_row(r, where, ids, codes, conditions):
         out["export"] = {"ok": False, "reason": r["导出"][5:]}
     else:
         raise BuildError(f"{where}：导出写 可导出，或 照成品做：原因")
+    if out["moves"][0] in ("（徒手有氧）", "（动感单车）", "（坡度快走或椭圆机）", "（D5 有氧）"):
+        if out["export"].get("reason") != "有氧按本周核定的方式和时长做":
+            raise BuildError(f"{where}：有氧行不能自行指定稳态、间歇或时长")
+        out["cardio"] = True
+    if out["moves"] == ["a65-01-sit-to-stand"]:
+        if out["export"].get("reason") != "坐站起按原文换气，坐稳后手动确认" or out["order"] != 1:
+            raise BuildError(f"{where}：坐站起须在开头手动进行")
+        out["manualStand"] = True
     # 旧端按文字显示，不能把交替解读成两侧整组或只做一侧。
     if out["moves"] == ["dead-bug"]:
         first = {"leftLeg" if c == "a13·bw" else "rightLeg" for c in out["products"]}
@@ -1827,11 +1835,18 @@ def data_json(products, version, read_product=None):
             entry = stable.derive_product(out[bp["文件名"]], sp["文件名"])
             entry.pop("_name")
             entry["base"] = bp["文件名"]
+            # 和 stable.derive_product 的三种来源保持一致，消费端不得再猜节奏来自哪一周。
+            fixed = entry["venue"] in ("gym", "chair")
+            entry["sourceWeeks"] = [4 if fixed else i % stable.ROUND_WEEKS + 1 for i in range(stable.CYCLE_WEEKS)]
             out[sp["文件名"]] = entry
     for name, entry in out.items():
         entry.setdefault("phase", "起始")
         if read_product is not None:
             check_alternating(entry)
+            for row in entry["rows"]:
+                if row.get("manualStand") and not all(k in row.get("breathing", "") for k in
+                        ("吸气，身体往前倾", "呼气，双腿用力站起来", "站直后照常换一口气", "吸气，慢慢坐下", "第 3 周起")):
+                    raise BuildError(f"{name}：坐站起缺呼吸原文")
     # 阶段 9：每份训练成品的《跟练要领卡》（从成品正文读，问题由 check.py 报）
     import training
     if read_product is not None:

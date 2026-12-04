@@ -41,6 +41,32 @@ OLDER = "65岁以上-椅子辅助版"
 
 
 class Adaptation(unittest.TestCase):
+    def test_senior_stand_and_companion(self):
+        senior = next(x for x in FORM["screening"] if x["age"] == "a65")
+        for name, p in PLANS.items():
+            if p["age"] != "a65":
+                continue
+            self.assertIn(SPECS[name]["companionQuestion"], senior["items"])
+            rows = [r for r in p["rows"] if "a65-01-sit-to-stand" in r["moves"]]
+            self.assertTrue(rows)
+            for r in rows:
+                self.assertTrue(r["manualStand"])
+                self.assertFalse(r["export"]["ok"])
+                self.assertIn("站直后照常换一口气", r["breathing"])
+
+    def test_source_week_and_explicit_cardio(self):
+        for name, p in PLANS.items():
+            if p["phase"] == "稳定":
+                expected = [4] * 12 if p["venue"] in ("gym", "chair") else [1, 2, 3, 4] * 3
+                self.assertEqual(p["sourceWeeks"], expected, name)
+            if p["age"] in ("a18", "a40"):
+                rows = [r for r in p["rows"] if r.get("cardio")]
+                self.assertEqual({r["day"] for r in rows}, set("ABCD" if p["venue"] == "gym" else "D"), name)
+                self.assertTrue(all(not r["export"]["ok"] and "间歇" not in r["export"]["reason"] for r in rows))
+        stage = next(x for x in FORM["stages"] if x["age"] == "a65")
+        self.assertEqual(stage["wakeTargetLimit"], "06:00")
+        self.assertIn("22:40", stage["bedtimeNote"])
+
     def test_screening_appends_and_rejects_old_question_swap(self):
         for s in FORM["screening"]:
             before = dict(a06=9, a13=9, a18=8, a40=8).get(s["age"])

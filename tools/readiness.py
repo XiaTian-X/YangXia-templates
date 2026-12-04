@@ -198,6 +198,10 @@ def product_spec(name, p, text, tables, params, bans):
         return lines[0].removeprefix("- ").replace("**", "")
 
     if senior:
+        question = "记性明显变差、容易糊涂（这种情况要家人全程陪着练）"
+        require("- " + question in body and "医生明确同意独练" in body and
+                "任一项不满足或拿不准，要有人全程在旁，没人陪就先不练" in body, f"{name} 缺陪护条件")
+        spec["companionQuestion"] = question
         spec["existingFallCheck"] = "最近摔倒过还没告诉医生的，今天不练。先看医生，同意后再练平衡动作。"
     if teen:
         spec["school"] = dict(exam=line("考试周练 2 次"), highSchool=line("周末挑一个没补课"),

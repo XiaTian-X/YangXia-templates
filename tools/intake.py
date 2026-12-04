@@ -101,6 +101,13 @@ _LEGACY = {
 def with_screening_items(intake, read_product):
     """给每个筛查条目填上从成品摘出来的 items。read_product(成品名) 返回成品全文。"""
     for stage in intake["stages"]:
+        if stage.get("age") == "a65":
+            note = "平时习惯 6 点以后才起床的，先选 06:00 这一行"
+            text = read_product(next(s["product"] for s in intake["screening"] if s["age"] == "a65"))
+            if note not in text or "| 06:00 | 22:40 |" not in text:
+                raise BuildError("长者晚起过渡安排与成品不一致")
+            stage["wakeTargetLimit"] = "06:00"
+            stage["bedtimeNote"] = note + "，打卡目标为 06:00 起床、最晚 22:40 上床。起床前后 30 分钟内算做到，逐步过渡。"
         if stage.get("age") in ("a06", "a13"):
             note = "打卡用推算的时间，更早也算。实际安排取推算时间和建议最晚就寝时间中更早的那个。"
             if stage["age"] == "a13":
