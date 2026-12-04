@@ -319,6 +319,46 @@ class Expansion(unittest.TestCase):
         with self.assertRaisesRegex(build.BuildError, "日标题"):
             stretches.data(product(TEEN).replace("**B 日（上肢推）**", "**A 日（上肢推）**"), "a13", "bw")
 
+    def test_printed_equipment_choices_follow_the_same_limits(self):
+        for name, p in PLANS.items():
+            text = product(name)
+            with self.subTest(product=name):
+                if p["age"] == "a13":
+                    self.assertNotIn("有低单杠先用单杠", text)
+                    self.assertNotIn("家长不在，就用选项 B、选项 C", text)
+                    for phrase in ("**住校的**", "B、C 日每次", "找好做划船的地方"):
+                        line, = [x for x in text.splitlines() if phrase in x]
+                        self.assertIn("家长一起", line)
+                        self.assertIn("核对", line)
+                    for row in p["rows"]:
+                        if "a13-bar-row" in row["moves"]:
+                            self.assertTrue(any("普通课" in q["text"] and "毛巾" in q["text"]
+                                                for q in row["quotes"]))
+                elif p["venue"] == "bw":
+                    self.assertIn("☐ 固定低杠（仅限允许替换的 C 日）　☐ 略过", text)
+                    self.assertIn("低杠单列，不据此升级", text)
+                elif p["venue"] == "home":
+                    self.assertIn("未做记略过", text)
+                    self.assertNotIn("慢慢把体重挂上去试一下", text)
+                elif p["venue"] == "gym":
+                    self.assertIn("不要把替换时的重量填给原动作", text)
+
+    def test_reduced_printed_totals_match_schedule_and_end_rule(self):
+        for name, p in PLANS.items():
+            if p["age"] not in ("a13", "a18", "a40"):
+                continue
+            text = product(name)
+            if p["phase"] == "稳定":
+                self.assertNotIn("减量段填表前先改", text)
+                continue
+            segment = p["segments"]["减量"]
+            weekly = {len(segment.get("daysByWeek", {}).get(str(w), segment["days"])) for w in range(1, 5)}
+            count, = weekly
+            self.assertIn(f"每周目标改成 {count} 练，四周共 {count * 4} 练", text)
+            up, = [r for r in RULES["nextRound"] if p["code"] in r["products"]
+                   and "减量" in r["segments"] and r["result"] == "回标准段"]
+            self.assertIn(f"减量段四周完成至少 {up['when'][0]['min']} 练，且没有不适，下一段回标准段", text)
+
     def test_bar_is_local_to_product_and_never_in_the_regular_adult_row(self):
         for n, p in PLANS.items():
             s = SPECS[n]
