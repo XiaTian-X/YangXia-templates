@@ -11669,6 +11669,7 @@
      "doctor": true,
      "restartWeek": 1
     },
+    "companionQuestion": "记性明显变差、容易糊涂（这种情况要家人全程陪着练）",
     "existingFallCheck": "最近摔倒过还没告诉医生的，今天不练。先看医生，同意后再练平衡动作。",
     "stretches": {
      "all": {
@@ -16517,6 +16518,7 @@
      "doctor": true,
      "restartWeek": 1
     },
+    "companionQuestion": "记性明显变差、容易糊涂（这种情况要家人全程陪着练）",
     "existingFallCheck": "最近摔倒过还没告诉医生的，今天不练。先看医生，同意后再练平衡动作。",
     "stretches": {
      "all": {

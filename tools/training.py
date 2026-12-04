@@ -211,7 +211,7 @@ def needed(entry):
     code = entry["code"]
     ids, used = equipment.extra_moves(code), []
     for r in entry["rows"]:
-        if not (r["export"]["ok"] or r.get("alternate") or r.get("manualAlternate")):
+        if not (r["export"]["ok"] or r.get("alternate") or r.get("manualAlternate") or r.get("manualStand")):
             continue
         for mv in r["moves"]:
             if mv.startswith("（"):
@@ -496,7 +496,7 @@ def check_cards(name, age, text, entry, index, rl, own_breathing=None):
     # 讲解的"呼吸"念的是呼吸节奏原文：进跟练的行、进跟练的动作在这份成品里自己的呼吸节奏都要过上屏红线
     # （主仓库按器材选一个的逐组训练、难度级换了动作 ID 的，用动作自己的那一条）
     for r in entry["rows"]:
-        if (r["export"]["ok"] or r.get("alternate") or r.get("manualAlternate")) and r.get("breathing"):
+        if (r["export"]["ok"] or r.get("alternate") or r.get("manualAlternate") or r.get("manualStand")) and r.get("breathing"):
             for w in _onscreen(rl, age, r["breathing"]):
                 out.append(f"{'/'.join(r['moves'])} 的呼吸节奏有上屏红线词「{w}」（讲解时会上屏）")
     for eid in sorted(ids):
