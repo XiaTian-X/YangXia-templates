@@ -446,8 +446,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "d202807ce0410ca52c5110eab097a3d02de4ce0e42f23e1c307e2dbc1dde69e7",
-     "dependenciesSha256": "c9f291ef6638d0c3fb1ee1e5847497121a7bebfaa6967714627bb838c143fe08"
+     "contentSha256": "6050ede61c8db46d87dce346f5ed9b350079ffbaf035a1b8282c1f65633c82d5",
+     "dependenciesSha256": "fab4ab055284162cadfe1f5269b38d253f1079fe21b2ad5d5eb0743591283b8d"
     },
     {
      "title": "六、热身与拉伸",
@@ -456,8 +456,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "75dee50a0ff32f586a816521cd450a75ad8b3d28598444d1f6d20dcca8699afd",
-     "dependenciesSha256": "097ad66d465f48aade861462efec1b9caf9e84d12ceec0805b635b8d328e2712"
+     "contentSha256": "9a9bd9b86b54de6736ac62fb30b18b6ae400a7f5f39849f0dea1aec34ad0a9d3",
+     "dependenciesSha256": "73fc139b812ee82b2243de31675f5bba4c07e15f71f848c6bbabb5421c04084f"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -471,8 +471,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "1045084d13fd82091e82ee7c2736c6dff3e165d49d7b891748b735a0bd6e2386",
-     "dependenciesSha256": "cf4e5e9bee7f427dab6fa7f0b2989cbbd04199993a816523a89da03e54e55809"
+     "contentSha256": "5371591c389cf90b31e0593ea95a8d77e5901d0256c442fecf29ddc14c5fa15e",
+     "dependenciesSha256": "c03f6febf3f8583562f380b1d66d4b6d256a332304cdb9febc39a91aec70f76d"
     },
     {
      "title": "十一、记录表",
@@ -491,8 +491,8 @@
     },
     {
      "title": "十四、下一轮的方向（第 4 周结束后填）",
-     "contentSha256": "b96af50dc64a70b12a1ecc1d325fbf84c299ed87ad535f6eb572f3fbaaf1b794",
-     "dependenciesSha256": "e3e01ee992b12373edc2d3fefc71114df904025bd9429aa6188173ad5ad62157"
+     "contentSha256": "17c92ab4eca370e00c2ff7e4e34836e74fdc48a51b2433af84bdf2a4affe15ae",
+     "dependenciesSha256": "1a4fced0aa9d8f797dc7c1fa2d5482f6c2571b46807c36332b85e4ef33fd17a2"
     },
     {
      "title": "附：官方食养指南",
@@ -602,8 +602,8 @@
     },
     {
      "title": "稳定期说明（先读这一章）",
-     "contentSha256": "189afc1fc5cc9c9b328f708407c6c9a6a5ed2e7ce3d746929c1b03e4c7cfca11",
-     "dependenciesSha256": "2a9960f0cea292af2b96ef7dc1b3a245103c518322ec0828a1da7b28d72452f4"
+     "contentSha256": "53cf5bb9cc22288f267e8d2d9a7e47c1e9de574276735756f783eaece2da9591",
+     "dependenciesSha256": "1f4b6bb271824fa0d6b3ee4b517eb14b0922ddcaf849e42252a808e426595b9c"
     },
     {
      "title": "安全须知（开始前先读这一页）",
@@ -647,8 +647,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "662dc8a6a732871ff4e42647f253ddd589ad2ee311bc673d593e118ccb3a637c",
-     "dependenciesSha256": "0fb38c02bb4c16063c8701339ad054bd5cd917050835da8616d26c2251236ccb"
+     "contentSha256": "79f599d0a65d212bef1c40a3ea37d243b4b08521a09d122584687c6f6eb7cd49",
+     "dependenciesSha256": "8143f74a0745334c5673734a74ac2ecb6036ecfabef94a29fa8c66b6216947a0"
     },
     {
      "title": "六、热身与拉伸",
@@ -657,8 +657,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "fd46163f0024e6c878c5e6ddb939bfaf46e0d72825a3a79a7680c2218afc6b8a",
-     "dependenciesSha256": "5ead8f00f4e4f4a5feda3a47a9dace0fb4e6c480c935a8cd9c3610e9475f6138"
+     "contentSha256": "52f0defd85c53264055be5d651c23f63c16416bda7b9577adc49ea1a0be65342",
+     "dependenciesSha256": "d53edf9335d475da7ec8168e84b6e5245d14966f98d5155ab71397ff6838a703"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -672,8 +672,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "626b6e03b04c365720b44b9e6a5441fd640f3ff459e89fc355c9e6ba1156ab5c",
-     "dependenciesSha256": "f6e57c27145ab31ba8c1fe6218a97f75861bd721390f5c6711250ec7c5ba347c"
+     "contentSha256": "0c4fafbb7333151c6e0626073a2cfd1b4e02f12ea7fa1f37eeabe3c50bcf107a",
+     "dependenciesSha256": "939df03d1a823d4f774353e239befbeac45ca44499f8481caf204948c2631674"
     },
     {
      "title": "十一、记录表",
@@ -851,8 +851,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "5ca6570befa3dbe121bcd9c0688022e4696c4cf7b8f69a157370c08f045c5cc2",
-     "dependenciesSha256": "ef7c49ccf3afe93881d72cef4e831d8e12437d7facd75709e6440644aff17018"
+     "contentSha256": "d5796bd40f30378eb73ce460c0c13bffadbe8e8ac95e2c118f6305f2e2331332",
+     "dependenciesSha256": "53fbf8af7a9972567f52d3a531322bb816de02ad979f792401c18d793adce803"
     },
     {
      "title": "六、热身与拉伸",
@@ -861,8 +861,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "51ee03c478910ed1479a8079fb9353c6dc26a36d0ce44dafea86b44440b2d398",
-     "dependenciesSha256": "d0d93442e4746bdceca30c88d1f843013e818e9e8fdeb10acce8dbfecc7e0c00"
+     "contentSha256": "d0cae9f0870ac2bb601b41197e42c101df4e3cd4397d4888c84371f5257ffc18",
+     "dependenciesSha256": "2400cf07e14c5aa9a91d6d5fac50f6cc37c55bf51ff6de09b3b6f2b9c6f51e89"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -876,8 +876,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "d0093775708ecc53ea2d31d67d17b4191af8c497607c7432eb5a9bde117fe70e",
-     "dependenciesSha256": "4604b2776aa21b308264c73918e059cef5c9863c691937b4db5cbc73ed033f3d"
+     "contentSha256": "1d1dfbe76edd04a73112f3c225617b0ba89ac98cd326e560905c71ee5d948d18",
+     "dependenciesSha256": "d4c1a4c4c755fc361f26f9713fd075c51e3870ba810767e6637068ca42ac1e44"
     },
     {
      "title": "十一、记录表",
@@ -896,8 +896,8 @@
     },
     {
      "title": "十四、下一轮的方向（第 4 周结束后填）",
-     "contentSha256": "38ebc0022f20c72cd5ab1436e2a421240baa7725b479f4976c0e95d281cbf273",
-     "dependenciesSha256": "cf9b5b239309eca57d4213d7762b37d66032428d90fc944e0789fc5e9ebe5cae"
+     "contentSha256": "0bc84af0caa9eb0c2878949f36f580d8fe3d0e41dc9e8439338ee7983a0d2b0a",
+     "dependenciesSha256": "013f7fb6af3fc9c5d1802499879f6896a7290a8cec2843aa0a0557aa35971f1b"
     },
     {
      "title": "附：官方食养指南",
@@ -1010,8 +1010,8 @@
     },
     {
      "title": "稳定期说明（先读这一章）",
-     "contentSha256": "80f172f2a0c41e840eba668d92d610aab120c278c896b91a6c0cccfa48b88c7c",
-     "dependenciesSha256": "728ca1d8243c87e463610528de432218d3b25ce02ed39d4b97beb2d69612cac3"
+     "contentSha256": "3c7f9d0db417c30fb27037ed4c514356d35a27a5a0f2a3009cf39293c451eef1",
+     "dependenciesSha256": "70cea2d9823b755a1c4194ca3dcf4c77ddcec0741b0e7decd82f35f667dfa8a4"
     },
     {
      "title": "安全须知（开始前先读这一页）",
@@ -1055,8 +1055,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "4d8bb61adf45805ff08ff45944d45a39b314ae46f654c5247d5cca34b8f5fe51",
-     "dependenciesSha256": "5a5d9dcd5236925888d79a330a1dc66e413fc0690b47f26eab1a1cb4e8802098"
+     "contentSha256": "771484af9b6878df0cf1e18b0ee8186a7981438e320a50f10a8656c0d3e7cb82",
+     "dependenciesSha256": "4f05e771e1ad06068d07e6f539ba0c6be4b01f1f7ca620a0c894e89d5d7d1e33"
     },
     {
      "title": "六、热身与拉伸",
@@ -1065,8 +1065,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "88733f3d146ca2553215bba9af29d5d4a250429905b99efa53d215f6b679ebbd",
-     "dependenciesSha256": "0b09a816c0226a90f31827411db539d2b3ceb46e224378e70c71c67e0d6a5de8"
+     "contentSha256": "daaf8a27a3698935394157addf793960df42bf8a707584aeeb7a3e7f6adac04c",
+     "dependenciesSha256": "c9b602a74c9c738e360a030a8386c8c87e3434e92a89d79e3da0058e0af1c938"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -1080,8 +1080,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "6359338bef7f1a0fa8ec36893192bdc530011065585129c34c3d4d9a21c9724f",
-     "dependenciesSha256": "ef6a10f52035562a49ba9c41a4c66bc8fee03972f164f498b7ed8e438e1746db"
+     "contentSha256": "e324b5b71214c0c4832e115aa7ae34453e5dd46b2543e6dc24b374ea4308d261",
+     "dependenciesSha256": "e6af2e3060c4bcbdf779de3a350b02cf8c5d5b746e24f34976f450c02cc86142"
     },
     {
      "title": "十一、记录表",
@@ -1639,8 +1639,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "7ebdf853c20ed79d56dc3f87bc13f6c93bb83e7a292818b459c635f504a1a154",
-     "dependenciesSha256": "1535c2ca8b86f7dc0dfc53c0773d19d2556dc7bcd88ded938431d23befe7af9f"
+     "contentSha256": "8ed6b4925106dcbfbca54cfd44242ccc7b51346da7adbddd42a9a5ed81ebf214",
+     "dependenciesSha256": "a6971a06976c105a395e65c682a904bd45d20af351301359a10144c4049d860e"
     },
     {
      "title": "六、热身与拉伸",
@@ -1649,8 +1649,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "0a359509d30ac912c0375fe0583fd61362110ff579fdee3843859314957d238f",
-     "dependenciesSha256": "399a5d243bf6d8279bfd92951bb21287deb0e1740bdb259b40c8493ad024f467"
+     "contentSha256": "16e2590c2331f96392f9bc6650973986492881599cf2310546b70d5f7a13cffb",
+     "dependenciesSha256": "6528444df89ecef7a12d60470e2a31375dd13121ac012e77f04c4c865c772759"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -1664,8 +1664,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "de3c7b22dbb0d4aed3c5065efcc5efab74d44ba68bc92bec6d9c71ee0d37fb9d",
-     "dependenciesSha256": "d1698845e6e879841ae27617d93edc9b401826ed1ca9b0523e84b97e3e91a60f"
+     "contentSha256": "bdec5d680aba3d9170db5d2e312a09c61febff44cd09b7fb6ab0fc737bfc4b5c",
+     "dependenciesSha256": "93dcbf821b30ae086bbf3071579bd9a1f41899e5383833e81e348087b2f911cf"
     },
     {
      "title": "十一、记录表",
@@ -1684,8 +1684,8 @@
     },
     {
      "title": "十四、下一轮的方向（第 4 周结束后填）",
-     "contentSha256": "1133a823fe32d02e4f615573d60ccb801d261c99abfc922a524f736a9514f793",
-     "dependenciesSha256": "387435c31e0efab6502a6626fb21ffbe7aa82692fa43aecb9e67de3cd938b9f0"
+     "contentSha256": "777b8a0fd9e0a8871f2e0406f0915917f030eb5e9a8dcd4b6a69e55ff6c98a97",
+     "dependenciesSha256": "4576d0e397f4d708bb032d2c2658fdf0c24264d9530e71a7a27abae0cf6681e5"
     },
     {
      "title": "附：官方食养指南",
@@ -1796,8 +1796,8 @@
     },
     {
      "title": "稳定期说明（先读这一章）",
-     "contentSha256": "632e8a1a4adf153de7bc194c22693ef924e5a70a55e26eeae9ef5e9194a16e95",
-     "dependenciesSha256": "77ab312e2ab5f00e40e2d3e7cba08c0d25ed521ecb314ce79e5fff3ba918eec9"
+     "contentSha256": "8643acca032c03919c36ef675fd98ad612f1a00ac1b307b1c847666c12f1f256",
+     "dependenciesSha256": "7fe3a395dd779b075453c72483f44e3e1ebfd44aafb93ef10cc3a4cddc63ce18"
     },
     {
      "title": "安全须知（开始前先读这一页）",
@@ -1841,8 +1841,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "fe153f2deedef5f334945e715f251646ba5e1b9d1bd3cbc47817a92041a336e7",
-     "dependenciesSha256": "ea691b96afe6d569d2619852b88e2a01d42773885068ed65eaabbc49bbade00c"
+     "contentSha256": "c131cecfe6c99ba18d83c5792bd981054883e92d4fb9fac1d7a9789ef87a7628",
+     "dependenciesSha256": "855815b790a23174b0fc78043cfed5cd2972b5b932461846b94c7f8486d47c58"
     },
     {
      "title": "六、热身与拉伸",
@@ -1851,8 +1851,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "31c94fa0f19e355ee21409c5b7c5884ec058ed86ed5b04b595fbb68bca7fc0d1",
-     "dependenciesSha256": "a0116a97c8cf4f6239c3ca4927b17740766d7daf2cffdcb27011247631094267"
+     "contentSha256": "b2c940acab485a7031fe3c06a9804b1dcc8df4be66b44d6ba2ab8563688a7bff",
+     "dependenciesSha256": "367a3148da8c9e3d854730156dc1ca1db965dc1952143a805a32352f0cbfd4f5"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -1866,8 +1866,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "df9827d3c8109c63265696ff4da04360b2af97532a3a88fae31fed9123ac81a8",
-     "dependenciesSha256": "d3669f291b3d5c875aa2a3b0df348b2d2e2a269a7da2fc452804c59822bf07a0"
+     "contentSha256": "cf95ce72fedfd71f992473d35f1c832de01dfc055b83a02c44654848e479e1b3",
+     "dependenciesSha256": "5ddf6386655a2f85543c9a4ca3bb177f72614a68ec1e82ca2a4b5f3566cc5698"
     },
     {
      "title": "十一、记录表",
@@ -2046,8 +2046,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "b2d42f8d066548571b23b8b95f5bd1807d24b04718e577a85dd0d2daec8004d3",
-     "dependenciesSha256": "75bd2702dd953f4c111e7dc1609865ef149ec5d4a7677b92d8478edb8248fa45"
+     "contentSha256": "541c497ce5764e847f9ff9495808296edeea6214832c448a0ece637ba6024c5b",
+     "dependenciesSha256": "3da0e718c72c30d42e6d91b86afde16e6c1f4f4387aaedd61bdef40cd1ec361a"
     },
     {
      "title": "六、热身与拉伸",
@@ -2056,8 +2056,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "dfbd3bc36e9c9ad167d0ae1716463e77ef454ad91d5472918b991bb725b22079",
-     "dependenciesSha256": "49f4763f1a0b4d844cf16f2ae43e085c7dc63a3b4238214220e8831507613fca"
+     "contentSha256": "544a110adc8d8a9a50e9e1392949d619c7837bde933512a958c17403e5bf6bb1",
+     "dependenciesSha256": "77266716c3872129562b96d9dd4589598fa065c873c7adf2658953d297bf4a9d"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -2071,8 +2071,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "23efd6468db58ff37207acc90d6bb8ee075d371f3acbd19385814a3feda7e50e",
-     "dependenciesSha256": "c21c271736980e3e11eba80736eeac5d3e1033baed8f821d0961a0a4e2586fd5"
+     "contentSha256": "f09d6050e43c5266de2df31c09f43ab734cc54a4c021dd5230400f984076d7c0",
+     "dependenciesSha256": "280960253d8df75da89df2bf1c1b2dfe510ca3897044899b56c75eebb2a16ae0"
     },
     {
      "title": "十一、记录表",
@@ -2091,8 +2091,8 @@
     },
     {
      "title": "十四、下一轮的方向（第 4 周结束后填）",
-     "contentSha256": "483ccb08a59e07d261d8cc30067f80b04d43bb47daa71f2d8794aaa8572cecdc",
-     "dependenciesSha256": "de36de13dc2d839bd0366cb503acaf3456c0a8cdc56f992fe6c5dd236871091c"
+     "contentSha256": "4fbdc89c54d5735c6ba2cd689262d22eb8942c9512ed6fa5ba7b2fcfc05b2115",
+     "dependenciesSha256": "9712842ab148f423e53ba70905eb008ddc3ade35132dc4a7e552ead364b8e12f"
     },
     {
      "title": "附：官方食养指南",
@@ -2205,8 +2205,8 @@
     },
     {
      "title": "稳定期说明（先读这一章）",
-     "contentSha256": "91a86ce0f0f43dc89e972abcb3ddf65d22273bcf30741e5dc88177aa6c9eac43",
-     "dependenciesSha256": "5886a021b9be13e526b492d7a614a161e1043fef51993071e1494234860b7446"
+     "contentSha256": "0435cee28270bb004b9c2d1e994974d64366a309aa321fc6b60f6a392f996257",
+     "dependenciesSha256": "5da0f282d330c156bcb515f0b90abaaafe9af7ffb76020ba3d6f7b586bf211ef"
     },
     {
      "title": "安全须知（开始前先读这一页）",
@@ -2250,8 +2250,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "3335aa58657a7f9f627f0b7bdd2031f9d77236f87089ca8360d1ffdb600be1a9",
-     "dependenciesSha256": "7757a548e2341b996a6e5771bd3628e237b8660dd5971618037fe9c8c178147c"
+     "contentSha256": "d124fc3673d1a06eee0f9f157ad7c69252cc6215867ec0d969855b9edbb14126",
+     "dependenciesSha256": "20a6ff2c55327beb888b425dbfb650969bb493f74eec6b735a2f9014dd1096a9"
     },
     {
      "title": "六、热身与拉伸",
@@ -2260,8 +2260,8 @@
     },
     {
      "title": "七、动作库（做法 · 阶梯 · 常见错误）",
-     "contentSha256": "9e1961c4da2078cd0700eea0bc616525568049bf2e1aadc15c55baa9954255a8",
-     "dependenciesSha256": "dc8f9c62262baf234ef32ebb9a9ef0a61488677172e6b1256937f6f90b1d5570"
+     "contentSha256": "8e91d7fb81d3dcfc4d38674525404dd27382d29769a36d0497f4d303cc91f6d8",
+     "dependenciesSha256": "22624b8dde37ba86e6bc3d43a861a3ca0a609dbecd207c57c02d25457597f847"
     },
     {
      "title": "八、热量账：消耗多少，该吃多少",
@@ -2275,8 +2275,8 @@
     },
     {
      "title": "十、每周打卡",
-     "contentSha256": "d9a0d2b403e106d83b5c55f5ab0bec82fcc29e0dca0c0ec011f1a7b47b919620",
-     "dependenciesSha256": "ac45e67054ddb28eac6e70316b9e50b416ea334dc2619b6f44363016ea79c677"
+     "contentSha256": "c889b7191a6609c6a6c9462fe3c3dd25183050fcc4c8048c1a380ddf75d4fba6",
+     "dependenciesSha256": "7f62b01e13f82edc5cd3390430784bb16c5bf82fd6340cf0ea23e3d080d80e48"
     },
     {
      "title": "十一、记录表",
@@ -2550,7 +2550,7 @@
    "venue_note": "家里两把稳固的椅子 + 厨房台面 + 户外平路步行",
    "version": "v1.0.0",
    "legacyVersion": "v3.4",
-   "contentSha256": "868026a8959b37762c87f089be4bfef23f1987d409fc96d0cceb9b3634de81f5",
+   "contentSha256": "96127d58d7933cebc343389192531435ea8d0af26eb0e67e3f98df3847e20b69",
    "review": "未经专业审核",
    "sections": [
     {
@@ -2600,8 +2600,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "4ca5a5a51888e1fc8acb2eb007e406dd274c9b58623418bac0ce557136d1bda2",
-     "dependenciesSha256": "a44d2f5a6436d7b525b58bf73a3b3864e4c54142cc2b9c228b60ebfa0d90d75a"
+     "contentSha256": "bb0ab705b642e0e60a3725004c794613b56ad7570c2698a839cea69c2f0a5948",
+     "dependenciesSha256": "c521677bfd37689b962180c5d1973675be829407b1e32ed62d6e0b03fc2df893"
     },
     {
      "title": "六、热身与整理",
@@ -2610,8 +2610,8 @@
     },
     {
      "title": "七、动作库（全部扶着做）",
-     "contentSha256": "a9ad724947183f434df6938c921b3316273612ab6a2729c5b9ae9f4b71c86571",
-     "dependenciesSha256": "3b820a69a318d77669f8232c2866e4844a2e21949859355fcedb5388e936a8de"
+     "contentSha256": "30842d18d8cfe11e0553d789b52c107c626147025a19425bde5961ab4b843e97",
+     "dependenciesSha256": "f77e5a74b690aae5e86ee829cd8798267e291a9b770b05c6a218e548b4d1c8df"
     },
     {
      "title": "八、吃饭：每餐有蛋白质，饭菜软一点",
@@ -2620,8 +2620,8 @@
     },
     {
      "title": "九、每周打卡",
-     "contentSha256": "b9b68d575c2cf36ab6fad6fece4e6b86881d5aa7f169c59f80ea04672f4d4a2e",
-     "dependenciesSha256": "728c85fd285cb6b8dff2788cc6f73054d3cdc133e8da374b0e66f476f4191f4f"
+     "contentSha256": "dc4dbfcda597d5a71a73c722603ed056cb895c89989f93fd8f562540daff9022",
+     "dependenciesSha256": "9e322667b08bf7b38216ef171019e7cf2723cb736e03cb0ba257bc20df313049"
     },
     {
      "title": "十、记录表",
@@ -2720,7 +2720,7 @@
    "venue_note": "家里两把稳固的椅子 + 厨房台面 + 户外平路步行",
    "version": "v1.0.0",
    "legacyVersion": "v3.4",
-   "contentSha256": "2416fa14c98f12e90abbb617232380da6dcd2fad6e310be2506deac59adf1ca9",
+   "contentSha256": "563101866f9078a4518773a6ffe93400070220f68c00af8c6e4315041603ac4a",
    "review": "稳定期：每周照起始期第 4 周练，医生同意后一轮加一项；未经专业审核",
    "sections": [
     {
@@ -2730,8 +2730,8 @@
     },
     {
      "title": "稳定期说明（先读这一章）",
-     "contentSha256": "a132909245003bffe2f7e97a8f343084fba5d0ec83bf552d064fcf694477db6b",
-     "dependenciesSha256": "ab4d30b5a5788b341b9d131d41f176ece4cee762cff36e4745ddbb387699d1cf"
+     "contentSha256": "51f6e7769a14a3f1cc3b856259a4569ecb4df4c0335a8238a5a5eab5f5456874",
+     "dependenciesSha256": "d744cc963d9d78182ff28d07e132f354590053552ffde415f44f4002bd0947fe"
     },
     {
      "title": "安全须知（开始前先读这一页）",
@@ -2770,8 +2770,8 @@
     },
     {
      "title": "五、训练框架",
-     "contentSha256": "e2574b008b070c45ccc20eb610156d66a17d573b8a5a7f9eaf3280c8f5dd277e",
-     "dependenciesSha256": "9ababf36d1661d01eb54275f1a037d6da0e5899d2f16572ba840245c30389f2c"
+     "contentSha256": "3ca6c2e5278d2141ea7c1be8ba29d516338d7363c870061f6e05296e206348e6",
+     "dependenciesSha256": "92b5372e81b06af0bb59da489d97624f073374f0b5e3f979287aaf43647b4edc"
     },
     {
      "title": "六、热身与整理",
@@ -2780,8 +2780,8 @@
     },
     {
      "title": "七、动作库（全部扶着做）",
-     "contentSha256": "ae3c002978803706790cd71d845f2eb22ada94ffb72d5f395b4b36bf9be9bd86",
-     "dependenciesSha256": "80b5a1be12ac6602b5331f02c78f94c886ce0b5b1f71d0e6d79c41c576e4ae47"
+     "contentSha256": "3290cb1776514e8d4f2bd079cf2e8177a1156efb6108ed3082dcecc6457e61d9",
+     "dependenciesSha256": "8800d2fc0853b306cf9bb25203ac28d4877f788267dc88263936afda9fe0e4cb"
     },
     {
      "title": "八、吃饭：每餐有蛋白质，饭菜软一点",
@@ -2790,8 +2790,8 @@
     },
     {
      "title": "九、每周打卡",
-     "contentSha256": "abb2f8b7c3cb396c411f66dc0457cce337018e4e8c4788dd21b33f5c0227ea1a",
-     "dependenciesSha256": "ddd55f33c570fd0ff217e2ff48805219b7c7b9ebba49e3878127f18f6f6951a0"
+     "contentSha256": "cf8b2d748d751d1038465a20622e0325be83eca0b67cb7e602bb041473369dac",
+     "dependenciesSha256": "d73cc5ebdb528ffbe84bef2ba936918ad1ed08a5654c6078d0627f2e236a50c5"
     },
     {
      "title": "十、记录表",
@@ -9919,13 +9919,13 @@
    "file": "data/plans.json",
    "format": "yangxia.plans/1",
    "about": "训练单：每份训练成品每周每天的动作、组数、次数区间、休息、条件、取舍、能不能导出；难度阶梯",
-   "contentSha256": "cd653255ebec4ec3b0981470189a08dbbb63d5c0688d4b74d8d0ba704b03679b"
+   "contentSha256": "721e60f7d470588ae88c636151371503779cdc98bde58c6d59771777bf4f4052"
   },
   {
    "file": "data/rules.json",
    "format": "yangxia.rules/1",
    "about": "规则参数：适用条件、个人进度规则、下放放慢",
-   "contentSha256": "03103fcc41d42ae25568cdab80045990b315e3e068caa81c336cc042e04a2622"
+   "contentSha256": "6a0b6ed199e5e5c89c1bd68ae5b2641c6eed076a6bc4ed135fbf4fc958ba890e"
   },
   {
    "file": "data/motions.json",
