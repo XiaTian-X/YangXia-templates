@@ -3,6 +3,8 @@ import json
 
 from build import CONTENT, BuildError, load_params, md_tables, strip_generated
 import redlines
+import equipment
+import stretches
 
 PATH = CONTENT / "rules" / "当天状态.md"
 SCOPE = {
@@ -202,6 +204,9 @@ def product_spec(name, p, text, tables, params, bans):
                               beforeTest=line("不做 A 日，不换新动作"), movePE=line("体育课跑跳多的那天"))
     if adult:
         spec["moveDay"] += line("晚归（19:30 后才到家）")
+    spec["stretches"] = stretches.data(body, age, venue)
+    equipment.add(spec, p, body)
+    unique(spec["variants"])
     bad = redlines.hits(bans, age, json.dumps(spec, ensure_ascii=False), False)
     require(not bad, f"{name} 界面红线 {bad}")
     return spec
@@ -217,10 +222,11 @@ def data(plans, read_product):
     ], "当天规则缺表或表头不匹配")
     params, bans = load_params(), redlines.load()
     require("DAY_COUNT" in params, "没有登记计数设计值")
+    require("BAR_SITE" in params and "REDUCED_WEEK" in params, "没有登记器材或减量设计值")
     by_name = {n: product_spec(n, p, read_product(n), tables, params, bans) for n, p in plans.items()}
     # 只用于已经完成的一练。普通课原有的半量、中断和安全限制仍需单独核对。
     counts = {k: dict(training=True, advance=not k.startswith("minimum-"), increase=False,
-                      breaksGap=True, rotation=True, mastery=False) for k in VARIANTS}
+                      breaksGap=True, rotation=True, mastery=False) for k in (*VARIANTS, *equipment.SWAPS, "low-bar")}
     for k in ("rest", "activity"):
         counts[k] = dict(training=False, advance=False, increase=False, breaksGap=False, rotation=False, mastery=False)
     return dict(version=1, outcomeOrder=ORDER, byProduct=by_name, counts=counts, countDesign="DAY_COUNT",

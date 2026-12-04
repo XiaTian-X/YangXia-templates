@@ -26,15 +26,42 @@
      "days": [
       "A",
       "B",
-      "C"
+      "C",
+      "D"
      ],
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
+       "text": "每周 3 练（A / B / C / D 跨周轮换）"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周 A、B、C，第 2 周 D、A、B，第 3 周 C、D、A，第 4 周 B、C、D"
       }
      ],
-     "note": "上一轮完成不到 12 练时用；\"轮换\"是不是每周 A、B、C 各一次，原文有歧义，这一段先照成品做"
+     "note": "按正文逐周筛选标准段同日处方，重练不推进",
+     "daysByWeek": {
+      "1": [
+       "A",
+       "B",
+       "C"
+      ],
+      "2": [
+       "D",
+       "A",
+       "B"
+      ],
+      "3": [
+       "C",
+       "D",
+       "A"
+      ],
+      "4": [
+       "B",
+       "C",
+       "D"
+      ]
+     }
     }
    },
    "rows": [
@@ -79,7 +106,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-smith-squat"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A1 深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-smith-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A1 深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -162,6 +267,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-smith-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A1 深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -201,7 +345,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-rdl"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A2 罗马尼亚硬拉（90″）"
+      ]
+     },
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-rdl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A2 罗马尼亚硬拉（90″）"
+      ]
+     },
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -284,6 +506,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-rdl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A2 罗马尼亚硬拉（90″）"
+      ]
+     },
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -323,7 +584,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-leg-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A3 腿举（90″）"
+      ]
+     },
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-leg-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A3 腿举（90″）"
+      ]
+     },
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -406,6 +745,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-leg-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A3 腿举（90″）"
+      ]
+     },
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -445,7 +823,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-leg-curl"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A4 腿弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-leg-curl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A4 腿弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -528,7 +984,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-leg-curl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A4 腿弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-calf-raise"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "每组 15–20 次，组数照递进表"
+      }
+     ],
+     "note": "次数照动作库",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A5 提踵（60″）"
+      ]
+     },
+     "breathing": "呼气，踮起约 1 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，下放约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -630,6 +1169,59 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-calf-raise"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "add-if-time"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "每组 15–20 次，组数照递进表"
+      },
+      {
+       "section": "训练日速查",
+       "text": "A5 提踵放到时间有富余的那天再加"
+      }
+     ],
+     "note": "次数照动作库；第 2 周起有富余才加",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A5 提踵（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A5 提踵（60″）"
+      ]
+     },
+     "breathing": "呼气，踮起约 1 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，下放约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -677,7 +1269,95 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "目标每组 30 秒，能稳稳撑到 60 秒就够"
+      }
+     ],
+     "note": "30–60 秒",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "有高血压的每组 30 秒",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -781,12 +1461,118 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "rotate",
+      "unit": "session",
+      "group": "A6A7"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "目标每组 30 秒，能稳稳撑到 60 秒就够"
+      },
+      {
+       "section": "训练日速查",
+       "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      }
+     ],
+     "note": "30–60 秒；第 2 周起 A6、A7 每次换一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
       2,
       3,
       4
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "rotate",
+      "unit": "session",
+      "group": "A6A7"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      },
+      {
+       "section": "训练日速查",
+       "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      }
+     ],
+     "note": "有高血压的每组 30 秒；第 2 周起 A6、A7 每次换一个",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
      ],
      "day": "A",
      "block": "sets",
@@ -856,15 +1642,74 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
      },
      "quotes": [
       {
        "section": "A · 下肢 + 核心",
        "text": "左右各 10 次"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
       }
      ],
-     "note": "左右各 10 次",
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，手脚慢慢伸出去约 2 秒 → 吸气，收回来约 2 秒 → 换另一边；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 7,
+     "moves": [
+      "dead-bug"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "左右各 10 次"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 × 12 次",
@@ -905,7 +1750,10 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
      },
      "quotes": [
       {
@@ -915,9 +1763,13 @@
       {
        "section": "训练日速查",
        "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
       }
      ],
-     "note": "左右各 10 次；第 2 周起 A6、A7 每次换一个",
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次；第 2 周起 A6、A7 每次换一个",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 × 12 次",
@@ -936,6 +1788,69 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 7,
+     "moves": [
+      "dead-bug"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "rotate",
+      "unit": "session",
+      "group": "A6A7"
+     },
+     "export": {
+      "ok": false,
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "左右各 10 次"
+      },
+      {
+       "section": "训练日速查",
+       "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次；第 2 周起 A6、A7 每次换一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，手脚慢慢伸出去约 2 秒 → 吸气，收回来约 2 秒 → 换另一边；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -943,6 +1858,37 @@
       2,
       3,
       4
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 8,
+     "moves": [
+      "（坡度快走或椭圆机）"
+     ],
+     "sets": null,
+     "reps": null,
+     "reps_from": null,
+     "levels": null,
+     "rest": null,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "有氧按当周递进的时长做"
+     },
+     "quotes": [],
+     "note": ""
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1,
+      2,
+      3
      ],
      "day": "A",
      "block": "sets",
@@ -1007,7 +1953,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-chest-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B1 器械推胸（90″）"
+      ]
+     },
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-chest-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B1 器械推胸（90″）"
+      ]
+     },
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -1090,6 +2114,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-chest-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B1 器械推胸（90″）"
+      ]
+     },
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -1129,7 +2192,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-incline-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B2 上斜哑铃卧推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-incline-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B2 上斜哑铃卧推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -1212,6 +2353,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-incline-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B2 上斜哑铃卧推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -1251,7 +2431,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-seated-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B3 坐姿哑铃肩推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-seated-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B3 坐姿哑铃肩推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -1334,6 +2592,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-seated-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B3 坐姿哑铃肩推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -1365,7 +2662,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B4 侧平举（60″）"
+      ]
+     },
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "lateral-raise"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -1410,7 +2752,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B4 侧平举（60″）"
+      ]
+     },
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "lateral-raise"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -1456,7 +2843,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -1465,6 +2852,51 @@
        "第 3 周 | 3 组 × 10 次，加重",
        "B4 侧平举（60″）"
       ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B4 侧平举（60″）"
+      ]
+     },
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "lateral-raise"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
       "4": [
        "第 4 周 | 3 组 × 10 次，保持重量",
        "B4 侧平举（60″）"
@@ -1505,7 +2937,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B5 绳索下压（60″）"
+      ]
+     },
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-pushdown"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -1550,7 +3027,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B5 绳索下压（60″）"
+      ]
+     },
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-pushdown"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -1596,7 +3118,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -1605,6 +3127,51 @@
        "第 3 周 | 3 组 × 10 次，加重",
        "B5 绳索下压（60″）"
       ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B5 绳索下压（60″）"
+      ]
+     },
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-pushdown"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
       "4": [
        "第 4 周 | 3 组 × 10 次，保持重量",
        "B5 绳索下压（60″）"
@@ -1620,6 +3187,37 @@
       1,
       2,
       3,
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "（坡度快走或椭圆机）"
+     ],
+     "sets": null,
+     "reps": null,
+     "reps_from": null,
+     "levels": null,
+     "rest": null,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "有氧按当周递进的时长做"
+     },
+     "quotes": [],
+     "note": ""
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1,
+      2,
       4
      ],
      "day": "B",
@@ -1685,6 +3283,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-lat-pulldown"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C1 高位下拉（90″）"
+      ]
+     },
+     "breathing": "先沉肩 → 呼气，把杆拉下约 1 秒 → 吸气，慢慢送回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -1768,7 +3405,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-lat-pulldown"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C1 高位下拉（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C1 高位下拉（90″）"
+      ]
+     },
+     "breathing": "先沉肩 → 呼气，把杆拉下约 1 秒 → 吸气，慢慢送回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-seated-row"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C2 坐姿划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -1890,7 +3610,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-seated-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C2 坐姿划船（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C2 坐姿划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "sa-db-row"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C3 单臂哑铃划船（60″，左右都做完算 1 组）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -1969,6 +3772,50 @@
     {
      "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "sa-db-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C3 单臂哑铃划船（60″，左右都做完算 1 组）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C3 单臂哑铃划船（60″，左右都做完算 1 组）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -2047,7 +3894,56 @@
       },
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "次数照动作库；时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C4 面拉（60″）"
+      ]
+     },
+     "breathing": "呼气，拉向脸约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-face-pull"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "C · 上肢拉",
+       "text": "每组 15–20 次，组数照递进表"
+      },
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "次数照动作库；时间不够时先砍其中一个",
@@ -2098,7 +3994,7 @@
       },
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "次数照动作库；时间不够时先砍其中一个",
@@ -2107,6 +4003,60 @@
        "第 2 周 | 3 组 × 12 次",
        "C4 面拉（60″）"
       ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C4 面拉（60″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C4 面拉（60″）"
+      ]
+     },
+     "breathing": "呼气，拉向脸约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-face-pull"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "C · 上肢拉",
+       "text": "每组 15–20 次，组数照递进表"
+      },
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "次数照动作库；时间不够时先砍其中一个",
+     "evidence": {
       "3": [
        "第 3 周 | 3 组 × 10 次，加重",
        "C4 面拉（60″）"
@@ -2151,7 +4101,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C5 哑铃弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，弯起约 1 秒 → 吸气，放下约 2 秒（进阶时数 3 秒）；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "db-curl"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -2196,7 +4191,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -2242,7 +4237,57 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C5 哑铃弯举（60″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C5 哑铃弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，弯起约 1 秒 → 吸气，放下约 2 秒（进阶时数 3 秒）；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "db-curl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -2265,6 +4310,37 @@
      "weeks": [
       1,
       2,
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "（坡度快走或椭圆机）"
+     ],
+     "sets": null,
+     "reps": null,
+     "reps_from": null,
+     "levels": null,
+     "rest": null,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "有氧按当周递进的时长做"
+     },
+     "quotes": [],
+     "note": ""
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1,
       3,
       4
      ],
@@ -2370,7 +4446,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-goblet-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D1 高脚杯深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒；进阶时最低点停 1 秒，停住时自然呼吸；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-goblet-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D1 高脚杯深蹲（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D1 高脚杯深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒；进阶时最低点停 1 秒，停住时自然呼吸；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -2492,7 +4651,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-cs-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D2 支撑划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，慢慢放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-cs-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D2 支撑划船（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D2 支撑划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，慢慢放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -2614,7 +4856,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-standing-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D3 站姿哑铃推举（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，慢慢降回肩部约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-standing-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D3 站姿哑铃推举（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D3 站姿哑铃推举（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，慢慢降回肩部约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -2756,6 +5081,60 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-farmer-walk"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 40,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "D · 全身 + 有氧",
+       "text": "正常步伐走 30–40 秒"
+      }
+     ],
+     "note": "同上",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D4 农夫行走（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D4 农夫行走（60″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D4 农夫行走（60″）"
+      ]
+     },
+     "breathing": "吸气，蹲下抓住哑铃 → 呼气，站起来约 1–2 秒 → 走的 30–40 秒里自然呼吸，大约 2 步吸、2 步呼，用平时走路的步子，不用赶 → 吸气，蹲下放铃；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -2809,16 +5188,15 @@
       "减量"
      ],
      "weeks": [
-      1,
       2,
       3,
       4
      ],
-     "day": "A",
+     "day": "D",
      "block": "sets",
-     "order": 1,
+     "order": 5,
      "moves": [
-      "（A 日全部动作）"
+      "（D5 有氧）"
      ],
      "sets": null,
      "reps": null,
@@ -2831,94 +5209,36 @@
      },
      "export": {
       "ok": false,
-      "reason": "原文\"A / B / C 轮换\"怎么排有歧义，待澄清"
+      "reason": "有氧按当周递进的时长做"
      },
-     "quotes": [
-      {
-       "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
-      }
-     ],
-     "note": "减量段做 A 日"
-    },
-    {
-     "segments": [
-      "减量"
-     ],
-     "weeks": [
-      1,
-      2,
-      3,
-      4
-     ],
-     "day": "B",
-     "block": "sets",
-     "order": 1,
-     "moves": [
-      "（B 日全部动作）"
-     ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
-     "condition": null,
-     "trim": {
-      "kind": "keep"
-     },
-     "export": {
-      "ok": false,
-      "reason": "原文\"A / B / C 轮换\"怎么排有歧义，待澄清"
-     },
-     "quotes": [
-      {
-       "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
-      }
-     ],
-     "note": "减量段做 B 日"
-    },
-    {
-     "segments": [
-      "减量"
-     ],
-     "weeks": [
-      1,
-      2,
-      3,
-      4
-     ],
-     "day": "C",
-     "block": "sets",
-     "order": 1,
-     "moves": [
-      "（C 日全部动作）"
-     ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
-     "condition": null,
-     "trim": {
-      "kind": "keep"
-     },
-     "export": {
-      "ok": false,
-      "reason": "原文\"A / B / C 轮换\"怎么排有歧义，待澄清"
-     },
-     "quotes": [
-      {
-       "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
-      }
-     ],
-     "note": "减量段做 C 日"
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D5 有氧"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D5 有氧"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D5 有氧"
+      ]
+     }
     }
    ],
    "ladders": {},
    "phase": "起始",
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "gym-smith-squat": {
      "name": "史密斯深蹲",
      "how": "横杠放在斜方肌上，双脚比肩略宽、脚尖外展，屁股向后下坐，蹲到大腿接近与地面平行再站起",
@@ -3090,10 +5410,18 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B+C 合并 / 单车；B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "降到每周 3 练"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "次数、难度、休息和安全限制照同周原动作，平板支撑照 A 日"
       }
      ],
-     "note": "上一轮完成不到 12 练时用；A 日和标准段一样；\"单车\"那天按 D 日做"
+     "note": "合并日照正文取当周组数和条件"
     }
    },
    "rows": [
@@ -4131,10 +6459,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -4175,10 +6511,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -5259,7 +7603,55 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "pushup"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -5270,26 +7662,40 @@
      "moves": [
       "pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 1 个动作：俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
     },
     {
@@ -5297,7 +7703,57 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "table-row",
+      "（门框划船）"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "choose"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "家里没有合适的餐桌：换成门框划船（组数、次数不变）"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。没有餐桌的换门框划船；门框划船不在居家版的动作索引里，选它就照成品做",
+     "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -5309,26 +7765,41 @@
       "table-row",
       "（门框划船）"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "choose"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "家里没有合适的餐桌：换成门框划船（组数、次数不变）"
       }
      ],
-     "note": "合并日第 2 个动作：桌下或门框划船",
+     "note": "合并日组数照下一轮，保留原动作的限制。同上",
      "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。"
     },
     {
@@ -5336,7 +7807,48 @@
       "减量"
      ],
      "weeks": [
-      1,
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "db-shoulder-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，推起约 1 秒 → 吸气，用 3 秒慢慢降回耳侧；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -5347,26 +7859,33 @@
      "moves": [
       "db-shoulder-press"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 3,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
+     "rest": 60,
      "condition": null,
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 3 个动作：哑铃肩推",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "呼气，推起约 1 秒 → 吸气，用 3 秒慢慢降回耳侧；不憋气。"
     },
     {
@@ -5385,11 +7904,15 @@
      "moves": [
       "ytw"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
+     "rest": 60,
      "condition": null,
      "trim": {
       "kind": "keep"
@@ -5401,7 +7924,7 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
       }
      ],
      "note": "合并日第 4 个动作：俯卧 YTW 2 组",
@@ -5412,7 +7935,51 @@
       "减量"
      ],
      "weeks": [
-      1,
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -5423,26 +7990,136 @@
      "moves": [
       "plank"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
-     "condition": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 5 个动作：平板支撑 3 组；次数照 A 日",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。有高血压的每组 30 秒",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3,
+      4
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。同上",
      "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
     },
     {
@@ -6432,6 +9109,13 @@
    },
    "phase": "起始",
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -6716,10 +9400,22 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B+C 合并 / D；B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组"
+       "text": "降到每周 3 练"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "次数、难度、休息和安全限制照同周原动作，平板支撑照 A 日"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "有高血压的不做派克，换成多做 1 组俯卧撑"
       }
      ],
-     "note": "上一轮完成不到 12 练时用；A、D 日和标准段一样"
+     "note": "合并日照正文取当周组数和条件"
     }
    },
    "rows": [
@@ -7757,10 +10453,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -7801,10 +10505,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -8079,7 +10791,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "用比当前手撑得高一点的那一级，由使用者挑"
+      "reason": "不做派克，多做 1 组俯卧撑。由本人选手撑得更高、更容易的那一级，拿不准就不做。"
      },
      "quotes": [
       {
@@ -8284,10 +10996,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -8331,10 +11049,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -8480,8 +11204,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -8527,8 +11260,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -9156,7 +11898,55 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "pushup"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -9167,26 +11957,40 @@
      "moves": [
       "pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 1 个动作：俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
     },
     {
@@ -9194,7 +11998,53 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "table-row",
+      "door-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "choose"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把胸口拉过去约 1 秒 → 拉到最近停约 1 秒，把气慢慢呼完 → 吸气，慢慢放回约 2 秒（第 3 周起放慢到 3 秒）；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -9206,26 +12056,37 @@
       "table-row",
       "door-row"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "choose"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 2 个动作：背部主力划船",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "呼气，把胸口拉过去约 1 秒 → 拉到最近停约 1 秒，把气慢慢呼完 → 吸气，慢慢放回约 2 秒（第 3 周起放慢到 3 秒）；不憋气。"
     },
     {
@@ -9233,7 +12094,56 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "pike-pushup"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 8,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3,
+      4
+     ],
+     "rest": 90,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "吸气，屈肘让头慢慢往下落约 2 秒 → 呼气，推回倒 V 约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -9244,11 +12154,20 @@
      "moves": [
       "pike-pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "rest": 90,
      "condition": {
       "name": "高血压",
       "value": false
@@ -9257,16 +12176,19 @@
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组——有高血压的不做派克，换成多做 1 组俯卧撑"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 3 个动作：派克俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "吸气，屈肘让头慢慢往下落约 2 秒 → 呼气，推回倒 V 约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。"
     },
     {
@@ -9285,11 +12207,22 @@
      "moves": [
       "pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 1,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
      "condition": {
       "name": "高血压",
       "value": true
@@ -9299,15 +12232,27 @@
      },
      "export": {
       "ok": false,
-      "reason": "不做派克，换成多做 1 组俯卧撑"
+      "reason": "不做派克，多做 1 组俯卧撑。由本人选手撑得更高、更容易的那一级，拿不准就不做。"
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "有高血压的不做派克，换成多做 1 组俯卧撑"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "派克俯卧撑整个不做"
+      },
+      {
+       "section": "动作库",
+       "text": "B 日这个位置换成多做 1 组俯卧撑（用你手撑得高一点的那一级）"
       }
      ],
-     "note": "合并日第 3 个动作换成多做 1 组俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。有高血压的不做派克，这个位置多做 1 组俯卧撑",
      "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
     },
     {
@@ -9326,11 +12271,15 @@
      "moves": [
       "ytw"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
+     "rest": 60,
      "condition": null,
      "trim": {
       "kind": "keep"
@@ -9342,7 +12291,7 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
       }
      ],
      "note": "合并日第 4 个动作：俯卧 YTW 2 组",
@@ -9353,7 +12302,51 @@
       "减量"
      ],
      "weeks": [
-      1,
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -9364,26 +12357,136 @@
      "moves": [
       "plank"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
-     "condition": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 5 个动作：平板支撑 3 组；次数照 A 日",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。有高血压的每组 30 秒",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3,
+      4
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。同上",
      "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
     },
     {
@@ -10505,6 +13608,34 @@
    },
    "phase": "起始",
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
+    "shoulder-tap": {
+     "name": "平板肩点",
+     "how": "跪姿双手撑地，一手轻碰对侧肩膀，停一下，放回再换手",
+     "points": "放稳再换边，按自己的节奏做",
+     "errors": "身体晃动；碰肩太快",
+     "force": "髋部不能左右晃",
+     "levels": [
+      {
+       "ladder": "shoulder-tap",
+       "level": 2,
+       "name": "标准",
+       "how": "双手撑地做高位平板，双脚分开比肩宽，一手轻碰对侧肩膀，停一下，放回再换手"
+      },
+      {
+       "ladder": "shoulder-tap",
+       "level": 3,
+       "name": "双脚并拢",
+       "how": "双手撑地做高位平板，双脚并拢，一手轻碰对侧肩膀，停一下，放回再换手"
+      }
+     ]
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -10724,6 +13855,13 @@
      "errors": "屁股往下掉；身体往后坐",
      "force": "把髋顶起来；腰两侧和臀部外侧"
     },
+    "low-bar-row": {
+     "name": "低杠反向划船",
+     "how": "双手正握固定低杠，屈膝脚踩稳，肩、髋、膝一条直线，把胸口拉向杠，慢慢放回",
+     "points": "每次核对器材适合自己，放下坐稳再松手",
+     "errors": "耸肩；抬下巴去够杠；屁股下沉",
+     "force": "先沉肩夹背"
+    },
     "table-row": {
      "name": "桌下反向划船",
      "how": "躺进结实餐桌长边正中的桌底，双手握桌沿，膝盖弯曲、脚踩地，身体绷直，把胸拉向桌沿再慢慢放下",
@@ -10799,15 +13937,42 @@
      "days": [
       "A",
       "B",
-      "C"
+      "C",
+      "D"
      ],
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
+       "text": "每周 3 练（A / B / C / D 跨周轮换）"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周 A、B、C，第 2 周 D、A、B，第 3 周 C、D、A，第 4 周 B、C、D"
       }
      ],
-     "note": "上一轮完成不到 12 练时用；\"轮换\"是不是每周 A、B、C 各一次，原文有歧义，这一段先照成品做"
+     "note": "按正文逐周筛选标准段同日处方，重练不推进",
+     "daysByWeek": {
+      "1": [
+       "A",
+       "B",
+       "C"
+      ],
+      "2": [
+       "D",
+       "A",
+       "B"
+      ],
+      "3": [
+       "C",
+       "D",
+       "A"
+      ],
+      "4": [
+       "B",
+       "C",
+       "D"
+      ]
+     }
     }
    },
    "rows": [
@@ -10852,7 +14017,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-smith-squat"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A1 深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-smith-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A1 深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -10935,7 +14178,88 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-smith-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A1 深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒（过了最吃力的那一段把气呼完）→ 站直后换一口气，再蹲下一次。**每一下都换气**，不要整组憋着。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-rdl"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": {
+      "name": "骨质疏松",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A2 罗马尼亚硬拉（90″）"
+      ]
+     },
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -11005,7 +14329,46 @@
      },
      "export": {
       "ok": false,
-      "reason": "哑铃臀桥不在动作索引里"
+      "reason": "按本周组数换哑铃臀桥，做法见动作库“替代动作怎么做”，不沿用原动作的重量。"
+     },
+     "quotes": [
+      {
+       "section": "安全须知",
+       "text": "罗马尼亚硬拉换成哑铃臀桥"
+      }
+     ],
+     "note": "骨质疏松的换哑铃臀桥，做法见动作库\"替代动作怎么做\"；组数照这一周"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1,
+      2,
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "（哑铃臀桥）"
+     ],
+     "sets": null,
+     "reps": null,
+     "reps_from": null,
+     "levels": null,
+     "rest": null,
+     "condition": {
+      "name": "骨质疏松",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "按本周组数换哑铃臀桥，做法见动作库“替代动作怎么做”，不沿用原动作的重量。"
      },
      "quotes": [
       {
@@ -11059,6 +14422,48 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-rdl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": {
+      "name": "骨质疏松",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A2 罗马尼亚硬拉（90″）"
+      ]
+     },
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -11106,6 +14511,48 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-rdl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": {
+      "name": "骨质疏松",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A2 罗马尼亚硬拉（90″）"
+      ]
+     },
+     "breathing": "吸气，屁股往后推、往下约 2 秒（进阶时数 3 秒）→ 呼气，臀部发力站直约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -11145,7 +14592,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-leg-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A3 腿举（90″）"
+      ]
+     },
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-leg-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A3 腿举（90″）"
+      ]
+     },
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -11228,6 +14753,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-leg-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A3 腿举（90″）"
+      ]
+     },
+     "breathing": "吸气，屈膝下放约 2 秒 → 呼气，推起约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -11267,7 +14831,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-leg-curl"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A4 腿弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-leg-curl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A4 腿弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -11350,7 +14992,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-leg-curl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A4 腿弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，卷起约 1 秒 → 顶点停半秒（进阶停 1 秒），把气慢慢呼完 → 吸气，放回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-calf-raise"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "每组 15–20 次，组数照递进表"
+      }
+     ],
+     "note": "次数照动作库",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A5 提踵（60″）"
+      ]
+     },
+     "breathing": "呼气，踮起约 1 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，下放约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -11452,6 +15177,59 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-calf-raise"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "add-if-time"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "每组 15–20 次，组数照递进表"
+      },
+      {
+       "section": "训练日速查",
+       "text": "A5 提踵放到时间有富余的那天再加"
+      }
+     ],
+     "note": "次数照动作库；第 2 周起有富余才加",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A5 提踵（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A5 提踵（60″）"
+      ]
+     },
+     "breathing": "呼气，踮起约 1 秒 → 最高点停 1 秒，把气慢慢呼完 → 吸气，下放约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -11499,7 +15277,95 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "目标每组 30 秒，能稳稳撑到 60 秒就够"
+      }
+     ],
+     "note": "30–60 秒",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "有高血压的每组 30 秒",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -11603,12 +15469,118 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "rotate",
+      "unit": "session",
+      "group": "A6A7"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "目标每组 30 秒，能稳稳撑到 60 秒就够"
+      },
+      {
+       "section": "训练日速查",
+       "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      }
+     ],
+     "note": "30–60 秒；第 2 周起 A6、A7 每次换一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
       2,
       3,
       4
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "rotate",
+      "unit": "session",
+      "group": "A6A7"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      },
+      {
+       "section": "训练日速查",
+       "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      }
+     ],
+     "note": "有高血压的每组 30 秒；第 2 周起 A6、A7 每次换一个",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
      ],
      "day": "A",
      "block": "sets",
@@ -11678,15 +15650,74 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
      },
      "quotes": [
       {
        "section": "A · 下肢 + 核心",
        "text": "左右各 10 次"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
       }
      ],
-     "note": "左右各 10 次",
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，手脚慢慢伸出去约 2 秒 → 吸气，收回来约 2 秒 → 换另一边；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 7,
+     "moves": [
+      "dead-bug"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "左右各 10 次"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 × 12 次",
@@ -11727,7 +15758,10 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
      },
      "quotes": [
       {
@@ -11737,9 +15771,13 @@
       {
        "section": "训练日速查",
        "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
       }
      ],
-     "note": "左右各 10 次；第 2 周起 A6、A7 每次换一个",
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次；第 2 周起 A6、A7 每次换一个",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 × 12 次",
@@ -11758,6 +15796,69 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 7,
+     "moves": [
+      "dead-bug"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "rotate",
+      "unit": "session",
+      "group": "A6A7"
+     },
+     "export": {
+      "ok": false,
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "左右各 10 次"
+      },
+      {
+       "section": "训练日速查",
+       "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次；第 2 周起 A6、A7 每次换一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "A6 平板支撑 / A7 死虫式（60″）"
+      ]
+     },
+     "breathing": "呼气，手脚慢慢伸出去约 2 秒 → 吸气，收回来约 2 秒 → 换另一边；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -11765,6 +15866,37 @@
       2,
       3,
       4
+     ],
+     "day": "A",
+     "block": "sets",
+     "order": 8,
+     "moves": [
+      "（坡度快走或椭圆机）"
+     ],
+     "sets": null,
+     "reps": null,
+     "reps_from": null,
+     "levels": null,
+     "rest": null,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "有氧按当周递进的时长做"
+     },
+     "quotes": [],
+     "note": ""
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1,
+      2,
+      3
      ],
      "day": "A",
      "block": "sets",
@@ -11829,7 +15961,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-chest-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B1 器械推胸（90″）"
+      ]
+     },
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-chest-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B1 器械推胸（90″）"
+      ]
+     },
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -11912,6 +16122,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-chest-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B1 器械推胸（90″）"
+      ]
+     },
+     "breathing": "呼气，推出约 1 秒 → 吸气，收回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -11951,7 +16200,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-incline-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B2 上斜哑铃卧推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-incline-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B2 上斜哑铃卧推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -12034,6 +16361,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-incline-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B2 上斜哑铃卧推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，下放到胸口高度约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -12073,7 +16439,85 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-seated-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B3 坐姿哑铃肩推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-seated-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B3 坐姿哑铃肩推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       2
@@ -12156,6 +16600,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-seated-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B3 坐姿哑铃肩推（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，降回耳侧约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -12187,7 +16670,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B4 侧平举（60″）"
+      ]
+     },
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "lateral-raise"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -12232,7 +16760,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B4 侧平举（60″）"
+      ]
+     },
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "lateral-raise"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -12278,7 +16851,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -12287,6 +16860,51 @@
        "第 3 周 | 3 组 × 10 次，加重",
        "B4 侧平举（60″）"
       ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B4 侧平举（60″）"
+      ]
+     },
+     "breathing": "呼气，抬起约 1 秒 → 吸气，慢慢放下约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再放；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "lateral-raise"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
       "4": [
        "第 4 周 | 3 组 × 10 次，保持重量",
        "B4 侧平举（60″）"
@@ -12327,7 +16945,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "B5 绳索下压（60″）"
+      ]
+     },
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-pushdown"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -12372,7 +17035,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "B5 绳索下压（60″）"
+      ]
+     },
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-pushdown"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -12418,7 +17126,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -12427,6 +17135,51 @@
        "第 3 周 | 3 组 × 10 次，加重",
        "B5 绳索下压（60″）"
       ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "B5 绳索下压（60″）"
+      ]
+     },
+     "breathing": "呼气，往下压约 1 秒 → 压到底停半秒，把气呼完 → 吸气，回到胸前约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "gym-pushdown"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
       "4": [
        "第 4 周 | 3 组 × 10 次，保持重量",
        "B5 绳索下压（60″）"
@@ -12442,6 +17195,37 @@
       1,
       2,
       3,
+      4
+     ],
+     "day": "B",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "（坡度快走或椭圆机）"
+     ],
+     "sets": null,
+     "reps": null,
+     "reps_from": null,
+     "levels": null,
+     "rest": null,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "有氧按当周递进的时长做"
+     },
+     "quotes": [],
+     "note": ""
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1,
+      2,
       4
      ],
      "day": "B",
@@ -12507,6 +17291,45 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-lat-pulldown"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C1 高位下拉（90″）"
+      ]
+     },
+     "breathing": "先沉肩 → 呼气，把杆拉下约 1 秒 → 吸气，慢慢送回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -12590,7 +17413,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-lat-pulldown"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C1 高位下拉（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C1 高位下拉（90″）"
+      ]
+     },
+     "breathing": "先沉肩 → 呼气，把杆拉下约 1 秒 → 吸气，慢慢送回约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-seated-row"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C2 坐姿划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -12712,7 +17618,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-seated-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C2 坐姿划船（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C2 坐姿划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "sa-db-row"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C3 单臂哑铃划船（60″，左右都做完算 1 组）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       1
@@ -12791,6 +17780,50 @@
     {
      "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "sa-db-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C3 单臂哑铃划船（60″，左右都做完算 1 组）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C3 单臂哑铃划船（60″，左右都做完算 1 组）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -12869,7 +17902,56 @@
       },
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "次数照动作库；时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C4 面拉（60″）"
+      ]
+     },
+     "breathing": "呼气，拉向脸约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-face-pull"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "C · 上肢拉",
+       "text": "每组 15–20 次，组数照递进表"
+      },
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "次数照动作库；时间不够时先砍其中一个",
@@ -12920,7 +18002,7 @@
       },
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "次数照动作库；时间不够时先砍其中一个",
@@ -12929,6 +18011,60 @@
        "第 2 周 | 3 组 × 12 次",
        "C4 面拉（60″）"
       ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C4 面拉（60″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C4 面拉（60″）"
+      ]
+     },
+     "breathing": "呼气，拉向脸约 1 秒 → 吸气，慢慢送回约 2 秒；进阶时顶点停 1 秒，把气慢慢呼完再送回；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-face-pull"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "C · 上肢拉",
+       "text": "每组 15–20 次，组数照递进表"
+      },
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "次数照动作库；时间不够时先砍其中一个",
+     "evidence": {
       "3": [
        "第 3 周 | 3 组 × 10 次，加重",
        "C4 面拉（60″）"
@@ -12973,7 +18109,52 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "1": [
+       "第 1 周 | 每个动作 2 组 × 12 次",
+       "C5 哑铃弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，弯起约 1 秒 → 吸气，放下约 2 秒（进阶时数 3 秒）；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "db-curl"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -13018,7 +18199,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -13064,7 +18245,57 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
+      }
+     ],
+     "note": "时间不够时先砍其中一个",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "C5 哑铃弯举（60″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "C5 哑铃弯举（60″）"
+      ]
+     },
+     "breathing": "呼气，弯起约 1 秒 → 吸气，放下约 2 秒（进阶时数 3 秒）；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "db-curl"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "cut-if-late",
+      "n": 1
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "每次训练的固定流程",
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -13087,6 +18318,37 @@
      "weeks": [
       1,
       2,
+      3,
+      4
+     ],
+     "day": "C",
+     "block": "sets",
+     "order": 6,
+     "moves": [
+      "（坡度快走或椭圆机）"
+     ],
+     "sets": null,
+     "reps": null,
+     "reps_from": null,
+     "levels": null,
+     "rest": null,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": false,
+      "reason": "有氧按当周递进的时长做"
+     },
+     "quotes": [],
+     "note": ""
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1,
       3,
       4
      ],
@@ -13192,7 +18454,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-goblet-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D1 高脚杯深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒；进阶时最低点停 1 秒，停住时自然呼吸；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "gym-goblet-squat"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D1 高脚杯深蹲（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D1 高脚杯深蹲（90″）"
+      ]
+     },
+     "breathing": "吸气，下蹲约 2 秒 → 呼气，站起约 1 秒；进阶时最低点停 1 秒，停住时自然呼吸；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -13314,7 +18659,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-cs-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D2 支撑划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，慢慢放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "gym-cs-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D2 支撑划船（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D2 支撑划船（90″）"
+      ]
+     },
+     "breathing": "呼气，拉起约 1 秒 → 吸气，慢慢放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -13436,7 +18864,90 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-standing-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D3 站姿哑铃推举（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，慢慢降回肩部约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
+     ],
+     "weeks": [
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "gym-standing-press"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 10,
+      "max": 10,
+      "unit": "reps"
+     },
+     "reps_from": "week",
+     "levels": null,
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D3 站姿哑铃推举（90″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D3 站姿哑铃推举（90″）"
+      ]
+     },
+     "breathing": "呼气，推起约 1 秒 → 吸气，慢慢降回肩部约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
      ],
      "weeks": [
       3,
@@ -13578,6 +19089,60 @@
     },
     {
      "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3,
+      4
+     ],
+     "day": "D",
+     "block": "sets",
+     "order": 4,
+     "moves": [
+      "gym-farmer-walk"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 40,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "D · 全身 + 有氧",
+       "text": "正常步伐走 30–40 秒"
+      }
+     ],
+     "note": "同上",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D4 农夫行走（60″）"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D4 农夫行走（60″）"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D4 农夫行走（60″）"
+      ]
+     },
+     "breathing": "吸气，蹲下抓住哑铃 → 呼气，站起来约 1–2 秒 → 走的 30–40 秒里自然呼吸，大约 2 步吸、2 步呼，用平时走路的步子，不用赶 → 吸气，蹲下放铃；不憋气。"
+    },
+    {
+     "segments": [
       "标准"
      ],
      "weeks": [
@@ -13631,16 +19196,15 @@
       "减量"
      ],
      "weeks": [
-      1,
       2,
       3,
       4
      ],
-     "day": "A",
+     "day": "D",
      "block": "sets",
-     "order": 1,
+     "order": 5,
      "moves": [
-      "（A 日全部动作）"
+      "（D5 有氧）"
      ],
      "sets": null,
      "reps": null,
@@ -13653,94 +19217,36 @@
      },
      "export": {
       "ok": false,
-      "reason": "原文\"A / B / C 轮换\"怎么排有歧义，待澄清"
+      "reason": "有氧按当周递进的时长做"
      },
-     "quotes": [
-      {
-       "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
-      }
-     ],
-     "note": "减量段做 A 日"
-    },
-    {
-     "segments": [
-      "减量"
-     ],
-     "weeks": [
-      1,
-      2,
-      3,
-      4
-     ],
-     "day": "B",
-     "block": "sets",
-     "order": 1,
-     "moves": [
-      "（B 日全部动作）"
-     ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
-     "condition": null,
-     "trim": {
-      "kind": "keep"
-     },
-     "export": {
-      "ok": false,
-      "reason": "原文\"A / B / C 轮换\"怎么排有歧义，待澄清"
-     },
-     "quotes": [
-      {
-       "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
-      }
-     ],
-     "note": "减量段做 B 日"
-    },
-    {
-     "segments": [
-      "减量"
-     ],
-     "weeks": [
-      1,
-      2,
-      3,
-      4
-     ],
-     "day": "C",
-     "block": "sets",
-     "order": 1,
-     "moves": [
-      "（C 日全部动作）"
-     ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
-     "condition": null,
-     "trim": {
-      "kind": "keep"
-     },
-     "export": {
-      "ok": false,
-      "reason": "原文\"A / B / C 轮换\"怎么排有歧义，待澄清"
-     },
-     "quotes": [
-      {
-       "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B / C 轮换）"
-      }
-     ],
-     "note": "减量段做 C 日"
+     "quotes": [],
+     "note": "",
+     "evidence": {
+      "2": [
+       "第 2 周 | 3 组 × 12 次",
+       "D5 有氧"
+      ],
+      "3": [
+       "第 3 周 | 3 组 × 10 次，加重",
+       "D5 有氧"
+      ],
+      "4": [
+       "第 4 周 | 3 组 × 10 次，保持重量",
+       "D5 有氧"
+      ]
+     }
     }
    ],
    "ladders": {},
    "phase": "起始",
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "gym-smith-squat": {
      "name": "史密斯深蹲",
      "how": "横杠放在斜方肌上，双脚比肩略宽、脚尖外展，屁股向后下坐，蹲到大腿接近与地面平行再站起",
@@ -13912,10 +19418,18 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B+C 合并 / 单车；B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "降到每周 3 练"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "次数、难度、休息和安全限制照同周原动作，平板支撑照 A 日"
       }
      ],
-     "note": "上一轮完成不到 12 练时用；A 日和标准段一样；\"单车\"那天按 D 日做"
+     "note": "合并日照正文取当周组数和条件"
     }
    },
    "rows": [
@@ -15084,10 +20598,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -15128,10 +20650,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -15965,7 +21495,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "俯卧 T 字不在动作索引里"
+      "reason": "按本周组数换俯卧 T 字，照安全须知和动作库做，不沿用原动作的重量。"
      },
      "quotes": [
       {
@@ -16258,7 +21788,55 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "pushup"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -16269,26 +21847,40 @@
      "moves": [
       "pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 1 个动作：俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
     },
     {
@@ -16296,7 +21888,57 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "table-row",
+      "（门框划船）"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "choose"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "家里没有合适的餐桌：换成门框划船（组数、次数不变）"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。没有餐桌的换门框划船；门框划船不在居家版的动作索引里，选它就照成品做",
+     "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -16308,26 +21950,41 @@
       "table-row",
       "（门框划船）"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "choose"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "家里没有合适的餐桌：换成门框划船（组数、次数不变）"
       }
      ],
-     "note": "合并日第 2 个动作：桌下或门框划船",
+     "note": "合并日组数照下一轮，保留原动作的限制。同上",
      "breathing": "呼气，把胸拉向桌沿约 1 秒 → 顶点停约 1 秒，把气慢慢呼完 → 吸气，慢慢放下约 2 秒；不憋气。"
     },
     {
@@ -16335,7 +21992,48 @@
       "减量"
      ],
      "weeks": [
-      1,
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "db-shoulder-press"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，推起约 1 秒 → 吸气，用 3 秒慢慢降回耳侧；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -16346,26 +22044,33 @@
      "moves": [
       "db-shoulder-press"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 3,
+     "reps": {
+      "min": 15,
+      "max": 20,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
+     "rest": 60,
      "condition": null,
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、桌下或门框划船、哑铃肩推各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 3 个动作：哑铃肩推",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "呼气，推起约 1 秒 → 吸气，用 3 秒慢慢降回耳侧；不憋气。"
     },
     {
@@ -16384,11 +22089,15 @@
      "moves": [
       "ytw"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
+     "rest": 60,
      "condition": null,
      "trim": {
       "kind": "keep"
@@ -16400,7 +22109,7 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
       }
      ],
      "note": "合并日第 4 个动作：俯卧 YTW 2 组",
@@ -16411,7 +22120,51 @@
       "减量"
      ],
      "weeks": [
-      1,
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -16422,26 +22175,136 @@
      "moves": [
       "plank"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
-     "condition": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 5 个动作：平板支撑 3 组；次数照 A 日",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。有高血压的每组 30 秒",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3,
+      4
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。同上",
      "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
     },
     {
@@ -17431,6 +23294,13 @@
    },
    "phase": "起始",
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -17715,10 +23585,22 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "降到每周 3 练（A / B+C 合并 / D；B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组"
+       "text": "降到每周 3 练"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "次数、难度、休息和安全限制照同周原动作，平板支撑照 A 日"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "有高血压的不做派克，换成多做 1 组俯卧撑"
       }
      ],
-     "note": "上一轮完成不到 12 练时用；A、D 日和标准段一样"
+     "note": "合并日照正文取当周组数和条件"
     }
    },
    "rows": [
@@ -18889,10 +24771,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -18933,10 +24823,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -19211,7 +25109,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "用比当前手撑得高一点的那一级，由使用者挑"
+      "reason": "不做派克，多做 1 组俯卧撑。由本人选手撑得更高、更容易的那一级，拿不准就不做。"
      },
      "quotes": [
       {
@@ -19416,10 +25314,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -19463,10 +25367,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -19612,8 +25522,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -19659,8 +25578,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -20288,7 +26216,55 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 1,
+     "moves": [
+      "pushup"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -20299,26 +26275,40 @@
      "moves": [
       "pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 1 个动作：俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
     },
     {
@@ -20326,7 +26316,53 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 2,
+     "moves": [
+      "table-row",
+      "door-row"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3
+     ],
+     "rest": 90,
+     "condition": null,
+     "trim": {
+      "kind": "choose"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把胸口拉过去约 1 秒 → 拉到最近停约 1 秒，把气慢慢呼完 → 吸气，慢慢放回约 2 秒（第 3 周起放慢到 3 秒）；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -20338,26 +26374,37 @@
       "table-row",
       "door-row"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3
+     ],
+     "rest": 90,
      "condition": null,
      "trim": {
       "kind": "choose"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 2 个动作：背部主力划船",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "呼气，把胸口拉过去约 1 秒 → 拉到最近停约 1 秒，把气慢慢呼完 → 吸气，慢慢放回约 2 秒（第 3 周起放慢到 3 秒）；不憋气。"
     },
     {
@@ -20365,7 +26412,56 @@
       "减量"
      ],
      "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 3,
+     "moves": [
+      "pike-pushup"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 8,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
       1,
+      2,
+      3,
+      4
+     ],
+     "rest": 90,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "吸气，屈肘让头慢慢往下落约 2 秒 → 呼气，推回倒 V 约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -20376,11 +26472,20 @@
      "moves": [
       "pike-pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "rest": 90,
      "condition": {
       "name": "高血压",
       "value": false
@@ -20389,16 +26494,19 @@
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "B+C 合并日做俯卧撑、背部主力划船、派克俯卧撑各 3 组——有高血压的不做派克，换成多做 1 组俯卧撑"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 3 个动作：派克俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
      "breathing": "吸气，屈肘让头慢慢往下落约 2 秒 → 呼气，推回倒 V 约 1 秒；难度阶梯里\"下放 3 秒\"那一级，吸气数满 3 秒；不憋气。"
     },
     {
@@ -20417,11 +26525,22 @@
      "moves": [
       "pushup"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
-     "levels": null,
-     "rest": null,
+     "sets": 1,
+     "reps": {
+      "min": 8,
+      "max": 15,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
+     "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "rest": 90,
      "condition": {
       "name": "高血压",
       "value": true
@@ -20431,15 +26550,27 @@
      },
      "export": {
       "ok": false,
-      "reason": "不做派克，换成多做 1 组俯卧撑"
+      "reason": "不做派克，多做 1 组俯卧撑。由本人选手撑得更高、更容易的那一级，拿不准就不做。"
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "有高血压的不做派克，换成多做 1 组俯卧撑"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "派克俯卧撑整个不做"
+      },
+      {
+       "section": "动作库",
+       "text": "B 日这个位置换成多做 1 组俯卧撑（用你手撑得高一点的那一级）"
       }
      ],
-     "note": "合并日第 3 个动作换成多做 1 组俯卧撑",
+     "note": "合并日组数照下一轮，保留原动作的限制。有高血压的不做派克，这个位置多做 1 组俯卧撑",
      "breathing": "吸气，下放约 2 秒 → 呼气，推起约 1 秒；阶梯第 5 级\"下放 3 秒\"吸气数满 3 秒，推起还是约 1 秒；不憋气。"
     },
     {
@@ -20458,11 +26589,15 @@
      "moves": [
       "ytw"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 2,
+     "reps": {
+      "min": 12,
+      "max": 12,
+      "unit": "reps"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
+     "rest": 60,
      "condition": null,
      "trim": {
       "kind": "keep"
@@ -20474,7 +26609,7 @@
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
       }
      ],
      "note": "合并日第 4 个动作：俯卧 YTW 2 组",
@@ -20485,7 +26620,51 @@
       "减量"
      ],
      "weeks": [
-      1,
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
       2,
       3,
       4
@@ -20496,26 +26675,136 @@
      "moves": [
       "plank"
      ],
-     "sets": null,
-     "reps": null,
-     "reps_from": null,
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 60,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
      "levels": null,
-     "rest": null,
-     "condition": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": false
+     },
      "trim": {
       "kind": "keep"
      },
      "export": {
-      "ok": false,
-      "reason": "原文\"各 3 组\"包不包括第 1 周有歧义，待澄清"
+      "ok": true
      },
      "quotes": [
       {
        "section": "下一轮的方向",
-       "text": "俯卧 YTW 2 组，平板支撑 3 组"
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
       }
      ],
-     "note": "合并日第 5 个动作：平板支撑 3 组；次数照 A 日",
+     "note": "合并日组数照下一轮，保留原动作的限制。",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      1
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 2,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。有高血压的每组 30 秒",
+     "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
+    },
+    {
+     "segments": [
+      "减量"
+     ],
+     "weeks": [
+      2,
+      3,
+      4
+     ],
+     "day": "B+C",
+     "block": "sets",
+     "order": 5,
+     "moves": [
+      "plank"
+     ],
+     "sets": 3,
+     "reps": {
+      "min": 30,
+      "max": 30,
+      "unit": "seconds"
+     },
+     "reps_from": "progress",
+     "levels": null,
+     "rest": 60,
+     "condition": {
+      "name": "高血压",
+      "value": true
+     },
+     "trim": {
+      "kind": "keep"
+     },
+     "export": {
+      "ok": true
+     },
+     "quotes": [
+      {
+       "section": "下一轮的方向",
+       "text": "第 1 周俯卧撑、推举、平板支撑各 2 组，主力划船 3 组，俯卧 YTW 2 组"
+      },
+      {
+       "section": "下一轮的方向",
+       "text": "第 2 周起除俯卧 YTW 仍为 2 组，其余各 3 组"
+      },
+      {
+       "section": "动作库",
+       "text": "平板支撑每组不超过 30 秒"
+      }
+     ],
+     "note": "合并日组数照下一轮，保留原动作的限制。同上",
      "breathing": "呼气，把身体撑起来（约 1 秒）→ 撑住时自然呼吸，吸约 2 秒、呼约 2 秒，可以小声数\"吸、二，呼、二\"，数得出声就说明没憋气 → 吸气，慢慢放下。"
     },
     {
@@ -21637,6 +27926,34 @@
    },
    "phase": "起始",
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
+    "shoulder-tap": {
+     "name": "平板肩点",
+     "how": "跪姿双手撑地，一手轻碰对侧肩膀，停一下，放回再换手",
+     "points": "放稳再换边，按自己的节奏做",
+     "errors": "身体晃动；碰肩太快",
+     "force": "髋部不能左右晃",
+     "levels": [
+      {
+       "ladder": "shoulder-tap",
+       "level": 2,
+       "name": "标准",
+       "how": "双手撑地做高位平板，双脚分开比肩宽，一手轻碰对侧肩膀，停一下，放回再换手"
+      },
+      {
+       "ladder": "shoulder-tap",
+       "level": 3,
+       "name": "双脚并拢",
+       "how": "双手撑地做高位平板，双脚并拢，一手轻碰对侧肩膀，停一下，放回再换手"
+      }
+     ]
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -21855,6 +28172,13 @@
      "points": "边撑边小声数数；屁股往下掉、往后坐就停",
      "errors": "屁股往下掉；身体往后坐",
      "force": "把髋顶起来；腰两侧和臀部外侧"
+    },
+    "low-bar-row": {
+     "name": "低杠反向划船",
+     "how": "双手正握固定低杠，屈膝脚踩稳，肩、髋、膝一条直线，把胸口拉向杠，慢慢放回",
+     "points": "每次核对器材适合自己，放下坐稳再松手",
+     "errors": "耸肩；抬下巴去够杠；屁股下沉",
+     "force": "先沉肩夹背"
     },
     "table-row": {
      "name": "桌下反向划船",
@@ -23271,7 +29595,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "高抬膝踏步不在动作索引里"
+      "reason": "快速高抬膝踏步，每组 20 秒。"
      },
      "quotes": [
       {
@@ -23886,15 +30210,22 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "leftLeg"
      },
      "quotes": [
       {
        "section": "A · 下肢 + 跳跃",
        "text": "核心（A 日结束前，二选一，每周轮换）"
+      },
+      {
+       "section": "A · 下肢 + 跳跃",
+       "text": "右手往头后方、左腿往前慢慢伸出去，伸到腰快要离开地面之前就停，再收回；换左手右腿。一左一右各 1 次"
       }
      ],
-     "note": "同上",
+     "note": "每侧次数照训练单，两侧交替。第 4 周做稳后可选的停顿不自动加。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作、找起始难度级（方法见第〇章；跳跃组只练落地）",
@@ -23937,15 +30268,22 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "leftLeg"
      },
      "quotes": [
       {
        "section": "A · 下肢 + 跳跃",
        "text": "核心（A 日结束前，二选一，每周轮换）"
+      },
+      {
+       "section": "A · 下肢 + 跳跃",
+       "text": "右手往头后方、左腿往前慢慢伸出去，伸到腰快要离开地面之前就停，再收回；换左手右腿。一左一右各 1 次"
       }
      ],
-     "note": "同上",
+     "note": "每侧次数照训练单，两侧交替。第 4 周做稳后可选的停顿不自动加。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度；第 1 周定的级别太难或太轻松，这周还可以上下调一级",
@@ -24469,15 +30807,20 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
+     "manualAlternate": true,
      "quotes": [
       {
        "section": "每次训练的流程",
        "text": "B、C 日从最后一个动作往前砍"
+      },
+      {
+       "section": "B · 上肢推 + 划船 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
       }
      ],
-     "note": "时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
+     "note": "按自己的节奏左右交替，不自动计时。时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作、找起始难度级（方法见第〇章；跳跃组只练落地）",
@@ -24521,15 +30864,20 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
+     "manualAlternate": true,
      "quotes": [
       {
        "section": "每次训练的流程",
        "text": "B、C 日从最后一个动作往前砍"
+      },
+      {
+       "section": "B · 上肢推 + 划船 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
       }
      ],
-     "note": "时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
+     "note": "按自己的节奏左右交替，不自动计时。时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度；第 1 周定的级别太难或太轻松，这周还可以上下调一级",
@@ -24677,6 +31025,18 @@
       "ok": true
      },
      "quotes": [
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
+      },
       {
        "section": "C · 上肢拉 + 背",
        "text": "下面三种都用不了，或者疼了换成毛巾划船的那天：第 1 个动作做 C5 毛巾划船 3 组，第 5 个动作改做墙面天使 3 组"
@@ -24733,6 +31093,18 @@
       },
       {
        "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
        "text": "下面三种都用不了，或者疼了换成毛巾划船的那天：第 1 个动作做 C5 毛巾划船 3 组，第 5 个动作改做墙面天使 3 组"
       }
      ],
@@ -24777,6 +31149,18 @@
       "ok": true
      },
      "quotes": [
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
+      },
       {
        "section": "C · 上肢拉 + 背",
        "text": "下面三种都用不了，或者疼了换成毛巾划船的那天：第 1 个动作做 C5 毛巾划船 3 组，第 5 个动作改做墙面天使 3 组"
@@ -24842,6 +31226,18 @@
       {
        "section": "C · 上肢拉 + 背",
        "text": "每次做都要有家长在旁边压住桌子"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
       },
       {
        "section": "C · 上肢拉 + 背",
@@ -26061,6 +32457,28 @@
    },
    "phase": "起始",
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出右手和左腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰一直压着地面"
+    },
+    "shoulder-tap": {
+     "name": "平板肩点",
+     "how": "跪姿双手撑地，一手轻碰对侧肩膀，停一下，放回再换手",
+     "points": "放稳再换边，按自己的节奏做",
+     "errors": "身体晃动；碰肩太快",
+     "force": "髋部不要左右晃",
+     "levels": [
+      {
+       "ladder": "shoulder-tap",
+       "level": 2,
+       "name": "标准",
+       "how": "双手撑地做高位平板，双脚分开比肩宽，一手轻碰对侧肩膀，停一下，放回再换手"
+      }
+     ]
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖稍向外，屁股向后下坐，膝盖顺着脚尖，蹲到大腿接近与地面平行，再站起",
@@ -27066,7 +33484,10 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
      },
      "quotes": [
       {
@@ -27076,9 +33497,13 @@
       {
        "section": "训练日速查",
        "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
       }
      ],
-     "note": "左右各 10 次；第 2 周起 A6、A7 每次换一个",
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次；第 2 周起 A6、A7 每次换一个",
      "evidence": {
       "1": [
        "组数照第 4 周那一行：每个动作 3 组",
@@ -27572,7 +33997,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -27697,7 +34122,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -28223,7 +34648,7 @@
       },
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "次数照动作库；时间不够时先砍其中一个",
@@ -28323,7 +34748,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -28993,6 +35418,13 @@
    ],
    "ladders": {},
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "gym-smith-squat": {
      "name": "史密斯深蹲",
      "how": "横杠放在斜方肌上，双脚比肩略宽、脚尖外展，屁股向后下坐，蹲到大腿接近与地面平行再站起",
@@ -30525,10 +36957,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -30584,10 +37024,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -33444,6 +39892,13 @@
     ]
    },
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -35089,10 +41544,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -35148,10 +41611,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -35560,7 +42031,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "用比当前手撑得高一点的那一级，由使用者挑"
+      "reason": "不做派克，多做 1 组俯卧撑。由本人选手撑得更高、更容易的那一级，拿不准就不做。"
      },
      "quotes": [
       {
@@ -35863,10 +42334,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -35926,10 +42403,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -36155,8 +42638,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -36218,8 +42710,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -38483,6 +44984,34 @@
     ]
    },
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
+    "shoulder-tap": {
+     "name": "平板肩点",
+     "how": "跪姿双手撑地，一手轻碰对侧肩膀，停一下，放回再换手",
+     "points": "放稳再换边，按自己的节奏做",
+     "errors": "身体晃动；碰肩太快",
+     "force": "髋部不能左右晃",
+     "levels": [
+      {
+       "ladder": "shoulder-tap",
+       "level": 2,
+       "name": "标准",
+       "how": "双手撑地做高位平板，双脚分开比肩宽，一手轻碰对侧肩膀，停一下，放回再换手"
+      },
+      {
+       "ladder": "shoulder-tap",
+       "level": 3,
+       "name": "双脚并拢",
+       "how": "双手撑地做高位平板，双脚并拢，一手轻碰对侧肩膀，停一下，放回再换手"
+      }
+     ]
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -38701,6 +45230,13 @@
      "points": "边撑边小声数数；屁股往下掉、往后坐就停",
      "errors": "屁股往下掉；身体往后坐",
      "force": "把髋顶起来；腰两侧和臀部外侧"
+    },
+    "low-bar-row": {
+     "name": "低杠反向划船",
+     "how": "双手正握固定低杠，屈膝脚踩稳，肩、髋、膝一条直线，把胸口拉向杠，慢慢放回",
+     "points": "每次核对器材适合自己，放下坐稳再松手",
+     "errors": "耸肩；抬下巴去够杠；屁股下沉",
+     "force": "先沉肩夹背"
     },
     "table-row": {
      "name": "桌下反向划船",
@@ -38934,7 +45470,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "哑铃臀桥不在动作索引里"
+      "reason": "按本周组数换哑铃臀桥，做法见动作库“替代动作怎么做”，不沿用原动作的重量。"
      },
      "quotes": [
       {
@@ -39614,7 +46150,10 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "rightLeg"
      },
      "quotes": [
       {
@@ -39624,9 +46163,13 @@
       {
        "section": "训练日速查",
        "text": "第 2 周起默认做 5 个：A1 → A2 → A3 → A4 → A6 和 A7 二选一（每次换一个）"
+      },
+      {
+       "section": "A · 下肢 + 核心",
+       "text": "慢慢伸直右腿的同时左手向头顶伸展 → 回到起点，换边"
       }
      ],
-     "note": "左右各 10 次；第 2 周起 A6、A7 每次换一个",
+     "note": "每侧次数照训练单，两侧交替。左右各 10 次；第 2 周起 A6、A7 每次换一个",
      "evidence": {
       "1": [
        "组数照第 4 周那一行：每个动作 3 组",
@@ -40120,7 +46663,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -40245,7 +46788,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -40771,7 +47314,7 @@
       },
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "次数照动作库；时间不够时先砍其中一个",
@@ -40871,7 +47414,7 @@
      "quotes": [
       {
        "section": "每次训练的固定流程",
-       "text": "B、C 日先砍最后一个只动一个关节的小动作（侧平举或绳索下压、面拉或弯举）"
+       "text": "B、C 日先从最后两个小动作中省掉一个。B 日在侧平举和绳索下压中选，C 日在面拉和弯举中选"
       }
      ],
      "note": "时间不够时先砍其中一个",
@@ -41541,6 +48084,13 @@
    ],
    "ladders": {},
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "gym-smith-squat": {
      "name": "史密斯深蹲",
      "how": "横杠放在斜方肌上，双脚比肩略宽、脚尖外展，屁股向后下坐，蹲到大腿接近与地面平行再站起",
@@ -43209,10 +49759,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -43268,10 +49826,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -44527,7 +51093,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "俯卧 T 字不在动作索引里"
+      "reason": "按本周组数换俯卧 T 字，照安全须知和动作库做，不沿用原动作的重量。"
      },
      "quotes": [
       {
@@ -46182,6 +52748,13 @@
     ]
    },
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -47965,10 +54538,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -48024,10 +54605,18 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
      },
-     "quotes": [],
-     "note": "",
+     "alternate": {
+      "first": "rightLeg"
+     },
+     "quotes": [
+      {
+       "section": "A · 下肢 + 臀",
+       "text": "慢慢伸直右腿同时左手向头顶伸 → 收回 → 换边"
+      }
+     ],
+     "note": "每侧次数照训练单，两侧交替。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -48436,7 +55025,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "用比当前手撑得高一点的那一级，由使用者挑"
+      "reason": "不做派克，多做 1 组俯卧撑。由本人选手撑得更高、更容易的那一级，拿不准就不做。"
      },
      "quotes": [
       {
@@ -48739,10 +55328,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -48802,10 +55397,16 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
-     "quotes": [],
-     "note": "",
+     "manualAlternate": true,
+     "quotes": [
+      {
+       "section": "B · 上肢推 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
+      }
+     ],
+     "note": "按自己的节奏左右交替，不自动计时。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -49031,8 +55632,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作",
@@ -49094,8 +55704,17 @@
      "export": {
       "ok": true
      },
-     "quotes": [],
-     "note": "",
+     "quotes": [
+      {
+       "section": "固定低杠怎么选",
+       "text": "单独记这次用了低杠"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "才可以把这一项换成低杠反向划船"
+      }
+     ],
+     "note": "这两个常规选项照原条件选。固定低杠只在合资格的 C1 单设变体。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度",
@@ -51359,6 +57978,34 @@
     ]
    },
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出左手和右腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰始终贴紧地面"
+    },
+    "shoulder-tap": {
+     "name": "平板肩点",
+     "how": "跪姿双手撑地，一手轻碰对侧肩膀，停一下，放回再换手",
+     "points": "放稳再换边，按自己的节奏做",
+     "errors": "身体晃动；碰肩太快",
+     "force": "髋部不能左右晃",
+     "levels": [
+      {
+       "ladder": "shoulder-tap",
+       "level": 2,
+       "name": "标准",
+       "how": "双手撑地做高位平板，双脚分开比肩宽，一手轻碰对侧肩膀，停一下，放回再换手"
+      },
+      {
+       "ladder": "shoulder-tap",
+       "level": 3,
+       "name": "双脚并拢",
+       "how": "双手撑地做高位平板，双脚并拢，一手轻碰对侧肩膀，停一下，放回再换手"
+      }
+     ]
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖外展，屁股向后下坐，膝盖顺着脚尖推出去，蹲到大腿与地面平行再站起",
@@ -51577,6 +58224,13 @@
      "points": "边撑边小声数数；屁股往下掉、往后坐就停",
      "errors": "屁股往下掉；身体往后坐",
      "force": "把髋顶起来；腰两侧和臀部外侧"
+    },
+    "low-bar-row": {
+     "name": "低杠反向划船",
+     "how": "双手正握固定低杠，屈膝脚踩稳，肩、髋、膝一条直线，把胸口拉向杠，慢慢放回",
+     "points": "每次核对器材适合自己，放下坐稳再松手",
+     "errors": "耸肩；抬下巴去够杠；屁股下沉",
+     "force": "先沉肩夹背"
     },
     "table-row": {
      "name": "桌下反向划船",
@@ -53028,7 +59682,7 @@
      },
      "export": {
       "ok": false,
-      "reason": "高抬膝踏步不在动作索引里"
+      "reason": "快速高抬膝踏步，每组 20 秒。"
      },
      "quotes": [
       {
@@ -53873,15 +60527,22 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "leftLeg"
      },
      "quotes": [
       {
        "section": "A · 下肢 + 跳跃",
        "text": "核心（A 日结束前，二选一，每周轮换）"
+      },
+      {
+       "section": "A · 下肢 + 跳跃",
+       "text": "右手往头后方、左腿往前慢慢伸出去，伸到腰快要离开地面之前就停，再收回；换左手右腿。一左一右各 1 次"
       }
      ],
-     "note": "同上",
+     "note": "每侧次数照训练单，两侧交替。第 4 周做稳后可选的停顿不自动加。",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作、找起始难度级（方法见第〇章；跳跃组只练落地）",
@@ -53939,15 +60600,22 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "需交替报数"
+     },
+     "alternate": {
+      "first": "leftLeg"
      },
      "quotes": [
       {
        "section": "A · 下肢 + 跳跃",
        "text": "核心（A 日结束前，二选一，每周轮换）"
+      },
+      {
+       "section": "A · 下肢 + 跳跃",
+       "text": "右手往头后方、左腿往前慢慢伸出去，伸到腰快要离开地面之前就停，再收回；换左手右腿。一左一右各 1 次"
       }
      ],
-     "note": "同上",
+     "note": "每侧次数照训练单，两侧交替。第 4 周做稳后可选的停顿不自动加。",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度；第 1 周定的级别太难或太轻松，这周还可以上下调一级",
@@ -54703,15 +61371,20 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
+     "manualAlternate": true,
      "quotes": [
       {
        "section": "每次训练的流程",
        "text": "B、C 日从最后一个动作往前砍"
+      },
+      {
+       "section": "B · 上肢推 + 划船 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
       }
      ],
-     "note": "时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
+     "note": "按自己的节奏左右交替，不自动计时。时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
      "evidence": {
       "1": [
        "第 1 周 | 每个动作 2 组 | 正常速度，只学动作、找起始难度级（方法见第〇章；跳跃组只练落地）",
@@ -54771,15 +61444,20 @@
      },
      "export": {
       "ok": false,
-      "reason": "左右交替的动作"
+      "reason": "碰肩停顿未写秒数，按原文左右交替"
      },
+     "manualAlternate": true,
      "quotes": [
       {
        "section": "每次训练的流程",
        "text": "B、C 日从最后一个动作往前砍"
+      },
+      {
+       "section": "B · 上肢推 + 划船 + 核心",
+       "text": "碰到停一下，把气呼完 → 吸气，放回约 1 秒 → 换另一只手"
       }
      ],
-     "note": "时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
+     "note": "按自己的节奏左右交替，不自动计时。时间不够先砍它；第 4 周可以选做窄距俯卧撑替换它",
      "evidence": {
       "2": [
        "第 2 周 | 3 组 | 正常速度；第 1 周定的级别太难或太轻松，这周还可以上下调一级",
@@ -55007,6 +61685,18 @@
       "ok": true
      },
      "quotes": [
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
+      },
       {
        "section": "C · 上肢拉 + 背",
        "text": "下面三种都用不了，或者疼了换成毛巾划船的那天：第 1 个动作做 C5 毛巾划船 3 组，第 5 个动作改做墙面天使 3 组"
@@ -55075,6 +61765,18 @@
       },
       {
        "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
        "text": "下面三种都用不了，或者疼了换成毛巾划船的那天：第 1 个动作做 C5 毛巾划船 3 组，第 5 个动作改做墙面天使 3 组"
       }
      ],
@@ -55125,6 +61827,18 @@
       "ok": true
      },
      "quotes": [
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
+      },
       {
        "section": "C · 上肢拉 + 背",
        "text": "下面三种都用不了，或者疼了换成毛巾划船的那天：第 1 个动作做 C5 毛巾划船 3 组，第 5 个动作改做墙面天使 3 组"
@@ -55226,6 +61940,18 @@
       {
        "section": "C · 上肢拉 + 背",
        "text": "每次做都要有家长在旁边压住桌子"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "都用不了，普通课的 B3（含减量合并日）或 C1 照正文做 C5 毛巾划船 3 组，每组 6 次，每次对抗 10 秒、放松 5 秒，正常呼吸，组间休息 90 秒"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "半量、培训、精简或其他调整课不套用这里的组数"
+      },
+      {
+       "section": "C · 上肢拉 + 背",
+       "text": "C1 已改用毛巾时，C5 按本次原文改做墙面天使，普通课为 3 组，每组 10 次，组间休息取 60 秒"
       },
       {
        "section": "C · 上肢拉 + 背",
@@ -56138,6 +62864,28 @@
     ]
    },
    "cues": {
+    "dead-bug": {
+     "name": "死虫式",
+     "how": "仰卧抬起屈膝的双腿，双手指天，慢慢伸出右手和左腿，收回后换边",
+     "points": "腰始终贴地，快要离地就缩小幅度",
+     "errors": "腰拱起；同侧手脚一起动",
+     "force": "腰一直压着地面"
+    },
+    "shoulder-tap": {
+     "name": "平板肩点",
+     "how": "跪姿双手撑地，一手轻碰对侧肩膀，停一下，放回再换手",
+     "points": "放稳再换边，按自己的节奏做",
+     "errors": "身体晃动；碰肩太快",
+     "force": "髋部不要左右晃",
+     "levels": [
+      {
+       "ladder": "shoulder-tap",
+       "level": 2,
+       "name": "标准",
+       "how": "双手撑地做高位平板，双脚分开比肩宽，一手轻碰对侧肩膀，停一下，放回再换手"
+      }
+     ]
+    },
     "squat": {
      "name": "徒手深蹲",
      "how": "双脚比肩略宽、脚尖稍向外，屁股向后下坐，膝盖顺着脚尖，蹲到大腿接近与地面平行，再站起",

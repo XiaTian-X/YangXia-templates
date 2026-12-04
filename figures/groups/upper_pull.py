@@ -852,7 +852,41 @@ def table_row_levels():
                                 (6, TR_BREATH)])], '桌下反向划船')
 
 
+def low_bar_row():
+    # 双脚沿用屈膝划船的接触点。横杠高于桌沿，起始能伸直手臂、头部不触地。
+    x, h = -28, 91
+    right, left = (x, h, 27), (x, h, -27)
+    def fix(q, anchor):
+        j = ik(body(q, anchor), "arm_r", right, (0.35, -1, 0.7))
+        return ik(j, "arm_l", left, (0.35, -1, -0.7))
+    p0 = trb_body(-7)
+    p1 = dict(trb_body(18), head=-14)
+    fr, tot = timeline([(p0, TRB_ANK, 1.0, 0.5, "呼气"),
+                        (p1, TRB_ANK, 2.0, 1.0, "吸气", "把气呼完")])
+    poses = frames_to_J(fr, fix)
+    DEBUG["low-bar-row"] = (poses, ["side", "q34"], [("wr_r", right, 1.5), ("wr_l", left, 1.5)])
+    posts = [((x, 0, z), (x, h, z)) for z in (-58, 58)]
+    props = [(posts, PROP_LIGHT), (bar3d(x, h, 58), INK)]
+    panels = [("侧面", apanel(poses, tot, "side", 211, props=props, breath=(14, 38))),
+              ("斜前方", apanel(poses, tot, "q34", 211, GY=220, props=props))]
+    first, last = [fix(full(p), TRB_ANK) for p in (p0, p1)]
+    a, points = kpanel(first, "side", 157, props=props, w=280)
+    a += guide(points["sh_r"], points["knee_r"]) + mk(off(points["ankle_r"], 21, -19), 2)
+    b, points = kpanel(first, "q34", 140, GY=202, props=props, w=280)
+    b += mk(off(points["wr_r"], 17, -15), 1)
+    c, points = kpanel(last, "side", 157, props=props, ghost=first, w=280)
+    c += mk(off(points["sh_r"], -18, 16), 3)
+    return sheet("固定低杠反向划船", panels,
+                 [("屈膝，双脚踩稳", a), ("双手正握，略比肩宽", b), ("先夹背，再把胸口拉向杠", c)],
+                 [("准备", [(1, "逐次核对固定低杠允许横向拉，承重、高度、净空和地面适合自己"),
+                           (2, "屈膝、双脚踩地，肩、髋、膝一条直线。只做这一种，不加重、不垫高脚")]),
+                  ("做法", [(3, "先沉肩夹背，再拉近。别耸肩、抬下巴或塌髋。慢慢放下，坐稳再松手")]),
+                  ("呼吸节奏", "呼气拉近约 1 秒，顶点停约 1 秒把气呼完，吸气慢放约 2 秒。第 3 周起放慢到 3 秒。")],
+                 note="成人纯徒手 C 日可选，适用条件见成品。握不住、杠晃动或不舒服就停。")
+
+
 FIGS = {
+    "low-bar-row": ("固定低杠反向划船", low_bar_row),
     "table-row": ("桌下反向划船", table_row),
     "door-row": ("门框划船", door_row),
     "towel-row": ("毛巾自阻划船（等长）", towel_row),

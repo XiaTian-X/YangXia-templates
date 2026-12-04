@@ -115,6 +115,10 @@ def dependencies(product, chapters, intake, plans, rules, clips):
         if plan and "培训期" in title:
             attach("training", "breathCue", "assess")
             d["cues"] = plan["cues"]
+        if any(sequence["source"] == title for sequence in spec.get("stretches", {}).values()):
+            d["stretches"] = spec["stretches"]
+        if plan and "下一轮" in title:
+            d["segments"] = plan["segments"]
         if plan and any(s in title for s in ("训练框架", "动作库", "稳定期说明", "每周打卡")):
             attach("conditions", "derivedConditions", "cardio", "progress", "slowdown", "stable")
             d.update(plan=plan, day=spec, policy=common_day)

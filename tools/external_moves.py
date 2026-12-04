@@ -3,6 +3,7 @@ import json
 import re
 
 from build import BuildError, CONTENT, md_tables
+import equipment
 import redlines
 
 PATH = CONTENT / "rules" / "库外动作.md"
@@ -31,12 +32,21 @@ def rows_for(plan, key):
     """返回可查阅的日和位置。位置上的限制必须和位置一起展示。"""
     if key == "a65-10-step" and plan["age"] == "a65":
         return {("A", 10): step_location(plan)}
+    if key == equipment.LOW:
+        if plan["code"] not in equipment.ADULT_BAR:
+            raise BuildError("库外动作：固定低杠反向划船只能用于成人纯徒手版")
+        return {("C", 1): dict(requirement="只在标准段或稳定期 C1 由本人替换。逐次核对固定低杠、用途、承重、空间和当天条件。减量、半量或培训不用，不加量。")}
     places = {}
     for row in plan["rows"]:
         pos = (row["day"], row["order"])
         for move in row["moves"]:
             if move == key:
-                places[pos] = {}
+                requirement = {
+                    "a13-bar-row": "每次在场地与家长核对低杠条件，高杠不能代替。",
+                    "dead-bug": "每侧次数按左右交替做，报数需要支持交替的版本。",
+                    "shoulder-tap": "按原文左右交替，自行掌握碰肩停顿。",
+                }.get(key)
+                places[pos] = dict(requirement=requirement) if requirement else {}
                 continue
             for lv in plan["ladders"].get(move, []):
                 if lv["exercise"] != key:

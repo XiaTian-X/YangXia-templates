@@ -34,15 +34,18 @@ class Content(unittest.TestCase):
         for age in ("18-39", "40-64"):
             plan = self.plans[age + "岁-纯徒手版"]
             rows = [r for r in plan["rows"] if r["day"] == "B+C" and r["order"] == 3]
-            self.assertEqual(len(rows), 2)
-            for r in rows:
-                self.assertEqual(r["weeks"], [1, 2, 3, 4])
-                self.assertFalse(r["export"]["ok"])
-                self.assertEqual(r["condition"]["name"], "高血压")
-            by_value = {r["condition"]["value"]: r for r in rows}
-            self.assertEqual(by_value[False]["moves"], ["pike-pushup"])
-            self.assertEqual(by_value[True]["moves"], ["pushup"])
-            self.assertIn("多做 1 组俯卧撑", by_value[True]["export"]["reason"])
+            for week in range(1, 5):
+                current = [r for r in rows if week in r["weeks"]]
+                self.assertEqual(len(current), 2)
+                self.assertTrue(all(r["condition"]["name"] == "高血压" for r in current))
+                by_value = {r["condition"]["value"]: r for r in current}
+                self.assertEqual(by_value[False]["moves"], ["pike-pushup"])
+                self.assertTrue(by_value[False]["export"]["ok"])
+                self.assertEqual(by_value[False]["sets"], 2 if week == 1 else 3)
+                self.assertEqual(by_value[True]["moves"], ["pushup"])
+                self.assertEqual(by_value[True]["sets"], 1)
+                self.assertFalse(by_value[True]["export"]["ok"])
+                self.assertIn("多做 1 组俯卧撑", str(by_value[True]["quotes"]))
 
     def test_step_requires_both(self):
         step = next(a for a in self.rules["stable"]["addOns"] if a["id"] == "step")
