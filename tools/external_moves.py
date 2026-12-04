@@ -36,6 +36,17 @@ def rows_for(plan, key):
         if plan["code"] not in equipment.ADULT_BAR:
             raise BuildError("库外动作：固定低杠反向划船只能用于成人纯徒手版")
         return {("C", 1): dict(requirement="只在标准段或稳定期 C1 由本人替换。逐次核对固定低杠、用途、承重、空间和当天条件。减量、半量或培训不用，不加量。")}
+    for day, _, move, _, _ in equipment.SITE_SWAPS.values():
+        if key != move:
+            continue
+        if plan["code"] not in equipment.GYM:
+            raise BuildError("库外动作：器械替代只能用于成人健身房版")
+        which = ("仅可调凳被占时换 B2，B1 仅供查阅。" if day == "B" else
+                 "仅坐姿划船器械被占时换 C2，须固定矮凳，垫上做法仅供查阅。")
+        when = ("稳定期只换当天原位。" if plan["phase"] == "稳定" else
+                f"标准段按当天原位，减量段仅第 {'1、2、4' if day == 'B' else '1、3、4'} 周的 {day} 日。")
+        return {(day, 2): dict(requirement=which + when + "逐次核对器材、承重和安全进出，重新从轻选重。"
+                               "培训或保留提示、半量和其他调整时不用，不作加量依据。")}
     places = {}
     for row in plan["rows"]:
         pos = (row["day"], row["order"])

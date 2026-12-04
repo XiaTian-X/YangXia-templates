@@ -195,7 +195,7 @@ class Adaptation(unittest.TestCase):
         self.assertEqual(versions["lower"]["setsLess"], 1)
         self.assertEqual(SPECS[BW]["recoveryRule"]["waitHoursAfterFever"], 48)
         self.assertEqual({v["id"] for v in SPECS[GYM]["variants"]},
-                         {"swap-smith", "swap-leg", "swap-row", "swap-press"})
+                         {"swap-smith", "swap-leg", "swap-row", "swap-press", "swap-flat", "swap-cable"})
         self.assertIn("周末集中", SPECS[GYM]["moveDay"])
         self.assertNotIn("late", [q["id"] for q in SPECS[GYM]["questions"]])
         for name, spec in SPECS.items():
@@ -432,11 +432,94 @@ class Expansion(unittest.TestCase):
         with self.assertRaisesRegex(build.BuildError, "与 C1 不符"):
             equipment.adult_bar(changed, product(BW))
 
+    def test_site_swaps_are_exclusive_to_their_original_slots(self):
+        expected = {
+            "swap-flat": ("B", "gym-incline-press", "gym-flat-press", "平板哑铃卧推", "B1", [1, 2, 4]),
+            "swap-cable": ("C", "gym-seated-row", "gym-low-cable-row", "低位绳索划船", "垫上", [1, 3, 4]),
+        }
+        gym = {n for n, p in PLANS.items() if p["venue"] == "gym"}
+        self.assertEqual(len(gym), 4)
+        clips = json.loads(read("data/motions.json"))["clips"]
+        for key, (day, old, new, alias, excluded, reduced) in expected.items():
+            self.assertEqual(READY["counts"][key], READY["counts"]["swap-row"])
+            self.assertFalse(READY["counts"][key]["increase"])
+            entry, = [e for e in M["exercises"] if e["id"] == new]
+            self.assertEqual((entry["mode"], entry["per_side"], entry["figure"]), ("reps", False, new))
+            self.assertEqual({e["product"] for e in entry["used_in"]}, gym)
+            clip = clips[new]
+            self.assertEqual((clip["exercises"], clip["dur"]), ([new], 3))
+            self.assertEqual(set(clip["phases"]), {"up", "down"})
+            self.assertEqual([clip["phases"][k][1] * 3 / clip["frames"] for k in ("up", "down")], [1, 2])
+            matches = [m for m in RULES["externalMoves"] if alias in m["aliases"]]
+            self.assertEqual({n for m in matches for n in m["products"]}, gym)
+            for name, p in PLANS.items():
+                with self.subTest(product=name, swap=key):
+                    variants = [v for v in SPECS[name]["variants"] if v["id"] == key]
+                    self.assertFalse(any(new in row["moves"] for row in p["rows"]))
+                    if name not in gym:
+                        self.assertFalse(variants)
+                        self.assertNotIn(new, p["cues"])
+                        continue
+                    v, = variants
+                    self.assertEqual((v["kind"], v["day"], v["order"], v["from"], v["to"]), ("swap", day, 2, old, new))
+                    self.assertFalse({"toDay", "toOrder"} & v.keys())
+                    self.assertIn(new, p["cues"])
+                    self.assertEqual(len(set(v["checks"])), 4)
+                    use, = [u for u in entry["used_in"] if u["product"] == name]
+                    for field in ("prescription", "breathing"):
+                        self.assertEqual(use[field], v[field])
+                        self.assertIn(v[field], v["evidence"])
+                    self.assertTrue(set(v["checks"]) <= set(v["evidence"]))
+                    text = product(name)
+                    self.assertTrue(all(q in text for q in v["evidence"]))
+                    item, = [m for m in matches if name in m["products"]]
+                    self.assertEqual((item["status"], item["moveId"]), ("已入库", new))
+                    pos, = [x for x in item["locations"] if x["product"] == name]
+                    self.assertEqual((pos["day"], pos["order"]), (day, 2))
+                    self.assertIn(excluded, pos["requirement"])
+                    self.assertIn("仅供查阅", pos["requirement"])
+                    stable = p["phase"] == "稳定"
+                    if not stable:
+                        days = p["segments"]["减量"]["daysByWeek"]
+                        self.assertEqual([int(w) for w, ds in days.items() if day in ds], reduced)
+                    self.assertEqual(v["byWeek"], {
+                        str(w): dict(sets=3 if stable or w > 1 else 2, reps=10 if stable or w >= 3 else 12, rest=90)
+                        for w in range(1, 13 if stable else 5)})
+
+    def test_site_swaps_reject_missing_checks_or_unmatched_original_rows(self):
+        body = product(GYM)
+        for a, b in [
+                ("有合适的一对哑铃", "没有合适的一对哑铃"),
+                ("平凳稳定托住头、背、臀", "有凳子"), ("需要协助时有人在旁？", "可以自己做？"),
+                ("滑轮调到最低，V 型把手装好", "滑轮调好"), ("矮凳固定可靠", "有垫子"),
+                ("插销就位", "插销未知"), ("已重新从轻选重", "沿用原重量"),
+                ("不练到力竭，没有不适？", "没有不适？"), ("另有原动作普通全量完成记录", "有一次记录"),
+                ("只换 C2。第 1 周 2 组", "只换 C2。第 1 周 3 组"),
+                ("送回约 2 秒，不憋气。", "送回约 1 秒，不憋气。"),
+                ("img/gym-flat-press.svg", "img/gym-incline-press.svg"),
+                ("等配重落稳再松手", "松手")]:
+            with self.subTest(change=a), self.assertRaises(build.BuildError):
+                equipment.gym_swaps(PLANS[GYM], body.replace(a, b))
+        p = copy.deepcopy(PLANS[GYM])
+        p["segments"]["减量"]["daysByWeek"]["2"].append("C")
+        with self.assertRaisesRegex(build.BuildError, "轮换"):
+            equipment.gym_swaps(p, body)
+        p = copy.deepcopy(PLANS[GYM])
+        p["cues"].pop("gym-flat-press")
+        with self.assertRaisesRegex(build.BuildError, "要领卡"):
+            equipment.gym_swaps(p, body)
+        for name, segment in ((GYM, "减量"), (GYM + "（稳定期）", "稳定")):
+            p = copy.deepcopy(PLANS[name])
+            row = next(r for r in p["rows"] if segment in r["segments"] and r["moves"] == ["gym-incline-press"])
+            row["rest"] = 60
+            with self.assertRaisesRegex(build.BuildError, "原位或用量"):
+                equipment.gym_swaps(p, product(name))
+
     def test_swaps_require_explicit_permission_and_matching_doses(self):
         p = copy.deepcopy(PLANS[GYM])
         for n, spec in SPECS.items():
             swaps = [v for v in spec["variants"] if v.get("kind") == "swap"]
-            self.assertEqual(len(swaps), 4 if spec["venue"] == "gym" else 0)
+            self.assertEqual(len(swaps), 6 if spec["venue"] == "gym" else 0)
         with self.assertRaises(build.BuildError):
             equipment.gym_swaps(p, product(GYM).replace("| 腿举机 / 高脚杯深蹲 |", "| 腿举机 |"))
         next(r for r in p["rows"] if r["moves"] == ["gym-goblet-squat"])["rest"] -= 1
@@ -457,6 +540,22 @@ class Chapters(unittest.TestCase):
                     clips=self.clips, approvals={})
         args.update(options)
         return review.sections(**args)
+
+    def test_site_swap_review_tracks_playback_and_scopes_counting(self):
+        gym = next(x for x in build.load_products() if x["文件名"] == GYM)
+        options = dict(product=gym, text=build.Builder(gym, build.load_params()).build())
+
+        def move_digest(**kw):
+            return next(s["contentSha256"] for s in self.sections(**options, **kw) if "动作库" in s["title"])
+
+        before = move_digest()
+        clips = dict(self.clips)
+        clips["gym-low-cable-row"] = dict(clips["gym-low-cable-row"], dur=4)
+        self.assertNotEqual(before, move_digest(clips=clips))
+        changed = copy.deepcopy(RULES)
+        changed["readiness"]["counts"]["swap-flat"]["increase"] = True
+        self.assertNotEqual(before, move_digest(rules=changed))
+        self.assertEqual(self.sections(), self.sections(rules=changed))
 
     def test_stretch_rules_expire_the_source_chapter(self):
         rules = copy.deepcopy(RULES)

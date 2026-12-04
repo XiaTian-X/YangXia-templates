@@ -226,11 +226,11 @@ def data(plans, read_product):
     ], "当天规则缺表或表头不匹配")
     params, bans = load_params(), redlines.load()
     require("DAY_COUNT" in params, "没有登记计数设计值")
-    require("BAR_SITE" in params and "REDUCED_WEEK" in params, "没有登记器材或减量设计值")
+    require("BAR_SITE" in params and "REDUCED_WEEK" in params and "GYM_SWAP" in params, "没有登记器材或减量设计值")
     by_name = {n: product_spec(n, p, read_product(n), tables, params, bans) for n, p in plans.items()}
     # 只用于已经完成的一练。普通课原有的半量、中断和安全限制仍需单独核对。
     counts = {k: dict(training=True, advance=not k.startswith("minimum-"), increase=False,
-                      breaksGap=True, rotation=True, mastery=False) for k in (*VARIANTS, *equipment.SWAPS, "low-bar")}
+                      breaksGap=True, rotation=True, mastery=False) for k in (*VARIANTS, *equipment.SWAPS, *equipment.SITE_SWAPS, "low-bar")}
     for k in ("rest", "activity"):
         counts[k] = dict(training=False, advance=False, increase=False, breaksGap=False, rotation=False, mastery=False)
     return dict(version=1, outcomeOrder=ORDER, byProduct=by_name, counts=counts, countDesign="DAY_COUNT",

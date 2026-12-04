@@ -322,6 +322,68 @@ def sr_machine(front=PROP):
     return mv(s, SR_OX)
 
 
+def low_cable_row():
+    """矮凳、双侧脚撑和最低滑轮。绳长随手柄位置变化，配重相应升降。"""
+    seat = ("pelvis", (SR_OX, 33, 0))
+    start = dict(SR_ST, hx=49, hy=61, foot=65)
+    end = dict(SR_END, hx=14, hy=60, foot=65)
+    pulley = (55, 13, 0)
+    frame = box3d(-78, -42, 22, 27, -18, 18)
+    for z in (-15, 15):
+        frame.extend([((x, 0, z), (x, 22, z)) for x in (-75, -45)])
+        frame.extend([((22, 0, z), (36, 30, z)), ((36, 30, z), (46, 0, z)),
+                      ((22, 0, z), (94, 0, z))])
+    frame += stack3d(85, h=155) + box3d(51, 59, 9, 17, -4, 4)
+    frame += [((55, 0, 0), (55, 146, 0)), ((55, 146, 0), (85, 146, 0))]
+
+    def pose(q, anc):
+        J = shrug(body(q, anc), q["up"], q["fw"])
+        x, y = SR_OX + q["hx"], q["hy"]
+        J["hdl"] = (x, y, 0)
+        for side, sign in (("r", 1), ("l", -1)):
+            grip = (x, y, 5 * sign)
+            J = ik(J, "arm_" + side, grip, (-1, -0.55, 0.28 * sign))
+            if _len(_sub(J["wr_" + side], grip)) > 0.01:
+                raise ValueError("低位划船的手没有握到把手")
+            J = ik(J, "leg_" + side, (21, 5, 15 * sign), (0.5, 1, 0))
+        return J
+
+    def cable(J):
+        x, y, _ = J["hdl"]
+        link = (x + 9, y, 0)
+        height = 62 + max(0, _len(_sub(link, pulley)) - 39)
+        plate = box3d(76, 94, height, height + 7, -13, 13)
+        return [(link, pulley, CABLE, 2.5), ((85, 146, 0), (85, height + 7, 0), CABLE, 2.5),
+                *((a, b, DARK, 2) for a, b in plate)]
+
+    fr, tot = timeline([(start, seat, 1, 0, "呼气"), (end, seat, 2, 0, "吸气")])
+    Js = frames_to_J(fr, pose)
+    a1 = apanel("side", 205, Js, tot, [(frame, PROP)], sr_handle, cable, s=1.22, breath=True)
+    a2 = apanel("q34", 212, Js, tot, [(frame, PROP_LIGHT)], sr_handle, cable, near=100, far=-90, gy=232)
+    statics = [(frame, PROP)]
+
+    def panel(q, anchor=seat):
+        return kpanel("side", 98, pose(full(q), anchor), statics, sr_handle, cable, s=0.91)
+
+    reach = dict(start, torso=52, head=-8, hx=85, hy=37)
+    k1, _ = panel(reach, ("pelvis", (SR_OX + 10, 33, 0)))
+    k2, P = panel(start)
+    k2 += guide(P["pelvis"], P["neck"])
+    k3, P = panel(end)
+    k3 += arrow(pt(P, "wr_r", 44, -12), pt(P, "wr_r", 11, -12))
+    k4, _ = panel(dict(end, torso=120, hx=4))
+    k4 += cross(177, 62)
+    return sheet("龙门架低位划船", [("侧面", a1), ("斜前方", a2)],
+                 [("屈膝直背拿放", k1), ("坐直，双脚有支撑", k2),
+                  ("手肘贴身拉向肚脐", k3), ("错误：后仰借力", k4)],
+                 [("准备", [(1, "只在 C2 器械被占且现场条件通过时使用。固定矮凳，滑轮调到最低，装好 V 型把手"),
+                          (2, "重新从轻选重，确认插销就位。屈膝直背拿把手，坐直，双脚有可靠支撑，膝微屈")]),
+                  ("做法", [(3, "肩胛骨先向后夹，手肘贴身，双手拉向肚脐。慢慢送回，不耸肩，上身不摇"),
+                          (4, "结束时屈膝直背送回，等配重落稳再松手")]),
+                  ("呼吸节奏", "呼气，拉约 1 秒 → 吸气，送回约 2 秒，不憋气。")],
+                 note="组次、现场核对和停练条件见本版第七章。垫上做法只供查阅。")
+
+
 def seated_row():
     fr, tot = timeline([(SR_ST, SR_PV, 1.0, 0.4, "呼气"), (SR_END, SR_PV, 2.0, 0.4, "吸气")])
     Js = frames_to_J(fr, sr_fix)
@@ -848,6 +910,7 @@ def treadmill():
 
 FIGS = {
     "gym-lat-pulldown": ("高位下拉", lat_pulldown),
+    "gym-low-cable-row": ("龙门架低位划船", low_cable_row),
     "gym-seated-row": ("坐姿划船", seated_row),
     "gym-face-pull": ("面拉", face_pull),
     "gym-goblet-squat": ("高脚杯深蹲", goblet_squat),

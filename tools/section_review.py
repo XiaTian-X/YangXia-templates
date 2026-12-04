@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 
+import equipment
 from build import BuildError, CONTENT, DIST, STAMP, digest, md_tables, product_digest
 
 PATH = CONTENT / "rules" / "章节审核.md"
@@ -78,6 +79,10 @@ def dependencies(product, chapters, intake, plans, rules, clips):
     day = rules["readiness"]
     spec = day["byProduct"].get(name, {})
     common_day = {k: v for k, v in day.items() if k != "byProduct"}
+    # 原有计数表整体参与摘要。后来增加的现场替代只绑定实际提供它的成品，
+    # 以免其他成品的章节仅因多出一个无关计数键而失效。
+    local = {v["id"] for v in spec.get("variants", [])}
+    common_day["counts"] = {k: v for k, v in day["counts"].items() if k not in equipment.SITE_SWAPS or k in local}
     fields = ("conditions", "progress", "slowdown", "assess", "nextRound", "habits", "stable",
               "cardio", "derivedConditions", "goals", "motion", "training", "breathCue")
     selected = {k: family_only(rules[k], code) for k in fields}
@@ -86,6 +91,7 @@ def dependencies(product, chapters, intake, plans, rules, clips):
         moves.update(m for row in plan["rows"] for m in row["moves"])
         moves.update(lv["exercise"] for levels in plan["ladders"].values() for lv in levels if lv["usable"])
         moves.update(v["move"] for v in spec["variants"] if "move" in v)
+        moves.update(v["to"] for v in spec["variants"] if v.get("kind") == "swap")
     selected["motion"]["skip"] = [m for m in selected["motion"]["skip"] if m in moves]
     figures = {k: sha(v) for k, v in clips.items() if moves.intersection(v["exercises"])}
     for title, body in chapters.items():

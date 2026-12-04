@@ -10,6 +10,12 @@ SWAPS = {
     "swap-press": ("B", 3, "gym-seated-press", 3, "gym-standing-press", "坐姿哑铃肩推", "站姿哑铃推举"),
     "swap-row": ("C", 2, "gym-seated-row", 2, "gym-cs-row", "坐姿划船", "支撑划船"),
 }
+# 这两项没有常规训练行。位置和剂量取被占项，动作、核对及节奏取各自条目。
+GYM = ("a18·gym", "a40·gym")
+SITE_SWAPS = {
+    "swap-flat": ("B", "gym-incline-press", "gym-flat-press", "上斜哑铃卧推", "哑铃平板卧推"),
+    "swap-cable": ("C", "gym-seated-row", "gym-low-cable-row", "坐姿划船", "龙门架低位划船"),
+}
 LOW = "low-bar-row"
 TEEN = "a13-bar-row"
 ADULT_BAR = ("a18·bw", "a40·bw")
@@ -17,6 +23,8 @@ ADULT_BAR = ("a18·bw", "a40·bw")
 
 def extra_moves(code):
     """只在器材替换中出现、仍要核对要领卡和动图的动作。"""
+    if code in GYM:
+        return {move for _, _, move, _, _ in SITE_SWAPS.values()}
     return {LOW} if code in ADULT_BAR else set()
 
 
@@ -60,7 +68,100 @@ def gym_swaps(p, text):
             need(not any(new in r["moves"] for r in rows if r["day"] == day), f"{key} 重复动作")
         out.append({"id": key, "kind": "swap", "day": day, "order": order, "from": old, "to": new,
                     "toDay": "D", "toOrder": target, "label": name + "换" + replacement, "evidence": [quote]})
+    out.extend(site_swaps(p, text, table))
     return out
+
+
+def site_weeks(p, day, old, new):
+    """核对原位每个可练周。没有排到的减量日不能凭替代表补出来。"""
+    stable = p["phase"] == "稳定"
+    need(set(p["segments"]) == ({"稳定"} if stable else {"标准", "减量"}), "健身房段型改变")
+    need(not any(new in r["moves"] for r in p["rows"]), "仅替代的动作进了常规训练行")
+    weeks = {}
+    for w in range(1, 13 if stable else 5):
+        sets = 3 if stable or w > 1 else 2
+        reps = 10 if stable or w >= 3 else 12
+        for segment, spec in p["segments"].items():
+            rows = [r for r in p["rows"] if segment in r["segments"] and w in r["weeks"]
+                    and r["day"] == day and r["order"] == 2]
+            if segment == "减量":
+                scheduled = w in ((1, 2, 4) if day == "B" else (1, 3, 4))
+                days = spec.get("daysByWeek", {}).get(str(w))
+                need(days is not None and (day in days) == scheduled, f"第 {w} 周减量轮换改变")
+                if not scheduled:
+                    need(not rows, f"第 {w} 周减量没有 {day} 日")
+                    continue
+            need(len(rows) == 1, f"{segment}第 {w} 周缺唯一 {day}2")
+            r = rows[0]
+            need(r["moves"] == [old] and r["block"] == "sets" and not r["condition"] and not r["levels"]
+                 and r["export"]["ok"] and r["trim"]["kind"] == "keep" and r.get("breathing")
+                 and r["sets"] == sets and r["reps"] == dict(min=reps, max=12 if stable else reps, unit="reps")
+                 and r["rest"] == 90 and r["reps_from"] == ("progress" if stable else "week")
+                 and bool(r.get("double")) == stable, f"{segment}第 {w} 周 {day}2 原位或用量不符")
+            weeks[str(w)] = dict(sets=r["sets"], reps=r["reps"]["min"], rest=r["rest"])
+    return weeks
+
+
+def site_checks(entry, flat, key):
+    """逐句核对已确认的四问。只查关键词会漏掉否定、可选或放宽条件的改写。"""
+    questions = entry.split("逐项确认")
+    need(len(questions) == 2, f"{key} 缺现场核对")
+    numbered = questions[1].strip().splitlines()
+    occupied = "可调凳" if flat else "坐姿划船器械"
+    support = "平凳稳定托住头、背、臀，双脚能踩实" if flat else "矮凳固定可靠，双脚有可靠支撑"
+    setup = ("有合适的一对哑铃，两侧净空，能安全上铃、下铃，需要协助时有人在旁？" if flat else
+             "滑轮调到最低，V 型把手装好，插销就位，能屈膝直背拿放、坐直不摇，配重能安全落稳？")
+    effort = "不练到力竭，" if flat else ""
+    need(numbered == [
+        f"1. {occupied}确实被占，其余项目都能照做？",
+        f"2. 器材额定承重和调节范围适合我及实际负荷，{support}？",
+        "3. " + setup,
+        f"4. 已重新从轻选重，能不憋气完成，{effort}没有不适？",
+    ], f"{key} 现场问题或顺序改变")
+    return [q[3:] for q in numbered]
+
+
+def site_swaps(p, text, table):
+    need(p["code"] in GYM and p["phase"] in ("起始", "稳定"), "器械替代成品不符")
+    stable = p["phase"] == "稳定"
+    heading = "### 可调凳或坐姿划船器械被占时"
+    need(text.count(heading) == 1, "缺器械替代说明")
+    part = text.split(heading)[1].split("\n### ", 1)[0]
+    scope = line(part, "稳定期各周都只换当天原位" if stable else
+                 "减量段只在第 1、2、4 周的 B 日或第 1、3、4 周的 C 日按原位替换，不补日")
+    safety = line(part, "先过筛查和当天核对")
+    load = line(part, "重新从轻试")
+    need(all(k in part for k in ("一次只换一项", "B1 换平板卧推和垫上低位划船只供查阅，不开放跟练")),
+         "缺器械替代范围")
+    need(all(k in safety for k in ("培训期、保留培训提示时、半量、循环或已有其他调整时不用",
+                                   "重新核对", "缺一项或不确定就不换", "先等或结束", "有不适立即停下")),
+         "缺器械替代限制")
+    need(all(k in load for k in ("不沿用原重量，不加量、不放慢、不在顶端停顿", "替代不能作为原动作进阶依据",
+                                 "另有原动作普通全量完成记录", "满足原进阶条件", "实际训练周")), "缺选重或进阶限制")
+    quantity = ("第 1–12 周 3 组 × 10 次" if stable else
+                "第 1 周 2 组 × 12 次，第 2 周 3 组 × 12 次，第 3–4 周 3 组 × 10 次")
+    for key, (day, old, new, name, replacement) in SITE_SWAPS.items():
+        quote = line(table, "| " + name + " |")
+        need(replacement in quote.split("|")[2].strip().split(" / "), f"{key} 替代没有原文")
+        title = f"**器械替代 · {replacement}**"
+        need(part.count(title) == 1 and new in p["cues"], f"{key} 缺唯一条目或要领卡")
+        entry = part.split(title)[1].split("**器械替代 ·", 1)[0]
+        need(f"](img/{new}.svg)" in entry, f"{key} 图不符")
+        prescription = line(entry, "- **次数**：").removeprefix("- **次数**：")
+        breathing = line(entry, "- **呼吸节奏**：").removeprefix("- **呼吸节奏**：")
+        method = line(entry, "- **做法**：").removeprefix("- **做法**：")
+        flat = day == "B"
+        up, down = ("推起", "下放") if flat else ("拉", "送回")
+        need(prescription == f"只换 {day}2。{quantity}，组间休息 90 秒。" and
+             breathing == f"呼气，{up}约 1 秒 → 吸气，{down}约 2 秒，不憋气。", f"{key} 剂量或节奏改变")
+        need(("抬膝让铃落回大腿，借势坐起" if flat else "等配重落稳再松手") in method, f"{key} 缺安全退出")
+        checks = site_checks(entry, flat, key)
+        yield {
+            "id": key, "kind": "swap", "day": day, "order": 2, "from": old, "to": new,
+            "label": name + "换" + replacement, "prescription": prescription, "breathing": breathing,
+            "checks": checks, "byWeek": site_weeks(p, day, old, new),
+            "evidence": [quote, scope, load, prescription, breathing, method, *checks],
+        }
 
 
 def teen_bar(p, text):
