@@ -857,6 +857,64 @@ def ip_bench():
     return s
 
 
+def flat_press():
+    """平凳与上斜共用双臂轨迹。肩、髋和头由同一水平面支撑。"""
+    hp = ('pelvis', (0, 53, 0))
+    base = dict(IP_BASE, torso=180, head=0)
+    bench = pad3d((-92, 44, 0), (30, 44, 0), 15, (0, 1, 0), 6)
+    for x in (-74, 20):
+        bench.extend([((x, 38, 0), (x, 0, 0)), ((x, 0, -21), (x, 0, 21))])
+
+    def pose(q, anchor):
+        J = legs_to(body(q, anchor), (47, 4, 26), (47, 4, -26))
+        return ip_arms45(J, q['u'])
+
+    def back(view, x, y, scale=1):
+        return prop3d(bench, view, x, y, scale, col=PROP if view == 'side' else PROP_LIGHT, w=3)
+
+    down, up = dict(base, u=0), dict(base, u=1)
+    fr, tot = timeline([(down, hp, 1, 0, '呼气'), (up, hp, 2, 0, '吸气')])
+    Js = frames_to_J(fr, pose)
+    a1 = anim_panel(Js, tot, 'side', 220, back=back('side', 220, GA, 1.45), s=1.45,
+                    moving=ip_db('side'), breath_at=(14, 38))
+    a2 = anim_panel(Js, tot, 'front', 210, gy=223, near=76, s=1.3,
+                    back=back('front', 210, 223, 1.3), moving=ip_db('front'))
+
+    def panel(J, view):
+        side = view == 'side'
+        x, y, scale = (117, GK, 1) if side else (105, 213, 1.12)
+        s, points = draw(J, view, x, y, scale)
+        return (floor(view, 8, 202, y, X0=x, near=76, s=scale) + back(view, x, y, scale)
+                + still(ip_db(view)(J), view, x, y, scale) + s), points
+
+    lo, hi = pose(full(down), hp), pose(full(up), hp)
+    k1, _ = panel(lo, 'side')
+    k2, _ = panel(hi, 'front')
+    k2 += arrow((30, 143), (30, 95)) + arrow((180, 143), (180, 95))
+    # 错误姿势也保持前臂竖直，用肩部外展和肘的高度区分。
+    def bad(flare):
+        J = dict(lo)
+        for sd, sign in (('_r', 1), ('_l', -1)):
+            d = (0, 0, sign) if flare else _norm((0.3, -1, 0.3 * sign))
+            J['el' + sd] = _add(J['sh' + sd], d, SEG['uarm'])
+            J['wr' + sd] = _add(J['el' + sd], (0, 1, 0), SEG['farm'])
+        return J
+
+    k3, points = panel(bad(True), 'front')
+    k3 += cross(178, 62) + guide(points['el_r'], points['el_l'], col=ACC)
+    k4, _ = panel(bad(False), 'side')
+    k4 += cross(178, 62)
+    return sheet('哑铃平板卧推', [('侧面', a1), ('从脚那头看', a2)],
+                 [('平凳支撑头、背、臀', k1), ('推起时哑铃靠近不碰', k2),
+                  ('错误：手肘完全外展', k3), ('错误：下放太深', k4)],
+                 [('准备', [(1, '只在 B2 可调凳被占且现场条件通过时使用。重新从轻选重，两侧留空，需要协助时有人在旁'),
+                          (2, '坐在凳端，哑铃立在大腿上。边躺下边用膝盖把铃送到胸口两侧，双脚踩实')]),
+                  ('做法', [(3, '肩胛骨往后往下收，手肘约 45° 张开。双手同时推起，再慢慢下放到胸口高度'),
+                          (4, '不练到力竭。做完收回胸口，抬膝让铃落回大腿，借势坐起')]),
+                  ('呼吸节奏', '呼气，推起约 1 秒 → 吸气，下放约 2 秒，不憋气。')],
+                 note='组次、现场核对和停练条件见本版第七章。')
+
+
 def incline_press():
     keys = [(dict(IP_BASE, u=0.0), ('pelvis', IP_HP), 1.0, 0.4, '呼气'), (dict(IP_BASE, u=1.0), ('pelvis', IP_HP), 2.0, 0.3, '吸气')]
     fr, tot = timeline(keys)
@@ -1096,6 +1154,7 @@ FIGS = {
     'gym-leg-curl': ('腿弯举', _only_svg(leg_curl)),
     'gym-calf-raise': ('站姿提踵', _only_svg(calf_raise)),
     'gym-chest-press': ('器械推胸（坐姿）', _only_svg(chest_press)),
+    'gym-flat-press': ('哑铃平板卧推', flat_press),
     'gym-incline-press': ('上斜哑铃卧推', _only_svg(incline_press)),
     'gym-seated-press': ('坐姿哑铃肩推', _only_svg(seated_press)),
     'gym-pushdown': ('绳索下压', _only_svg(pushdown)),
