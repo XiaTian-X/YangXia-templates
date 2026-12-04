@@ -68,7 +68,8 @@ def teen_bar(p, text):
     need(len(section) == 2, "缺青少年低杠条目")
     part = section[1]
     safety = [line(part, k) for k in ("每次到场先请家长一起核对", "高度在你腰到胸口之间", "下雨后单杠湿滑不做。")]
-    checks = [plain(q) for q in safety]
+    method = line(part.split("**不用低杠时**", 1)[0], "**做法**")
+    checks = [plain(q) for q in [*safety, method]]
     need(all(k in "".join(checks) for k in ("允许横向拉", "承重适合本人", "安全就位", "不能代替",
                                                "固定牢固", "塑胶或沙地", "确认不晃", "湿滑不做")), "低杠缺适配条件")
     towel = line(part, "**不用低杠时**")
@@ -85,7 +86,7 @@ def teen_bar(p, text):
          and "（毛巾划船）" in r["moves"] and r["export"]["ok"] for r in rows), "青少年低杠位置或备选不符")
     bar = dict(move=TEEN, kind="low", checks=checks, source="第七章 C 日第 1 项，选项 C")
     variant = dict(id="low-bar", kind="bar", move=TEEN, label="低单杠斜身引体",
-                   evidence=safety + [towel, wall], fallback=plain(towel), fallbackC5=plain(wall))
+                   evidence=safety + [method, towel, wall], fallback=plain(towel), fallbackC5=plain(wall))
     return bar, variant
 
 
@@ -116,9 +117,10 @@ def adult_bar(p, text):
              f"第 {w} 周成人低杠与 C1 不符")
         weeks[str(w)] = dict(sets=r["sets"], reps=r["reps"]["min"], rest=r["rest"])
     fallback = line(part, "没有可安全使用的支撑时")
-    bar = dict(move=LOW, kind="low", checks=safety, source="第七章 固定低杠怎么选")
+    technique = [line(part, k) for k in ("**做法**", "**难度**", "**疼了怎么办**")]
+    bar = dict(move=LOW, kind="low", checks=[plain(q) for q in [*safety, *technique]], source="第七章 固定低杠怎么选")
     variant = dict(id="low-bar", kind="bar", move=LOW, day="C", order=1, label="固定低杠反向划船",
-                   evidence=[scope, dose, breath, fallback, *safety], breathing=breath, byWeek=weeks,
+                   evidence=[scope, dose, breath, fallback, *safety, *technique], prescription=dose, breathing=breath, byWeek=weeks,
                    fallback=plain(fallback))
     return bar, variant
 

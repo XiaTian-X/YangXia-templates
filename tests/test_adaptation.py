@@ -330,6 +330,7 @@ class Expansion(unittest.TestCase):
             bar, = s["bars"]
             self.assertEqual(bar["kind"], "low")
             self.assertIn("承重", "".join(bar["checks"]))
+            self.assertIn("做法", "".join(bar["checks"]))
             self.assertEqual(bar["move"], variant["move"])
             self.assertIn(bar["move"], p["cues"])
             if p["age"] == "a13":
@@ -339,6 +340,8 @@ class Expansion(unittest.TestCase):
             else:
                 self.assertEqual((variant["move"], variant["day"], variant["order"]), ("low-bar-row", "C", 1))
                 self.assertFalse(any("low-bar-row" in r["moves"] for r in p["rows"]))
+                for cue in ("屈膝、双脚踩地", "不加背包", "立即停下"):
+                    self.assertIn(cue, "".join(bar["checks"]))
                 self.assertIn("不补量", variant["fallback"])
                 self.assertEqual(variant["byWeek"], {
                     str(w): dict(sets=3 if w % 4 == 1 else 4, reps=8, rest=90)
