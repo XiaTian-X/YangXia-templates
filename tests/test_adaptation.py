@@ -47,6 +47,15 @@ class Adaptation(unittest.TestCase):
             if p["age"] != "a65":
                 continue
             self.assertIn(SPECS[name]["companionQuestion"], senior["items"])
+            for row in p["rows"]:
+                for week, text in row.get("balance", {}).items():
+                    first = p["phase"] != "稳定" and int(week) <= 2
+                    alone = row["condition"] and row["condition"]["value"]
+                    count = 3 if first or (alone and row["order"] == 6) else 2
+                    self.assertIn(f"{count} 次", text)
+                    if alone and row["order"] == 8:
+                        self.assertIn("两只手扶", text)
+                        self.assertNotIn("一根手指", text)
             rows = [r for r in p["rows"] if "a65-01-sit-to-stand" in r["moves"]]
             self.assertTrue(rows)
             for r in rows:

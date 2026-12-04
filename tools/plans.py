@@ -1777,6 +1777,31 @@ def check_alternating(entry):
             raise BuildError(f"{entry['code']} {row['moves']}：核对交替动作的起侧、做法和节奏")
 
 
+def balance_advice(entry):
+    """从当周平衡表取扶法和次数。独处替代行只有例外原文，先找到同周基础行。"""
+    for row in entry["rows"]:
+        if row["order"] not in (6, 7, 8, 9) or row["trim"]["kind"] == "skip":
+            continue
+        move = row["moves"][0]
+        alone = row["condition"] and row["condition"]["value"]
+        row["balance"] = {}
+        for week in row["weeks"]:
+            base, = [x for x in entry["rows"] if x["moves"] == [move] and week in x["weeks"]
+                     and not (x["condition"] and x["condition"]["value"])]
+            posture, title, rest = base["evidence"][str(week)]
+            if alone and row["order"] == 6:
+                if "每侧多站一次" not in row["note"] or not posture.endswith("每侧 2 次"):
+                    raise BuildError("独处前后脚站的次数需要重新核对")
+                posture = posture.removesuffix("每侧 2 次") + "每侧 3 次（已含替代的那一次）"
+            if alone and row["order"] == 8:
+                count = re.search(r"来回 [23] 次$", posture)
+                if "保持两只手扶" not in row["note"] or not count:
+                    raise BuildError("独处侧向走的扶法和次数需要重新核对")
+                posture = "保持两只手扶，" + count.group()
+            steps = "" if row["reps"]["unit"] == "seconds" else title.split("（", 1)[1].rstrip("）") + "。"
+            row["balance"][str(week)] = steps + posture + "。" + rest + "。"
+
+
 def data_json(products, version, read_product=None):
     """dist/data/plans.json 和 rules.json 的内容（字符串）。读的一方忽略不认识的字段。"""
     import json
@@ -1843,6 +1868,8 @@ def data_json(products, version, read_product=None):
         entry.setdefault("phase", "起始")
         if read_product is not None:
             check_alternating(entry)
+            if entry["age"] == "a65":
+                balance_advice(entry)
             for row in entry["rows"]:
                 if row.get("manualStand") and not all(k in row.get("breathing", "") for k in
                         ("吸气，身体往前倾", "呼气，双腿用力站起来", "站直后照常换一口气", "吸气，慢慢坐下", "第 3 周起")):
