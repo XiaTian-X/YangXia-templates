@@ -30,10 +30,10 @@
 | 文件 | 内容 SHA-256 | 范围 |
 |---|---|---|
 | .gitignore | a5b71f6892e3d65f9ef8650b26a64c6803eccd5f632195f2ef0fda98a46bc22b | 所选协议范围 |
-| AGENTS.md | bcd02cf546a01fab8e2cfc014905b289562288b6acf6beb43bec7b5acdb6bad5 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
+| AGENTS.md | e0412037417d57689079dfc9236a1a61c1e7591287957a794381fe848a010ab2 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | CHANGELOG.md | 83141e3e9e701ad5cfd57dae07f984bf9efeffde9e503bfebc4f762339789148 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | CLAUDE.md | 336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49 | 所选协议范围 |
-| README.md | 21d3ea73c732638bb4b1d37e598e6a676467344a9cc51dfebacf275741049624 | 所选协议范围<br>公开说明：只授权原创说明。养夏标志署名夏 Xià，沿用标识原声明。官方资料和第三方内容按原条件使用。 |
+| README.md | 5358a379dcc3ea65f8a610a68a9e4a8f34cd1bec216ee699abc79359d81af7a4 | 所选协议范围<br>公开说明：只授权原创说明。养夏标志署名 夏 Xià，沿用标识原声明。官方资料和第三方内容按原条件使用。 |
 | content/adult-addenda/_layout.txt | 43efda8011565d051bd6a877af07a99fc53afc551b184b0371fb321e2e0790ac | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | content/adult-addenda/head.md | c289456e6aa15e20ff599c8ec857ba788dd45478d8689ee5194d9203ec3b33ce | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | content/adult-addenda/overweight.md | a95c6b908f3fbed3da451b1a866fe18e9cc7826a617971f1506f5f67dc765d82 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
@@ -313,7 +313,7 @@
 | docs/架构说明.md | 7e19b6771a3dca3eb317b0de7d8f76734dffd313e8071063afc95f26dbfc7d7e | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | docs/正文歧义清单.md | 822d83c235cabd1d2f5d1dd6f7cb53a554c769187b0ed770c1288fe8a3fc2b44 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | docs/稳定期成品.md | a40092dda9b31a37182072a3c2d57ee91e3b095b7fb7a715369559c4cd635f28 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
-| docs/维护指南.md | 86cdb30929f1f4f699899465d242cc40fe40249c5ddaa0a076f5e2d3ae4ca01b | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
+| docs/维护指南.md | cd09635c12ccc7252dc2d7c49b986cf8bf538cc39bc8ec32e4272e1b7a284902 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | docs/训练单格式.md | 769c50b105ee3b617bd98549051d10e22c3d14a4515f3e3b58b1d9490d9b7626 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | figures/figures.py | d75dc81667712747b2586da427e0b082aa6f1873f34556a7f7d6ab4cf629ae20 | 所选协议范围 |
 | figures/figures3d.py | ea3f7a4ae5926c23f0d438324ca50054b86275e0bd92bc4881ff9cfe41be9a39 | 所选协议范围 |
