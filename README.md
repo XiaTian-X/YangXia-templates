@@ -1,4 +1,8 @@
-# 养夏计划模板
+<p align="center">
+  <img src="https://raw.githubusercontent.com/XiaTian-X/xia-logo/main/yangxia/latest/yangxia-primary-latest.svg" alt="养夏 YǎngXià" width="360">
+</p>
+
+<h1 align="center">养夏计划模板</h1>
 
 按年龄和场地选择四周起始期计划，符合进阶条件后可接十二周稳定期。另有儿童家长版、全家餐饮模板、成人附册和三餐菜谱手册。[成品](dist/)可以打印，或在支持勾选的 Markdown 编辑器里使用。
 
