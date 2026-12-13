@@ -33,7 +33,7 @@
 | AGENTS.md | e0412037417d57689079dfc9236a1a61c1e7591287957a794381fe848a010ab2 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | CHANGELOG.md | 83141e3e9e701ad5cfd57dae07f984bf9efeffde9e503bfebc4f762339789148 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | CLAUDE.md | 336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49 | 所选协议范围 |
-| README.md | 5358a379dcc3ea65f8a610a68a9e4a8f34cd1bec216ee699abc79359d81af7a4 | 所选协议范围<br>公开说明：只授权原创说明。养夏标志署名 夏 Xià，沿用标识原声明。官方资料和第三方内容按原条件使用。 |
+| README.md | ee7bd474cd6d91b77bc332abd37d27a8cab62f700484762e9b6ddc7edc5532ea | 所选协议范围<br>公开说明：只授权原创说明。养夏标志署名 夏 Xià，沿用标识原声明。官方资料和第三方内容按原条件使用。 |
 | content/adult-addenda/_layout.txt | 43efda8011565d051bd6a877af07a99fc53afc551b184b0371fb321e2e0790ac | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | content/adult-addenda/head.md | c289456e6aa15e20ff599c8ec857ba788dd45478d8689ee5194d9203ec3b33ce | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | content/adult-addenda/overweight.md | a95c6b908f3fbed3da451b1a866fe18e9cc7826a617971f1506f5f67dc765d82 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
