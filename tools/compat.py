@@ -1,13 +1,13 @@
-"""动作库的兼容检查（动作库扩充方案批次 0）。
+"""动作库的兼容检查与新发版时的标签核对。
 
-基线是当前提交能到达的最新 `v*` 标签里的 dist/manifest.json、dist/data/plans.json：
+基线是当前提交能到达的最近正式版标签里的 dist/manifest.json、dist/data/plans.json：
   1. 已发布的动作不能删，ID、短名、计量、每侧、图号不能改；
      已发布的阶梯不能删，已有级的级号、名称、对应动作、起始级不能改，只能在末尾加级；
   2. 训练单一行的动作计量要一致：同一行的选项、阶梯各级，计次 / 计时、每侧相同，和这一行的单位相符；
   3. 比基线新增的动作，条目要写全（做法、呼吸节奏、常见错误、疼了怎么办）；
   4. 比基线新增的动作和级，名字不能让跟练画面出问题。
 
-普通副本没有 git 或标签时跳过 1、3、4；提交前检查设 YANGXIA_REQUIRE_BASELINE=1，这时拿不到基线就报错。
+普通副本没有 Git 或标签时跳过 1、3、4。提交前检查和新发版预检都需要基线。
 """
 import json
 import os
@@ -17,6 +17,8 @@ from pathlib import Path
 
 from build import DIST, ROOT
 import exercises
+import template_release
+from template_release import ReleaseError
 
 REQUIRE_ENV = "YANGXIA_REQUIRE_BASELINE"
 
@@ -40,20 +42,69 @@ HEADING = re.compile(r"^#{2,4} ")
 
 def _git(*args):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}   # 提交时 git 会带 GIT_DIR 等，不能让它们改变查询的仓库
-    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, env=env)
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, env=env)
+    except FileNotFoundError:
+        return None
     return r.stdout if r.returncode == 0 else None
+
+
+def _in_template_repo():
+    top = _git("rev-parse", "--show-toplevel")
+    return bool(top) and Path(top.strip()).resolve() == ROOT.resolve()
+
+
+def _release_tag():
+    # 草案和候选不参与正式版兼容比对。
+    tag = _git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "--exclude", "*-*")
+    return tag.strip() if tag else None
+
+
+def check_new_release():
+    """只在新发版时检查当天和本地历史，不拉取或创建标签。"""
+    import build
+
+    records, pending = template_release.read(ROOT)
+    version, stamp = records[0]
+    if (version, stamp, pending) != (build.VERSION, build.TODAY, build.PENDING):
+        raise ReleaseError("检查期间发布记录已变更，请重新核对")
+    if pending or records[0] == template_release.LAST_LEGACY:
+        raise ReleaseError("CHANGELOG.md 尚未准备新正式版。日常校验请用 python3 tpl.py check")
+    if stamp != template_release.beijing_today().isoformat():
+        raise ReleaseError(f"{version} 不是北京时间今天的版本，请按首次完整交付日重新核对")
+    previous = records[1][0]
+    try:
+        if not _in_template_repo() or _git("rev-parse", "--is-shallow-repository") != "false\n":
+            raise ReleaseError("新发版预检需要模板仓的完整 Git 历史和标签")
+        # 所有本地正式日期标签都要对得上，不能只看待发布的更新记录自报的上一版。
+        output = _git("tag", "--list", "--format=%(refname:strip=2)", "v*")
+        if output is None:
+            raise ReleaseError("无法核对本地版本标签")
+        tags = {tag for tag in output.splitlines() if template_release.DATE_TAG.fullmatch(tag)}
+        if version in tags:
+            raise ReleaseError(f"本地标签 {version} 已占用，不得改绑。复验已有版本请用 check")
+        recorded = {tag for tag, _ in records[1:] if template_release.DATE_TAG.fullmatch(tag)}
+        if tags != recorded:
+            diff = "、".join(sorted(tags ^ recorded))
+            raise ReleaseError(f"本地日期标签与既有版本记录不一致：{diff}")
+        if _release_tag() != previous:
+            raise ReleaseError(f"当前历史的最近正式版与上一版 {previous} 不符，请核对模板仓和标签")
+        prior = _git("show", f"refs/tags/{previous}:CHANGELOG.md")
+    except (OSError, UnicodeError) as exc:
+        raise ReleaseError(f"无法读取模板仓的 Git 历史：{exc}") from exc
+    if not prior or template_release.parse(prior, template_release.beijing_today()) != (records[1:], False):
+        raise ReleaseError(f"既有版本记录与上一版 {previous} 的 CHANGELOG.md 不一致")
 
 
 def baseline():
     """(标签, manifest, plans)；不是模板仓库本身、没有标签、标签里没有这两个文件时返回 None。"""
-    top = _git("rev-parse", "--show-toplevel")
-    if not top or Path(top.strip()).resolve() != ROOT.resolve():
+    if not _in_template_repo():
         return None
-    tag = _git("describe", "--tags", "--abbrev=0", "--match", "v*")
+    tag = _release_tag()
     if not tag:
         return None
-    tag = tag.strip()
-    manifest, plans = _git("show", f"{tag}:dist/manifest.json"), _git("show", f"{tag}:dist/data/plans.json")
+    manifest = _git("show", f"refs/tags/{tag}:dist/manifest.json")
+    plans = _git("show", f"refs/tags/{tag}:dist/data/plans.json")
     if not manifest or not plans:
         return None
     return tag, json.loads(manifest), json.loads(plans)

@@ -30,8 +30,8 @@
 | 文件 | 内容 SHA-256 | 范围 |
 |---|---|---|
 | .gitignore | a5b71f6892e3d65f9ef8650b26a64c6803eccd5f632195f2ef0fda98a46bc22b | 所选协议范围 |
-| AGENTS.md | e0412037417d57689079dfc9236a1a61c1e7591287957a794381fe848a010ab2 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
-| CHANGELOG.md | 83141e3e9e701ad5cfd57dae07f984bf9efeffde9e503bfebc4f762339789148 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
+| AGENTS.md | e3088b1d0fdaccb77ab3d699e6df35f63823eba707e994b10d4593e92b2189fe | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
+| CHANGELOG.md | 07ba270fffda2648e714bd3c475fdec0ed06011d150f4ebf19a43c25cbd8a4c2 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | CLAUDE.md | 336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49 | 所选协议范围 |
 | README.md | ee7bd474cd6d91b77bc332abd37d27a8cab62f700484762e9b6ddc7edc5532ea | 所选协议范围<br>公开说明：只授权原创说明。养夏标志署名 夏 Xià，沿用标识原声明。官方资料和第三方内容按原条件使用。 |
 | content/adult-addenda/_layout.txt | 43efda8011565d051bd6a877af07a99fc53afc551b184b0371fb321e2e0790ac | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
@@ -313,7 +313,7 @@
 | docs/架构说明.md | 7e19b6771a3dca3eb317b0de7d8f76734dffd313e8071063afc95f26dbfc7d7e | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | docs/正文歧义清单.md | 822d83c235cabd1d2f5d1dd6f7cb53a554c769187b0ed770c1288fe8a3fc2b44 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | docs/稳定期成品.md | a40092dda9b31a37182072a3c2d57ee91e3b095b7fb7a715369559c4cd635f28 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
-| docs/维护指南.md | cd09635c12ccc7252dc2d7c49b986cf8bf538cc39bc8ec32e4272e1b7a284902 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
+| docs/维护指南.md | 5218665936b7080ddf435685724a0d17d889d253961f13334b5f0b235977b440 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | docs/训练单格式.md | 769c50b105ee3b617bd98549051d10e22c3d14a4515f3e3b58b1d9490d9b7626 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | figures/figures.py | d75dc81667712747b2586da427e0b082aa6f1873f34556a7f7d6ab4cf629ae20 | 所选协议范围 |
 | figures/figures3d.py | ea3f7a4ae5926c23f0d438324ca50054b86275e0bd92bc4881ff9cfe41be9a39 | 所选协议范围 |
@@ -328,11 +328,12 @@
 | figures/groups/warmup_teen.py | dccdd70831d7727ebf09a6d675732153d890973f3fd1b0c8540aab0b4d38e1c2 | 所选协议范围 |
 | figures/levels.py | 7753aabd8358aecec39aa6cb5880f1af6deccdbaa93ec500ee491b4b7772eabf | 所选协议范围 |
 | tests/test_adaptation.py | c489ef7af4e467e7a94115e7ee600360afb4541adb99e3563c3209205bb27c42 | 所选协议范围 |
+| tests/test_release.py | ea954984ffb8d72a8a42212c68d7c1914cfc5dfbfe47eed27e52060ce4a712b9 | 所选协议范围 |
 | tests/test_review.py | 00084eea70fda9dba4049c7d11e6a112a69be8111c505f53e1f0b25b84819715 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | tools/assess.py | 64b414e0f738364a338650a1aab83fc2e49b7dadbd787b8c8d5419630fac4ba6 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
-| tools/build.py | 969e1a0db1c942e7687e53098b96a557b489e95ea69ce82eed964bd366c52fbb | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
-| tools/check.py | 42b36eb792a328c9506c35ecc4cb9037e7ac25e13c5f7800df8f877e09bc0c32 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
-| tools/compat.py | 07b80fd576c677437fef0eb80c287b12f7376ecd864eef0cb3c5f5fcdb674680 | 所选协议范围 |
+| tools/build.py | 3e7fe57b1ec8f731697a142977e5b605b012c1f743655076067eeefdf3933170 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
+| tools/check.py | 1ec780dd606418a5dc82c80165523ee4ae0b981da90c5e779d166fe90115fe08 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
+| tools/compat.py | 57aa07588ec4d5b4dbed017d7d3ab44f74a12a53f00eb6d283bc725eab169dbe | 所选协议范围 |
 | tools/equipment.py | bc67f06d8a5b568bbf71deb1bd7fe567f6ea2c9c2a28f91ec96cd90800ae4760 | 所选协议范围 |
 | tools/exercises.py | 030354da0a8fd254e8a378ba4663900435e76abd54c83dedd92c3dbd0925c093 | 所选协议范围 |
 | tools/external_moves.py | c8724577b418e4ce737c76e8c5ff1d6a2d00869f05a8c80dd7743512cfe8aead | 所选协议范围 |
@@ -349,9 +350,10 @@
 | tools/section_review.py | e45f3af047e0e2cd9f2935e0ceed5066808c781dbea50a4425bbd2c887c8e295 | 所选协议范围 |
 | tools/stable.py | 3970809064f58f2d4e84a12ba168c30c40f790611782a3a4c4665b47fdf9aec0 | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | tools/stretches.py | 101002b461a7abe04e978fd8f4d05974483fac91b4baf8a674a3e951e6fe22f9 | 所选协议范围 |
+| tools/template_release.py | 382f956383cd0f5ebfff8a82890e04006eafb1f3e0030224cc30336d5f8a7f9f | 所选协议范围 |
 | tools/training.py | 87e09bd2466d2cecff9364cdf1ce6e6f3444fc8335886e63b0faa7044562f83a | 所选协议范围<br>公开说明：仅及原创部分。官方资料、所引标准、量表和第三方内容保留原有权利。 |
 | tools/verify.py | 1bf49bfe3d6b6ced57b4d23ff45319df5b06aaa5d813418cf6bff4be00919457 | 所选协议范围 |
-| tpl.py | 5f7e227bf3c286745c89bbaba43e8936f5131e530a4db7349547be4b0b69e868 | 所选协议范围 |
+| tpl.py | 2f7f897a9d9d6ed96c563807eb91fcf995d19709d1ffd7170931ab2dc63ee026 | 所选协议范围 |
 
 范围按列出的内容快照确定。文件名和管理记录不是额外的下游许可条件。
 排除项只表示未由本声明授权，不证明其不在交付物中或无需履行其他条件。

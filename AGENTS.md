@@ -28,7 +28,7 @@
 | 编写、修改或审查根目录 `README.md`，或改动会影响首页的配置、模板、生成逻辑。先核对生成来源、维护区域和最终写入方 | `docs/project-readme.md` |
 | 编写、变更或核对正式展示名、品牌图替代文本、GitHub About、项目标识或跨仓名称 | `docs/project-naming.md` |
 | 编写、变更或审查个人公开署名，含许可说明、模板和生成文本。按原依据保留固定原文和第三方署名 | `docs/personal-attribution.md` |
-| 制定、分配或审查发布版本号。先查本仓整套模板的发布历史，区分主程序、模板、格式号和许可版本，保留历史编号。版本和发版仍由用户决定 | `docs/project-versioning.md` |
+| 制定、分配或审查发布版本号，以规夏为准。本仓操作见[发新版本](docs/维护指南.md#发新版本) | `docs/project-versioning.md` |
 
 - 仅查构建命令、处理无关代码或用已确认输入离线重建时跳过。单项只读对应规范，完整首页审查按所含内容同时触发。只读审查不改文件，区分必须项和建议，按规则、位置和证据给出判定。
 - 触发后每个任务只取一次 `https://raw.githubusercontent.com/XiaTian-X/GuiXia/main/latest/manifest.json`。清单只含 `version`、`released_at`、`source_commit`、`files`，各层键名不重复。仅接受主版本 1 的三段十进制正式号，各段无前导零。发布日期须为不晚于北京时间当天的有效 `YYYY-MM-DD`。
