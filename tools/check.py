@@ -238,7 +238,7 @@ def check_plans():
         err(where, msg)
 
 
-def check_move_library():
+def check_move_library(*, require_baseline=False):
     """动作库兼容（tools/compat.py）：计量一致总是查；和上一发布版比对要有基线。"""
     import compat
     try:
@@ -248,12 +248,16 @@ def check_move_library():
         return
     for where, msg in compat.check_units(cur_m, cur_p):
         err(where, msg)
-    base = compat.baseline()
+    try:
+        base = compat.baseline()
+    except (OSError, ValueError) as e:
+        err("动作库", f"无法读取上一发布版基线：{e}")
+        return
     if base is None:
-        if os.environ.get(compat.REQUIRE_ENV):
-            err("动作库", "提交时必须和上一发布版比对，但拿不到基线（要在模板仓库里，并且有 v* 标签）")
+        if require_baseline or os.environ.get(compat.REQUIRE_ENV):
+            err("动作库", "缺少上一发布版基线，请核对模板仓的正式标签、清单和训练单")
         else:
-            INFO.append("[信息] 动作库：没有 git 或 v* 标签，跳过和上一发布版的比对")
+            INFO.append("[信息] 动作库：缺少正式版基线，跳过和上一发布版的比对")
         return
     tag, base_m, base_p = base
     for where, msg in compat.run_with(base_m, base_p, cur_m, cur_p, _read_product):
@@ -1256,7 +1260,7 @@ def check_intake():
                 err("入口问卷.md", f"{name} 筛查项与本年龄入口不一致，检查原句和顺序")
 
 
-def main():
+def main(*, require_baseline=False):
     params = load_params()
     known = {f"{x['文件名']}.md" for x in load_products()} | {p.name for p in RECIPES.glob("*.md")}
     for f in DIST.glob("*.md"):
@@ -1265,7 +1269,7 @@ def main():
     check_redline_cases()
     check_exercises()
     check_plans()
-    check_move_library()
+    check_move_library(require_baseline=require_baseline)
     check_move_library_cases()
     check_plan_cases()
     check_assess_cases()

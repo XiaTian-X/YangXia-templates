@@ -4,6 +4,7 @@
     python3 tpl.py all              生成示意图 → 构建成品 → 校验（日常用这一条）
     python3 tpl.py build [成品名…]  生成示意图并构建成品（dist/）
     python3 tpl.py check            校验 dist/ 成品
+    python3 tpl.py check --new-release  新正式版交付前校验成品、日期和本地标签（只读）
     python3 tpl.py figures [--only 分组,…] [--png 目录]   只生成示意图
     python3 tpl.py manual [--html]  生成 PDF 动作图解手册
     python3 tpl.py meal             全家餐饮采购量核算
@@ -18,6 +19,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 
 
 def main(argv):
+    from template_release import ReleaseError
+    try:
+        return _run(argv)
+    except ReleaseError as exc:
+        print(f"[错误] {exc}")
+        return 1
+
+
+def _run(argv):
     if not argv or argv[0] in ("-h", "--help", "help"):
         print(__doc__)
         return 0
@@ -26,9 +36,23 @@ def main(argv):
         import build
         return build.main(["build"] + rest)
     if cmd == "check":
+        if rest and rest != ["--new-release"]:
+            print("[错误] 用法：python3 tpl.py check [--new-release]")
+            return 2
         import check
-        return check.main()
+        if not rest:
+            return check.main()
+        from compat import check_new_release
+        check_new_release()
+        rc = check.main(require_baseline=True)
+        if not rc:
+            check_new_release()  # 全量校验耗时较长，交付可能已跨日
+            print("新发版预检通过。首次交付时间和远端标签仍须核实。")
+        return rc
     if cmd == "all":
+        if rest:
+            print("[错误] 用法：python3 tpl.py all")
+            return 2
         import build
         import check
         rc = build.main(["build"])

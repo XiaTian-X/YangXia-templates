@@ -27,6 +27,8 @@ import re
 import sys
 from pathlib import Path
 
+import template_release
+
 sys.dont_write_bytecode = True   # 不在 tools/ 下留 __pycache__
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,14 +51,9 @@ URL = re.compile(r"(<https?://[^>]+>|\]\(https?://[^\s]+\))|https?://[^\s|<>；�
 
 def _release():
     """发布信息只取 CHANGELOG，未发布内容也要标清最近一次发布。"""
-    pending = False
-    for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines():
-        if line == "## 未发布":
-            pending = True
-        m = re.fullmatch(r"## (v[\d.]+) · (\d{4}-\d{2}-\d{2})", line)
-        if m:
-            return m[1], m[2], pending
-    raise ValueError("CHANGELOG.md 缺少最近发布版本和日期")
+    records, pending = template_release.read(ROOT)
+    version, stamp = records[0]
+    return version, stamp, pending
 
 
 VERSION, TODAY, PENDING = _release()
