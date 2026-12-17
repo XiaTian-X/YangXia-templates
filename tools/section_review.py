@@ -123,6 +123,10 @@ def dependencies(product, chapters, intake, plans, rules, clips):
             d["cues"] = plan["cues"]
         if any(sequence["source"] == title for sequence in spec.get("stretches", {}).values()):
             d["stretches"] = spec["stretches"]
+            d["warmups"] = spec["warmups"]
+            d["guidePolicy"] = spec["schedule"]
+        if plan and any(s in title for s in ("作息", "餐后散步", "培训期", "下一轮", "习惯")):
+            d["guidePolicy"] = spec["schedule"]
         if plan and "下一轮" in title:
             d["segments"] = plan["segments"]
         if plan and any(s in title for s in ("训练框架", "动作库", "稳定期说明", "每周打卡")):

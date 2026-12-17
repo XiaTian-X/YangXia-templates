@@ -5,6 +5,7 @@ from build import CONTENT, BuildError, load_params, md_tables, strip_generated
 import redlines
 import equipment
 import stretches
+import week_guides
 
 PATH = CONTENT / "rules" / "当天状态.md"
 SCOPE = {
@@ -154,7 +155,7 @@ def product_spec(name, p, text, tables, params, bans):
                  **({} if gym else {"late": ["walk", "stretch"]})})
     times = ({"warmup": 360, "stretch": 240, "breathe": 180} if teen else {} if senior else
              {"stretch": 720, "mindful": 1200, "walk30": 1800, "breathe": 300, "stroll": None,
-              **({} if gym else {"walk": 1200}), **({"ride": 1200} if venue == "home" else {"slow": None})})
+              "walk": 1200, "lunch": 900, **({"ride": 1200} if venue == "home" else {"slow": None})})
     require({x["id"]: x.get("seconds") for x in relax} == times and
             {x["id"]: x["week3Seconds"] for x in relax if "week3Seconds" in x} == ({"breathe": 300} if teen else {}),
             f"{name} 放松选项或计时与原文不符")
@@ -209,6 +210,7 @@ def product_spec(name, p, text, tables, params, bans):
     if adult:
         spec["moveDay"] += line("晚归（19:30 后才到家）")
     spec["stretches"] = stretches.data(body, age, venue)
+    week_guides.add(spec, p, body)
     equipment.add(spec, p, body)
     unique(spec["variants"])
     bad = redlines.hits(bans, age, json.dumps(spec, ensure_ascii=False), False)
@@ -225,6 +227,7 @@ def data(plans, read_product):
         "范围 挪课 恢复 依据".split(),
     ], "当天规则缺表或表头不匹配")
     params, bans = load_params(), redlines.load()
+    require("WEEK_GUIDE" in params, "没有登记排课和热身依据")
     require("DAY_COUNT" in params, "没有登记计数设计值")
     require("BAR_SITE" in params and "REDUCED_WEEK" in params and "GYM_SWAP" in params, "没有登记器材或减量设计值")
     by_name = {n: product_spec(n, p, read_product(n), tables, params, bans) for n, p in plans.items()}
