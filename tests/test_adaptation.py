@@ -18,6 +18,7 @@ import readiness
 import redlines
 import section_review as review
 import stretches
+import week_guides
 
 
 def read(file):
@@ -327,6 +328,101 @@ class Expansion(unittest.TestCase):
         with self.assertRaisesRegex(build.BuildError, "起侧"):
             plans.check_alternating(wrong)
 
+    def test_weekly_schedule_and_independent_activities(self):
+        for name, spec in SPECS.items():
+            with self.subTest(product=name):
+                s = spec["schedule"]
+                teen, senior = spec["age"] == "a13", spec["age"] == "a65"
+                self.assertEqual(s["standard"], [1, 3, 5] if senior else [2, 4, 6] if teen else [1, 2, 4, 6])
+                self.assertEqual(s["fixed"], senior)
+                self.assertEqual(s["reduced"], [1, 4] if senior and PLANS[name]["phase"] == "起始" else [])
+                self.assertEqual(s["adjacent"], [] if senior or teen else [["A", "B"]])
+                self.assertEqual(set(s["guideVariants"]), {""} if senior or spec["venue"] == "gym" else
+                                 {"", "short", "pe", "lower"} if teen else {"", "short"})
+                self.assertEqual([o["id"] for o in s["trainingOptions"]], s["onTrainingDays"])
+                if teen or senior:
+                    self.assertFalse(s["recoveries"] or s["onTrainingDays"] or s["exclusiveGroups"])
+                    continue
+                self.assertEqual(set(s["onTrainingDays"]), {"lunch", "walk", "mindful"})
+                self.assertEqual(set(s["recoveries"]), {"lunch", "walk", "mindful", "stretch",
+                                                         "ride" if spec["venue"] == "home" else "slow"})
+                self.assertTrue(any({"walk", "mindful"} <= set(g) for g in s["exclusiveGroups"]))
+                self.assertEqual(["stretch", "ride"] in s["exclusiveGroups"], spec["venue"] == "home")
+                self.assertNotIn("lunch", {k for q in spec["questions"] for k in q.get("relax", [])})
+                self.assertTrue(all(o["seconds"] == 900 and all(q in product(name) for q in o["evidence"])
+                                    for o in s["trainingOptions"]))
+                rest = {o["id"]: o.get("seconds") for o in spec["relax"]}
+                self.assertEqual((rest["lunch"], rest["walk"], rest["mindful"]), (900, 1200, 1200))
+
+    def test_warmup_sequences_and_manual_order(self):
+        for name, spec in SPECS.items():
+            with self.subTest(product=name):
+                guides, s = spec["warmups"], spec["schedule"]
+                self.assertEqual(set(guides), set(spec["stretches"]) - {"rest"})
+                self.assertNotIn("B+C", guides)
+                for g in guides.values():
+                    self.assertIn("## " + g["source"], product(name))
+                    self.assertTrue(g["steps"] and all(x["name"] and x["text"] and x["breathing"]
+                                                       and not x["perSide"] for x in g["steps"]))
+                if spec["age"] == "a65":
+                    self.assertEqual([x["seconds"] for x in guides["all"]["steps"]], [60, 60, 60, 120, 60])
+                    self.assertEqual(s["balanceMinutes"], 8)
+                    self.assertIn("全程扶着", s["manualAfter"]["A"])
+                    continue
+                if spec["age"] == "a13":
+                    self.assertEqual([x["seconds"] for x in guides["A"]["steps"][:3]], [60, 60, 60])
+                    self.assertNotIn("seconds", guides["A"]["steps"][-1])
+                    self.assertEqual(guides["A"]["steps"][-1]["name"], "落地练习")
+                    self.assertIn("第 1 周", s["manualBefore"]["A"])
+                    for d in "BC":
+                        self.assertEqual(guides[d]["steps"][-1]["seconds"], 30)
+                    continue
+                gym = spec["venue"] == "gym"
+                self.assertEqual((s["warmupMinutes"], s["morningMinutes"], s["winterMinutes"], s["cooldownMinutes"]),
+                                 (7, 12, 9, 5) if gym else (6, 10, 8, 6))
+                self.assertTrue(s["specificMoves"])
+                for d in "ABC":
+                    self.assertIn("冬天", " ".join(guides[d]["notes"]))
+                    self.assertNotIn("见下方", str(guides[d]["steps"]))
+                    if spec["venue"] == "home":
+                        self.assertNotIn("开合跳", str(guides[d]["steps"]))
+                    if spec["venue"] == "bw":
+                        self.assertIn("开合跳的无跳版", guides[d]["steps"][0]["text"])
+                    self.assertFalse(any("seconds" in x for x in guides[d]["steps"]))
+                if gym:
+                    self.assertEqual([x["name"] for x in guides["D"]["steps"]],
+                                     ["升温", "肩绕环", "猫牛式", "空蹲", "世界最伟大的拉伸"])
+                    self.assertEqual(set(s["manualAfter"]), set("ABCD"))
+                    self.assertEqual("可以省略" in s["specific"], PLANS[name]["phase"] == "起始")
+                else:
+                    self.assertEqual([x["seconds"] for x in guides["D"]["steps"]], [60])
+                    self.assertIn("已含 5 分钟热身", s["manualBefore"]["D"])
+
+    def test_reject_changed_days_durations_and_context(self):
+        for name, before, after in [
+                (BW, "同一部位之间至少隔 1 天", "同一部位之间至少隔半天"),
+                (BW, "餐后散步 15–20 分钟", "餐后散步 10 分钟"),
+                (BW, "前面再做 1 分钟关节绕环", "前面再做 2 分钟关节绕环"),
+                (GYM, "2 肩绕环、5 猫牛式", "2 肩绕环、4 躯干旋转"),
+                (TEEN, "手腕准备 | 30 秒", "手腕准备 | 60 秒"),
+                (OLDER, "周一、三、五上午各练一次", "周一、二、三上午各练一次"),
+                (OLDER, "双手扶椅背", "单手扶椅背")]:
+            with self.subTest(name=name, change=before):
+                original = product(name)
+                self.assertIn(before, original)
+                with self.assertRaises(build.BuildError):
+                    week_guides.add(copy.deepcopy(SPECS[name]), PLANS[name], original.replace(before, after))
+
+    def test_gap_boundaries_are_inclusive(self):
+        gap = next(x for x in RULES["assess"]["params"] if x["name"] == "长时间中断天数")
+        self.assertEqual(gap["number"], 28)
+        self.assertIn("满 28 天", gap["note"])
+        for rule in RULES["stable"]["params"]:
+            if rule["name"] == "回起始期的中断天数":
+                days = 28 if "a65·chair" in rule["products"] else 56
+                self.assertEqual(rule["number"], days)
+                self.assertIn(f"满 {days} 天", rule["note"])
+
     def test_stretches_are_specific_to_age_day_and_context(self):
         for n, spec in SPECS.items():
             seq = spec["stretches"]
@@ -556,6 +652,21 @@ class Chapters(unittest.TestCase):
         changed["readiness"]["counts"]["swap-flat"]["increase"] = True
         self.assertNotEqual(before, move_digest(rules=changed))
         self.assertEqual(self.sections(), self.sections(rules=changed))
+
+    def test_guide_changes_expire_their_source_chapter(self):
+        before = {c["title"]: c["contentSha256"] for c in self.sections()}
+        for field in ("warmups", "schedule"):
+            rules = copy.deepcopy(RULES)
+            spec = rules["readiness"]["byProduct"][BW]
+            if field == "warmups":
+                spec[field]["D"]["steps"][0]["seconds"] += 1
+            else:
+                spec[field]["onTrainingDays"].append("stretch")
+            after = {c["title"]: c["contentSha256"] for c in self.sections(rules=rules)}
+            self.assertNotEqual(before["六、热身与拉伸"], after["六、热身与拉伸"])
+            self.assertNotEqual(before["五、训练框架"], after["五、训练框架"])
+            self.assertEqual({k: v for k, v in before.items() if "安全须知" in k},
+                             {k: v for k, v in after.items() if "安全须知" in k})
 
     def test_stretch_rules_expire_the_source_chapter(self):
         rules = copy.deepcopy(RULES)
