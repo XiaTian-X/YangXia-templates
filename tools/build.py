@@ -82,8 +82,25 @@ def data_digest(text):
 STAMP = "> **版本记录** "
 
 
+# 仅豁免封面和依据页中实际生成的整行。构建时尚未填入版本和摘要，只有 STAMP。
+_STAMP_ROW = re.compile(re.escape(STAMP) +
+                        r"(?:(?:已发布|未发布，最近发布) v[0-9.]+（[0-9]{4}-[0-9]{2}-[0-9]{2}）"
+                        r"｜原编号 [^｜\n]+｜本份内容 [0-9a-f]{16})?\n")
+
+
+def without_release_stamps(text):
+    lines = text.splitlines(keepends=True)
+    if len(lines) > 4 and lines[1] == "<!-- cover:start -->\n" and _STAMP_ROW.fullmatch(lines[4]):
+        lines[4] = ""
+    if "<!-- basis:start -->\n" in lines:
+        index = lines.index("<!-- basis:start -->\n") + 6
+        if index < len(lines) and lines[index-2] == "## 附：依据版本\n" and _STAMP_ROW.fullmatch(lines[index]):
+            lines[index] = ""
+    return "".join(lines)
+
+
 def product_digest(text):
-    return digest("".join(line for line in text.splitlines(keepends=True) if not line.startswith(STAMP)))
+    return digest(without_release_stamps(text))
 
 
 def autolink(cell):
@@ -389,6 +406,8 @@ class Builder:
 
     def build(self):
         text = self.body()
+        if re.search(r"(?m)^" + re.escape(STAMP) + r"|<!-- (?:cover|basis):(?:start|end) -->", text):
+            raise BuildError("正文不能使用生成区标记或版本记录行")
         first, _, rest = text.partition("\n")
         if not first.startswith("# "):
             raise BuildError("成品第一行必须是一级标题")
@@ -505,7 +524,7 @@ def manifest_text(products, params, built, docs, figs, texts, payloads):
 
 def expected_outputs():
     """在内存里重新构建一遍：{dist 里的相对路径: 应有的文本}。check.py 用它核对 dist/ 是不是最新的
-    （示意图 SVG 有浮点误差、PDF 要 playwright 才能生成，这两样不比）。"""
+    （SVG 由 check_figure_sources 单独重画比对，不含旧 PDF）。"""
     import make_figures
     params = load_params()
     products = load_products()

@@ -1642,7 +1642,9 @@ def _section_or_empty(text, name):
 
 
 def check_checkin(text, where):
-    """每周打卡"本周设定"表里"训练"那一格的组数（健身房还有次数），要和递进表这一周的一样。"""
+    """按周比对打卡设定。健身房稳定期每周照第 4 周组数，主项次数走双进阶。"""
+    stable_gym = where.endswith("健身房版（稳定期）")
+    checked = []
     problems = []
     try:
         _, prog = find_section(text, "4 周强度递进")
@@ -1650,7 +1652,7 @@ def check_checkin(text, where):
         try:
             _, prog = find_section(text, "4 周递进")
         except BuildError:
-            return problems
+            return [f"{where}：缺少周次递进表"] if stable_gym else problems
     head, body = table_with(prog, "周次", where)
     col = next((i for i, h in enumerate(head) if h.startswith("组数")), None)
     want = {}
@@ -1660,7 +1662,7 @@ def check_checkin(text, where):
     try:
         _, ck = find_section(text, "每周打卡")
     except BuildError:
-        return problems
+        return [f"{where}：缺少每周打卡"] if stable_gym else problems
     for lv, title, i, end in sections(ck):
         m = re.match(r"第\s*(\d)\s*周", title)
         if not m:
@@ -1670,14 +1672,28 @@ def check_checkin(text, where):
         for h, rws in section_tables(body2):
             if not h or h[0] != "本周设定":
                 continue
+            if stable_gym:
+                checked.append(w)
+                training = [r[1] for r in rws if len(r) == 2 and r[0] == "训练"]
+                cardio = [r[1] for r in rws if len(r) == 2 and r[0] == "有氧"]
+                if (len(training) != 1 or "双进阶" not in training[0] or "未达标不加重" not in training[0]
+                        or re.findall(r"(\d+)\s*(组|次|秒)", training[0]) != [("3", "组")]):
+                    problems.append(f"{where}：第 {w} 周训练须按稳定期 3 组、双进阶")
+                if cardio != ["每次 20 分钟。有高血压或没确认的，未获医生同意前保持每次 15 分钟，坡度不再往上加"]:
+                    problems.append(f"{where}：第 {w} 周稳定期有氧时长或限制不符")
             for cells in rws:
                 if cells[0] != "训练":
                     continue
-                # 这一格写的每个"N 组 / N 次 / N 秒"，都要在递进表这一周那一行里出现
-                row_text = want.get(w, "")
+                if len(cells) != 2:
+                    problems.append(f"{where}：每周打卡第 {w} 周训练栏缺失或多列")
+                    continue
+                # 这一格写的每个"N 组 / N 次 / N 秒"，都要在对应递进表里出现
+                row_text = want.get(4 if stable_gym else w, "")
                 for num, unit in re.findall(r"(\d+)\s*(组|次|秒)", cells[1]):
                     if not re.search(rf"(?<!\d){num}\s*{unit}", row_text):
                         problems.append(f"{where}：每周打卡第 {w} 周写 {num} {unit}，递进表第 {w} 周那一行没有")
+    if stable_gym and checked != [1, 2, 3, 4]:
+        problems.append(f"{where}：稳定期每周打卡要按顺序列全四张设定表")
     return problems
 
 

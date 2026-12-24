@@ -4,6 +4,7 @@
 稳定期不新写处方：徒手、居家每 4 周照起始期第 1–4 周的训练单走一轮，12 周 3 轮；新定的只有周期、周期末评估、
 回起始期的条件（设计值）。判断逻辑写在主仓库课程核心库，这里只放参数和出处。只用 Python 标准库。
 """
+import copy
 import re
 
 from build import CONTENT, BuildError, md_tables
@@ -95,8 +96,10 @@ def load(codes):
     out = {"params": [], "next": [], "cardio": [], "derived": [], "addOns": []}
     f = RULES / "稳定期.md"
     if not f.exists():
-        return out
+        raise BuildError("缺少稳定期.md")
     for head, rs in md_tables(f):
+        if any(set(r) != set(head) for r in rs):
+            raise BuildError(f"稳定期.md 的「{head[0]}」表格缺列")
         if head == PARAM_COLS:
             for i, r in enumerate(rs, 1):
                 where = f"稳定期.md 稳定期参数第 {i} 行"
@@ -119,8 +122,8 @@ def load(codes):
                 q = _quotes(r["来源"])
                 if not q:
                     raise BuildError(f"{where}：来源要写稳定期成品里的原句")
-                out["next"].append({"products": fams, "order": int(r["顺序"]), "when": CYCLE_WHEN[r["条件"]], "result": r["结论"],
-                                    "next": CYCLE_NEXT[r["下一段"]], "quotes": q, "note": r["解读"], "where": where})
+                out["next"].append({"products": fams, "order": int(r["顺序"]), "when": copy.deepcopy(CYCLE_WHEN[r["条件"]]), "result": r["结论"],
+                                    "next": CYCLE_NEXT[r["下一段"]].copy(), "quotes": q, "note": r["解读"], "where": where})
         elif head == ADD_COLS:
             for i, r in enumerate(rs, 1):
                 where = f"稳定期.md 加项第 {i} 行"
@@ -155,6 +158,8 @@ def load(codes):
     f = RULES / "有氧.md"
     if f.exists():
         for head, rs in md_tables(f):
+            if any(set(r) != set(head) for r in rs):
+                raise BuildError(f"有氧.md 的「{head[0]}」表格缺列")
             if head == CARDIO_COLS:
                 for i, r in enumerate(rs, 1):
                     where = f"有氧.md 第 {i} 行"
@@ -228,6 +233,7 @@ def plan_table(product):
     fam = exercises.family_code(product)
     rows, rules, conditions, names = _plan_context(products)
     st = load(_family_codes(products))
+    _policy(st, stable_products(products), conditions)
     mine = [r for r in rows if fam in r["products"] and "标准" in r["segments"] and r["block"] == "sets"
             and r["sets"]]
     if not mine:
@@ -312,7 +318,6 @@ def _week4_table(product, fam, mine):
 def derive_product(base, stable_name):
     """起始期成品在 plans.json 里的条目 → 同一家族稳定期成品的条目：标准段第 1–4 周的行照抄到第 1–4、5–8、9–12 周，
     "级"列原样照抄（第 2 轮起放开哪些级由轮次逻辑和阶梯表的"以后"决定）。"""
-    import copy
     if base["venue"] == "gym":
         return _derive_gym(base, stable_name)
     if base["venue"] == "chair":
@@ -337,7 +342,6 @@ def derive_product(base, stable_name):
 
 def _derive_week4(base, stable_name):
     """65 岁以上（设计值 A65_STABLE_WEEK4）：标准段第 4 周的行照抄到第 1–12 周，出处、条件变体、取舍都照第 4 周；不加新处方。"""
-    import copy
     rows = []
     for r in base["rows"]:
         if "标准" not in r["segments"] or 4 not in r["weeks"]:
@@ -358,7 +362,6 @@ def _derive_week4(base, stable_name):
 def _derive_gym(base, stable_name):
     """健身房（设计值 GYM_STABLE_PLAN）：标准段第 4 周的行照抄到第 1–12 周；周表定次数的动作改成走个人进度、10–12 次，
     出处换成《稳定期说明》里双进阶的原话（起始期"下一轮的方向"）；其余（休息、取舍、轮换、条件变体）不变。"""
-    import copy
     rows = []
     for r in base["rows"]:
         if "标准" not in r["segments"] or 4 not in r["weeks"]:
@@ -401,6 +404,131 @@ def _in_text(quotes, text, where):
     return out
 
 
+# 对应《下一个周期怎么走》。第 0 条只给椅子辅助版，其余各版共用。
+CYCLE_ROUTES = (
+    ("摔倒或头晕", "先看医生", "不开"),
+    ("训练 < 达标数", "训练没达标", "起始期减量段"),
+    ("习惯没达标 且 上一个周期也没达标", "连续两个周期没达标", "起始期标准段"),
+    ("习惯没达标", "习惯没达标", "下一周期（第一轮不升级）"),
+    ("其余", "达标", "下一周期"),
+)
+
+
+def _cycle_routes(st, fam, senior):
+    # 训练总数和达标周数的依据各在本项引文中，不能误用同一条设计值里的周期周数。
+    for name in ("周期达标训练数", "习惯达标周数"):
+        params = [r for r in st["params"] if r.get("name") == name and fam in r.get("products", [])]
+        if len(params) != 1:
+            raise BuildError(f"稳定期.md：{fam} 的「{name}」应有且只有一行")
+        param = params[0]
+        values = [q["text"] for q in param.get("quotes", []) if q["section"] == "周期末评估"]
+        if senior and name == "习惯达标周数":
+            matches = re.fullmatch(r"散步 (\d+)、放松 (\d+)", param.get("value", ""))
+            if not matches or "number" in param or values != [f"≥ {v} 周为达标" for v in matches.groups()]:
+                raise BuildError("稳定期.md：65 岁以上的散步、放松达标周数和周期末评估不符")
+        else:
+            n = param.get("number")
+            unit = "周" if name == "习惯达标周数" else ""
+            if type(n) is not int or n <= 0 or str(n) != param.get("value") or values != [f"≥ {n} {unit}为达标"]:
+                raise BuildError(f"稳定期.md：{fam} 的「{name}」和周期末评估不符")
+    rows = [r for r in st["next"] if fam in r["products"]]
+    orders = [r.get("order") for r in rows]
+    if any(type(n) is not int for n in orders) or sorted(orders) != list(range(0 if senior else 1, len(CYCLE_ROUTES))):
+        if senior and 0 not in orders:
+            raise BuildError(f"稳定期.md 下一周期 {fam}：65 岁以上要有第 0 行「摔倒或头晕 → 先看医生 → 不开」")
+        if not senior and 0 in orders:
+            raise BuildError(f"稳定期.md 下一周期 {fam}：「摔倒或头晕」只给 65 岁以上，下一段写「不开」")
+        raise BuildError(f"稳定期.md 下一周期 {fam} 要按这个顺序：训练没达标 → 连续两个周期习惯没达标 → 习惯没达标 → 其余")
+    for row in rows:
+        condition, result, target = CYCLE_ROUTES[row["order"]]
+        dest = row.get("next")
+        if (row.get("when") != CYCLE_WHEN[condition] or row.get("result") != result
+                or dest != CYCLE_NEXT[target] or ("hold" in dest and dest["hold"] is not True)):
+            raise BuildError(f"稳定期.md 下一周期 {fam} 第 {row['order']} 行应为「{condition} → {result} → {target}」")
+
+
+def _cardio_week(venue, phase, week):
+    """按《4 周强度递进》《安全须知》和健身房稳定期《有氧》逐周核对适用的条件和原文时长。"""
+    if venue == "gym":
+        minutes = 20 if phase == "稳定" else (10, 15, 15, 20)[week - 1]
+        expected = {"always": ("稳态", f"每次 {minutes} 分钟")}
+        if phase == "稳定" or week >= 3:
+            expected["hypertensionNoDoctor"] = ("稳态", "每次 15 分钟，坡度不再往上加")
+        return expected
+    if week < 3:
+        return {"always": ("稳态", None)}
+    return {"selfCheckPassed": ("间歇", None), "selfCheckFailed": ("稳态", "20 分钟"),
+            "hypertensionNoDoctor": ("稳态", None), "severeObeseNoDoctor": ("稳态", None)}
+
+
+def _policy(st, pairs, conditions):
+    """在写入规则和独立校验时都拒绝条件缺失、互相冲突或去向错误的规则。"""
+    import exercises
+    if not isinstance(st, dict) or not all(isinstance(st.get(k), list) for k in ("params", "next", "cardio", "derived", "addOns")):
+        raise BuildError("稳定期.md 或有氧.md 缺少必填规则表")
+    families = {exercises.family_code(p): p for p, _ in pairs}
+    for row in st["next"] + st["cardio"]:
+        if not isinstance(row, dict) or "where" not in row or "note" not in row:
+            raise BuildError("稳定期.md 或有氧.md 的行缺字段")
+        codes = row.get("products")
+        if (not isinstance(codes, list) or not codes or any(not isinstance(c, str) for c in codes)
+                or len(set(codes)) != len(codes) or not set(codes) <= families.keys()
+                or not row.get("quotes")):
+            raise BuildError(f"{row['where']}：成品范围为空、重复、不适用，或缺少成品原句")
+    for row in st["cardio"]:
+        weeks = row.get("weeks")
+        if (not isinstance(weeks, list) or not weeks or row.get("when") not in CARDIO_WHEN.values()
+                or any(type(i) is not int or i not in range(1, ROUND_WEEKS + 1) for i in weeks)
+                or len(weeks) != len(set(weeks)) or row.get("phase", "起始") not in ("起始", "稳定")):
+            raise BuildError(f"{row['where']}：阶段或周次不符")
+    for fam, p in families.items():
+        _cycle_routes(st, fam, p["年龄段"] == "a65")
+        if p["年龄段"] in NO_CARDIO_AGES:
+            if any(fam in c["products"] for c in st["cardio"]):
+                raise BuildError(f"有氧.md：{fam} 的起始期没有单独的有氧处方，不登记有氧行")
+            continue
+        for phase in ("起始", "稳定"):
+            for week in range(1, ROUND_WEEKS + 1):
+                rows = cardio_rows(st, fam, phase, week)
+                where = f"有氧.md {fam} {phase}期第 {week} 周"
+                if not rows:
+                    raise BuildError(f"有氧.md 没有 {fam} {phase}期第 {week} 周的做法")
+                if any(c.get("mode") == "间歇" and c.get("when") != "selfCheckPassed" for c in rows):
+                    raise BuildError(f"{where}的间歇要写「自查过了」才做")
+                by_condition = {c.get("when"): (c.get("mode"), c.get("duration")) for c in rows}
+                if len(by_condition) != len(rows):
+                    raise BuildError(f"{where}同一个条件写了两行")
+                expected = _cardio_week(p["场地"], phase, week)
+                if by_condition.keys() - expected.keys():
+                    raise BuildError(f"{where}多出不适用的有氧条件")
+                for label, key in CARDIO_WHEN.items():
+                    if key in expected and by_condition.get(key) != expected[key]:
+                        mode, duration = expected[key]
+                        raise BuildError(f"{where}要写明「{label or '平时'}」时做{mode}，时长为{duration or '空'}")
+    # 医生同意是单独一项。两种限制都要按“有该条件 且 没问过医生”判定。
+    guards = {"高血压没问过医生": "高血压", "重度肥胖没问过医生": "重度肥胖"}
+    if (len(st["derived"]) != len(guards)
+            or any(not isinstance(d, dict) or not isinstance(d.get("name"), str) for d in st["derived"])
+            or {d["name"] for d in st["derived"]} != set(guards)):
+        raise BuildError("有氧.md 组合条件表要有「高血压没问过医生」「重度肥胖没问过医生」各一行")
+    for d in st["derived"]:
+        condition = guards[d["name"]]
+        parts = d.get("all")
+        if (not isinstance(parts, list) or len(parts) != 2
+                or any(not isinstance(x, dict) or type(x.get("value")) is not bool or not isinstance(x.get("name"), str) for x in parts)
+                or {x.get("name"): x["value"] for x in parts} != {condition: True, "有氧问过医生": False}):
+            raise BuildError(f"{d['where']}：「{d['name']}」只能由{condition}=是、有氧问过医生=否组成")
+    for name in (*guards.values(), "有氧问过医生"):
+        condition = conditions.get(name, {})
+        required = {fam for fam, p in families.items() if p["年龄段"] not in NO_CARDIO_AGES
+                    and (name != "重度肥胖" or p["场地"] != "gym")}
+        doctor = name == "有氧问过医生"
+        default = not doctor
+        if (condition.get("default") is not default or condition.get("text") is not doctor
+                or set(condition.get("products", [])) != required):
+            raise BuildError(f"条件.md：「{name}」缺失、成品范围或没确认时的做法不符")
+
+
 def check(products, read_product, st=None):
     """稳定期规则和成品的核对，返回 [(成品或文件, 说明)]。st 给了就用它（自检时传改坏的规则）。"""
     import exercises
@@ -408,13 +536,14 @@ def check(products, read_product, st=None):
     out = []
     fams = _family_codes(products)
     try:
-        st = st or load(fams)
+        st = load(fams) if st is None else st
         pairs = stable_products(products)
     except BuildError as e:
         return [("稳定期规则", str(e))]
     design = plans.load_design_ids()
     try:
-        _, prules, _, _ = _plan_context(products)
+        _, prules, conditions, _ = _plan_context(products)
+        _policy(st, pairs, conditions)
     except BuildError as e:
         return [("稳定期规则", str(e))]
     for r in st["params"] + st["next"] + st["cardio"]:
@@ -426,7 +555,6 @@ def check(products, read_product, st=None):
             texts = [q["text"] for q in r["quotes"]] + [design[i] for i in ids if i in design]
             if not any(re.search(rf"(?<!\d){r['number']}(?!\d)", t) for t in texts):
                 out.append(("稳定期规则", f"{r['where']}：值 {r['number']} 在原句和设计值的取值里都找不到"))
-    names = [x["name"] for x in st["params"]]
     for sp, bp in pairs:
         fam = exercises.family_code(sp)
         name = sp["文件名"]
@@ -457,16 +585,6 @@ def check(products, read_product, st=None):
         mine_next = [r for r in st["next"] if fam in r["products"]]
         for r in mine_next:
             out += [(name, m) for m in _in_text(r["quotes"], text, r["where"])]
-        orders = sorted(r["order"] for r in mine_next)
-        whens = [tuple(c["kind"] for c in r["when"]) for r in sorted(mine_next, key=lambda r: r["order"])]
-        std4 = [("trainingsBelow",), ("habitsMiss", "prevMiss"), ("habitsMiss",), ()]
-        fall = bool(whens) and whens[0] == ("fallsOrDizzy",)
-        if orders != list(range(0 if fall else 1, len(orders) + (0 if fall else 1))) or whens[1 if fall else 0:] != std4:
-            out.append((name, f"稳定期.md 下一周期 {fam} 要按这个顺序：（可以先有第 0 行「摔倒或头晕」）训练没达标 → 连续两个周期习惯没达标 → 习惯没达标 → 其余"))
-        if fall and (sp["年龄段"] != "a65" or sorted(mine_next, key=lambda r: r["order"])[0]["next"] != {"phase": "不开"}):
-            out.append((name, f"稳定期.md 下一周期 {fam}：「摔倒或头晕」只给 65 岁以上，下一段写「不开」"))
-        if sp["年龄段"] == "a65" and not fall:
-            out.append((name, f"稳定期.md 下一周期 {fam}：65 岁以上要有第 0 行「摔倒或头晕 → 先看医生 → 不开」（照起始期段末那一条）"))
         # 加项：原句在稳定期成品里（《下一轮的方向》在起始期成品里）；动作在这个家族的训练单里；二选一的一组至少两项；要条件的条件在条件.md
         base_text = read_product(bp["文件名"])
         for a in [a for a in st["addOns"] if fam in a["products"]]:
@@ -482,31 +600,7 @@ def check(products, read_product, st=None):
         for g, ids in groups.items():
             if len(ids) < 2:
                 out.append((name, f"稳定期.md 加项：二选一的「{g}」只有一项"))
-        # 有氧：这一轮每一周都有做法；间歇那几周要有自查没过、高血压没问过医生时的稳态；原句在两份成品里都有
-        # 起始期、稳定期各自：这一轮每一周都有做法；有间歇的周写明自查没过、高血压没问过医生时做稳态；
-        # 加时长、加坡度的（健身房）至少有一行写明高血压没问过医生时怎么做；同一周、同一条件只能有一行
-        no_cardio = sp["年龄段"] in NO_CARDIO_AGES
-        if no_cardio and any(fam in c["products"] for c in st["cardio"]):
-            out.append((name, f"有氧.md：{fam} 的起始期没有单独的有氧处方，不登记有氧行"))
-        for phase in (() if no_cardio else ("起始", "稳定")):
-            for k in range(1, ROUND_WEEKS + 1):
-                wk = cardio_rows(st, fam, phase, k)
-                if not wk:
-                    out.append((name, f"有氧.md 没有 {fam} {phase}期第 {k} 周的做法"))
-                    continue
-                whens = [c["when"] for c in wk]
-                if len(whens) != len(set(whens)):
-                    out.append((name, f"有氧.md {fam} {phase}期第 {k} 周同一个条件写了两行"))
-                if "always" not in whens and not ({"selfCheckPassed", "selfCheckFailed"} <= set(whens)):
-                    out.append((name, f"有氧.md {fam} {phase}期第 {k} 周要有一行平时的做法（什么时候空着），或者自查过了 / 没过各一行"))
-                if any(c["mode"] == "间歇" for c in wk):
-                    for need in ("selfCheckFailed", "hypertensionNoDoctor"):
-                        if not any(c["mode"] == "稳态" and c["when"] == need for c in wk):
-                            out.append((name, f"有氧.md {fam} {phase}期第 {k} 周有间歇，要写明「{[a for a, b in CARDIO_WHEN.items() if b == need][0]}」时做稳态"))
-                    if any(c["mode"] == "间歇" and c["when"] != "selfCheckPassed" for c in wk):
-                        out.append((name, f"有氧.md {fam} {phase}期第 {k} 周的间歇要写「自查过了」才做"))
-            if not any(c["when"] == "hypertensionNoDoctor" for k in range(1, ROUND_WEEKS + 1) for c in cardio_rows(st, fam, phase, k)):
-                out.append((name, f"有氧.md {fam} {phase}期没有写有高血压、没问过医生时怎么做"))
+        # 有氧原句按登记者指定的阶段核对。
         for c in [c for c in st["cardio"] if fam in c["products"]]:
             for nm in {"起始": [bp["文件名"]], "稳定": [name]}.get(c.get("phase"), [name, bp["文件名"]]):
                 out += [(nm, m) for m in _in_text(c["quotes"], read_product(nm), c["where"])]
@@ -530,26 +624,18 @@ def check(products, read_product, st=None):
             for want in (f"3 组 × {GYM_REPS['min']} 次", f"都做到 {GYM_REPS['max']} 次", f"回到 {GYM_REPS['min']} 次"):
                 if nxt and plans.norm(want) not in plans.norm(nxt):
                     out.append((name, f"双进阶的「{want}」在起始期《下一轮的方向》里找不到：派生的次数区间没有原文出处"))
-    # 组合条件由登记过的条件组成
-    conds = set()
-    for head, rs in md_tables(RULES / "条件.md"):
-        if "条件" in head:
-            conds |= {r["条件"] for r in rs}
     for a in st["addOns"]:
-        if a.get("requires") and a["requires"]["name"] not in conds:
+        if a.get("requires") and a["requires"]["name"] not in conditions:
             out.append(("稳定期规则", f"{a['where']}：要条件「{a['requires']['name']}」不在 条件.md 里"))
-    for d in st["derived"]:
-        for part in d["all"]:
-            if part["name"] not in conds:
-                out.append(("稳定期规则", f"{d['where']}：「{part['name']}」不在 条件.md 里"))
-    if any(c["when"] == "hypertensionNoDoctor" for c in st["cardio"]) and not any(d["name"] == "高血压没问过医生" for d in st["derived"]):
-        out.append(("稳定期规则", "有氧.md 用了「高血压没问过医生」，要在组合条件表里写明它由哪两项组成"))
     return out
 
 
 def data(products):
     """放进 rules.json 的 stable、cardio、derivedConditions。"""
-    st = load(_family_codes(products))
+    import plans
+    codes = _family_codes(products)
+    st = load(codes)
+    _policy(st, stable_products(products), plans.load_conditions(codes))
     clean = lambda rs: [{k: v for k, v in r.items() if k != "where"} for r in rs]
     return {
         "stable": {"cycleWeeks": CYCLE_WEEKS, "roundWeeks": ROUND_WEEKS, "params": clean(st["params"]),
