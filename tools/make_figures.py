@@ -143,16 +143,22 @@ class PngWriter:
             self.pw.stop()
 
 
+def render(fid, fn):
+    """生成和只读核对共用同一套首帧处理。"""
+    svg = fn()
+    if not svg.lstrip().startswith("<svg"):
+        raise SystemExit(f"{fid}：函数没有返回 SVG")
+    if (fid.startswith(PEAK_FIRST) and fid not in PEAK_EXCLUDE) or fid in PEAK_IDS:
+        svg = peak_first(svg)
+    return svg
+
+
 def build_all(only=None, png=None, quiet=False):
     figs, owner = load(only)
     OUT.mkdir(parents=True, exist_ok=True)
     shots = PngWriter(png) if png else None
     for fid, (title, fn) in figs.items():
-        svg = fn()
-        if not svg.lstrip().startswith("<svg"):
-            raise SystemExit(f"{fid}：函数没有返回 SVG")
-        if (fid.startswith(PEAK_FIRST) and fid not in PEAK_EXCLUDE) or fid in PEAK_IDS:
-            svg = peak_first(svg)
+        svg = render(fid, fn)
         (OUT / f"{fid}.svg").write_text(svg, encoding="utf-8")
         if shots:
             shots.write(fid, svg)

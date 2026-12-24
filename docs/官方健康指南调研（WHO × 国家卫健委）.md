@@ -415,6 +415,17 @@
 
 新增问项只答是或否。不记录病名、用药、家族成员身份或具体经过。练前停练规则见[当天状态](../content/rules/当天状态.md)。其中将椅子版小腿突然肿痛的停练提醒用于其他跟练年龄是养夏的保守设计，仍待专业核对。
 
+## 十一、练前安全和食品安全复核
+
+摔倒之后突发言语含混或单侧无力，同样要立即呼叫急救，依据[国家卫生健康委脑血管病急救说明](https://www.nhc.gov.cn/cms-search/downFiles/8b6cbb73fb2d49c2bab32f5f3325fafa.pdf#page=3)。
+
+2026-12-24 核对下列资料。国外资料用于说明对应的安全条件，不能代替个人评估或当地急救指引。
+
+- [美国 CDC 运动中疑似脑震荡处理](https://www.cdc.gov/heads-up/response/)要求疑似脑震荡者受伤当日退出运动，恢复前由医务人员判断。模板对撞头当天一律停练，隔日仍按《安全须知》核对症状和医生同意。天热减组沿用青少年成品，属于模板安排。
+- [北京市卫健委急救提示](https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jzjj/202112/t20211206_2554522.html)及[低血糖救助说明](https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jzjj/202503/t20250325_4044360.html)明确意识不清或不能配合吞咽时的口服风险。长者安全页、贴墙卡和当天提示须同时保留急救条件。
+- [国家卫健委《中国公民健康素养——基本知识与技能释义》](https://www.nhc.gov.cn/xcs/c100123/202404/c30d31cb877749ce94ce23d2c55ad973/files/1733220375762_77083.pdf#page=23)的食盐建议包括调味品和食物本身，菜谱的烹饪用盐表只代表一部分。
+- [美国 CDC 食品安全说明](https://www.cdc.gov/food-safety/prevention/)和[美国政府安全中心温度表](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)用于核对测温方法及禽肉、猪肉馅、剩菜三项。对应参数为 `POULTRY_TEMP`、`GROUND_PORK_TEMP`、`REHEAT_TEMP`。按食材分别选用，烹调时间和肉色不能替代测温。带饭和剩菜按 CDC 的浅盒分装、尽快冷藏处理。家庭模板沿用夏天从严的提醒，炎热环境同样适用，从出锅开始计时。
+
 ## 来源（官方渠道）
 
 **WHO**

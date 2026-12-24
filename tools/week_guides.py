@@ -79,7 +79,7 @@ def weekly(body, spec, plan):
         require("不要连着两天练" in frame and "先跳，再做深蹲、分腿蹲" in body and
                 "第 1 周只练落地定住" in body and "当天体育课已经跳了很多" in body and
                 (not initial or "跳跃组排在最前面，放第一部分开头" in body), "青少年间隔和跳跃次序")
-        schedule.update(guideVariants=["", "short", "pe", "lower"], manualBefore={
+        schedule.update(guideVariants=["", "short", "pe", "lower", "hot"], manualBefore={
             "A": "先按第七章核对跳跃组及省略条件。第 1 周只练落地定住，体育课已跳很多时省掉。"})
         return schedule
 
@@ -174,7 +174,7 @@ def teen(body, source):
     return out
 
 
-def adult(body, source, spec, plan):
+def adult(body, source, spec, plan, knee_note):
     gym = spec["venue"] == "gym"
     steps = body.split("#### 第 ")
     require(len(steps) == 4 and steps[1].startswith("1 步 · 升温 3 分钟") and
@@ -248,6 +248,8 @@ def adult(body, source, spec, plan):
         for order, name, count, text, breath in rows[1:]:
             if day == "D" and order not in ("2", "5", "9", "10"):
                 continue
+            if name == "猫牛式":
+                text += "。" + knee_note
             current.append(step(name, f"{count} 次。{text}", breath))
         out[day] = dict(source=source, notes=notes, steps=current)
     return out
@@ -263,7 +265,11 @@ def add(spec, plan, text):
     elif spec["age"] == "a13":
         guides = teen(section.split("### 拉伸 4 分钟")[0], source)
     else:
-        guides = adult(section.split("### 训练后：拉伸")[0], source, spec, plan)
+        knee_note = "膝盖下面垫一块折起来的垫子。跪着膝盖还是疼，就换站姿版"
+        alternative = "双手扶长凳或桌沿、站着弯腰做"
+        note = one(section, "跪在地上的动作")
+        require(knee_note in note and "猫牛式和穿针改成" + alternative in note, "猫牛式膝痛退路")
+        guides = adult(section.split("### 训练后：拉伸")[0], source, spec, plan, knee_note + "，" + alternative + "。")
     require(set(guides) == set(spec["stretches"]) - {"rest"}, "练前与练后日型不符")
     require(set(spec["schedule"]["guideVariants"]) <= {"", *(v["id"] for v in spec["variants"])}, "不存在的版本")
     spec["warmups"] = guides

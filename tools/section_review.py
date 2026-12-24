@@ -5,7 +5,7 @@ import json
 import re
 
 import equipment
-from build import BuildError, CONTENT, DIST, STAMP, digest, md_tables, product_digest
+from build import BuildError, CONTENT, DIST, digest, md_tables, product_digest, without_release_stamps
 
 PATH = CONTENT / "rules" / "章节审核.md"
 HEAD = "成品 章节 摘要 资质类别 核验 书面范围 日期 处理".split()
@@ -42,8 +42,7 @@ def sha(value):
 
 def split_sections(text):
     """封面是生成结果，不进摘要。正文开头和依据页也分别纳入。"""
-    body = re.sub(r"<!-- cover:start -->.*?<!-- cover:end -->", "", text, flags=re.S)
-    body = "".join(line for line in body.splitlines(keepends=True) if not line.startswith(STAMP))
+    body = re.sub(r"<!-- cover:start -->.*?<!-- cover:end -->", "", without_release_stamps(text), flags=re.S)
     chunks = re.split(r"(?m)(?=^## )", body.replace("<!-- basis:start -->", ""))
     sections = {}
     for i, chunk in enumerate(chunks):
@@ -82,7 +81,8 @@ def dependencies(product, chapters, intake, plans, rules, clips):
     # 原有计数表整体参与摘要。后来增加的现场替代只绑定实际提供它的成品，
     # 以免其他成品的章节仅因多出一个无关计数键而失效。
     local = {v["id"] for v in spec.get("variants", [])}
-    common_day["counts"] = {k: v for k, v in day["counts"].items() if k not in equipment.SITE_SWAPS or k in local}
+    common_day["counts"] = {k: v for k, v in day["counts"].items() if (k not in equipment.SITE_SWAPS or k in local)
+                            and (k != "hot" or age == "a13")}
     fields = ("conditions", "progress", "slowdown", "assess", "nextRound", "habits", "stable",
               "cardio", "derivedConditions", "goals", "motion", "training", "breathCue")
     selected = {k: family_only(rules[k], code) for k in fields}
