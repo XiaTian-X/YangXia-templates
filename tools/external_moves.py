@@ -35,7 +35,7 @@ def rows_for(plan, key):
     if key == equipment.LOW:
         if plan["code"] not in equipment.ADULT_BAR:
             raise BuildError("库外动作：固定低杠反向划船只能用于成人纯徒手版")
-        return {("C", 1): dict(requirement="只在标准段或稳定期 C1 由本人替换。逐次核对固定低杠、用途、承重、空间和当天条件。减量、半量或培训不用，不加量。")}
+        return {("C", 1): dict(requirement="只在标准段或稳定期“背部与手臂”的第 1 项由本人替换。逐次核对固定低杠、用途、承重、空间和当天条件。减量、半量或培训不用，不加量。")}
     for day, _, move, _, _ in equipment.SITE_SWAPS.values():
         if key != move:
             continue

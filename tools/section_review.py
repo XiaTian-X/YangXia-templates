@@ -100,6 +100,11 @@ def dependencies(product, chapters, intake, plans, rules, clips):
         def attach(*keys):
             d.update({k: selected[k] for k in keys})
 
+        # 只把正文实际指向的主课纳入本章。整份训练单的使用方仍绑定完整目录。
+        if plan and plan.get("lessonCatalog"):
+            linked = {k: v for k, v in plan["lessonCatalog"].items() if v["title"] in body}
+            if linked:
+                d["lessonCatalog"] = linked
         if "安全须知" in title:
             if plan:
                 d["limits"] = day["limits"]
