@@ -6,6 +6,7 @@ import redlines
 import equipment
 import stretches
 import week_guides
+import lesson_catalog
 
 PATH = CONTENT / "rules" / "当天状态.md"
 SCOPE = {
@@ -177,9 +178,11 @@ def product_spec(name, p, text, tables, params, bans):
         require(q.get("relax", []) == expected_rest, f"{name} {k} 放松选项与规则不符")
     if not senior:
         require("新出现关节肿痛或一侧小腿突然又肿又疼，今天不要练" in body, f"{name} 漏了停练原句")
+    require(p.get("lessonCatalog", {}) == lesson_catalog.for_plan(name, p), f"{name} 课名表不符")
     if "grip" in vids:
         rows = [r for r in p["rows"] if r["day"] == "D" and r["block"] == "circuit" and r["order"] == 3]
         grip = next(v for v in variants if v["id"] == "grip")
+        require(grip["label"] == p["lessonCatalog"]["D"]["title"] + "中握力累了换超人式", f"{name} 握力替换课名不符")
         require(rows and all(set(r["moves"]) == {"table-row", "door-row"}
                              and grip["breathing"] in r["breathing"]
                              and any(q in r["breathing"] and grip["breathing"] in q for q in grip["evidence"])
@@ -209,7 +212,7 @@ def product_spec(name, p, text, tables, params, bans):
                               beforeTest=line("不做 A 日，不换新动作"), movePE=line("体育课跑跳多的那天"))
     if adult:
         spec["moveDay"] += line("晚归（19:30 后才到家）")
-    spec["stretches"] = stretches.data(body, age, venue)
+    spec["stretches"] = stretches.data(body, age, venue, p.get("lessonCatalog"))
     week_guides.add(spec, p, body)
     equipment.add(spec, p, body)
     unique(spec["variants"])

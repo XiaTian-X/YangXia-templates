@@ -192,11 +192,15 @@ def teen_bar(p, text):
 
 
 def adult_bar(p, text):
-    parts = text.split("### 固定低杠怎么选\n", 1)
-    need(len(parts) == 2 and LOW in p["cues"], "缺成人低杠条目或要领卡")
-    part = parts[1].split("\n### ", 1)[0]
+    import lesson_catalog
+    library = lesson_catalog.section(text, "## 七、动作库（做法 · 阶梯 · 常见错误）")
+    part = lesson_catalog.section(library, "### 固定低杠怎么选")
+    need(LOW in p["cues"], "缺成人低杠条目或要领卡")
     scope = line(part, "只在纯徒手标准段或稳定期")
-    need("减量段、病后或中断后的半量课、培训期、D 日循环都不用低杠" in scope, "低杠范围改变")
+    catalog = p["lessonCatalog"]
+    need(f"只在纯徒手标准段或稳定期的“{catalog['C']['title']}”，用下面这项替换第 1 项" in scope and
+         f"减量段、病后或中断后的半量课、培训期、“{catalog['D']['title']}”的循环部分都不用低杠" in scope,
+         "低杠范围改变")
     safety = [line(part, k) for k in ("这里有固定低杠", "杠和支架固定牢靠", "高度和握距适合自己", "今天能按本计划做划船")]
     need(all(k in "".join(safety) for k in ("允许这样横向拉", "额定承重适合本人", "干燥", "防滑", "没有障碍", "安全就位", "坐稳再松手", "没有不适")), "成人低杠缺适配条件")
     dose = line(part, "**固定低杠反向划船**")
