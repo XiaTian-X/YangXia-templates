@@ -25,11 +25,12 @@ SYMPTOMS = {"pain": "pain", "calf": "pain", "painMedical": "pain", "dizzy": "diz
             "dizzyMedical": "dizzy", "chest": "chest", "illChest": "chest",
             "glucoseChest": "chest", "glucoseDizzy": "dizzy"}
 MEDICAL = {"otherMedical", "calf", "chest", "painMedical", "dizzyMedical", "postIll", "illChest",
-           "glucoseChest", "glucoseDizzy", "glucoseSpeech"}
+           "glucoseChest", "glucoseDizzy", "glucoseSpeech", "head-medical"}
 # 字段为消费方已实现的派生方式。数值照原文和规则表双重核对。
 VARIANTS = {
     "short": {"take": 3, "sets": 2},
     "pe": {"day": "A", "moves": ["squat", "split-squat"], "sets": 2},
+    "hot": {"setsLess": 1},
     "lower": {"levelsDown": 1, "setsLess": 1},
     "minimum-push": {"move": "pushup", "sets": 1},
     "minimum-squat": {"move": "squat", "sets": 1},
@@ -56,6 +57,8 @@ SUPPORT = {
     "glucoseSpeech": "说话糊涂", "glucoseSymptoms": "出冷汗",
     "chest": "胸", "postIll": "病", "overtime": "加班", "late": "晚归",
     "alcohol": "喝了酒", "pressure": "血压", "glucose": "降糖药",
+    "hit-head": "撞过头当天不再运动", "head-medical": "等症状完全消失、医生同意后再恢复训练",
+    "hot": "这天每个动作少做一组",
     "testSoon": "不做 A 日", "exam": "考试周", "pe": "体育课",
     "short": "各 2 组", "lower": "少做一组", "minimum-push": "做一组", "minimum-squat": "做一组",
 }
@@ -99,7 +102,8 @@ def product_spec(name, p, text, tables, params, bans):
             item = dict(id=key, evidence=quotes)
             if "派生参数" in row:
                 data = json.loads(row["派生参数"])
-                require(key in VARIANTS and data == VARIANTS[key], f"{key} 派生与原文约定不符")
+                require(key in VARIANTS and data == VARIANTS[key] and
+                        all(type(data[k]) is type(v) for k, v in VARIANTS[key].items()), f"{key} 派生与原文约定不符")
                 item.update(label=row["名称"], **data)
                 variants.append(item)
             elif "做法" in row:
@@ -137,17 +141,24 @@ def product_spec(name, p, text, tables, params, bans):
     require(len(schedule) == 1, f"{name} 挪课和恢复规则应有一条")
     expected = ({"sleep", "pressure", "glucose", "glucoseChest", "glucoseDizzy",
                  "glucoseSymptoms", "glucoseSpeech", "tired"} if senior else
-                {"testSoon", "tired", "cold", "pe", "exam"} if teen else
+                {"testSoon", "tired", "cold", "pe", "exam", "hit-head", "head-medical", "hot"} if teen else
                 {"overtime", "sleep", "alcohol", "cold", "tired", "reluctant", "time"} | (set() if gym else {"late"}))
     if not senior:
         expected.update(("postIll", "illChest"))
     require(unique(questions) == COMMON | expected, f"{name} 缺题或有不适用问题")
-    expected_variants = ({"pe", "lower", "short"} if teen else set() if senior or gym else
+    expected_variants = ({"pe", "lower", "short", "hot"} if teen else set() if senior or gym else
                          {"short", "minimum-push", "minimum-squat"} | ({"grip"} if venue == "bw" else set()))
     vids, aids = unique(variants), unique(relax)
     require(vids == expected_variants, f"{name} 派生版本缺失或越界")
+    if teen:
+        # 配套程序按题号区分当日停练与跨日就医，按唯一原句核对减组课。
+        hot = next(v for v in variants if v["id"] == "hot")
+        require(hot["label"] == "天热少一组" and hot["evidence"] == [SUPPORT["hot"]],
+                f"{name} 天热版名称或减组依据与配套程序不符")
+        require(all(type(r.get("sets")) is int and r["sets"] > 1 for r in p["rows"]),
+                f"{name} 天热少一组缺少适用依据，先核对单组或缺组数的动作")
     # 不允许漏掉恢复限制，也不能把原文限定为散步的一天改成自选训练。
-    choices = ({"pe": ["pe"], "exam": ["short"], "cold": ["lower"]} if teen else
+    choices = ({"pe": ["pe"], "exam": ["short"], "cold": ["lower"], "hot": ["hot"]} if teen else
                {} if senior or gym else
                {"time": ["short"], "tired": ["short"], "reluctant": ["minimum-push", "minimum-squat"]})
     restrict = ({"testSoon": ["warmup"], "cold": ["warmup", "stretch"], "tired": ["stretch", "breathe"]}
@@ -168,12 +179,23 @@ def product_spec(name, p, text, tables, params, bans):
         require(q.get("symptom") == SYMPTOMS.get(k), f"{name} {k} 不适漏记或错记")
         require(q.get("medical", False) == (k in MEDICAL or (senior and k == "ill")), f"{name} {k} 就医标记错误")
         require(q.get("recovery") == (kind if k in ("ill", "postIll", "illChest") else None), f"{name} {k} 恢复条件错误")
-        stop = k in COMMON or k in ("postIll", "illChest", "overtime") or senior
+        stop = k in COMMON or k in ("postIll", "illChest", "overtime", "hit-head", "head-medical") or senior
         outcome = ("生病停练" if k == "ill" else "今天不练" if stop else "按非训练日过" if k not in choices
                    else "最低可行" if k == "reluctant" else "精简版")
         optional = k in ({"cold", "pe"} if teen else set() if senior or gym else {"tired", "reluctant"})
         require(q["outcome"] == outcome and q.get("variants", []) == choices.get(k, [])
                 and q.get("optionalRest", False) == optional, f"{name} {k} 结论或版本与规则不符")
+        if k in ("hit-head", "head-medical"):
+            question = "今天撞过头" if k == "hit-head" else "症状还没完全消失或医生还没同意恢复"
+            require(question in q["text"] and all(t in q["notice"] for t in ("告诉家长", "马上打 120", "马上去医院")),
+                    f"{name} {k} 缺少撞头停练条件或急救提示")
+            if k == "head-medical":
+                require("撞头后" in q["text"] and "症状完全消失且医生同意" in q["notice"], f"{name} 缺撞头后恢复条件")
+        if k == "hot":
+            require("天热" in q["text"] and "每个正式动作少做一组" in q["notice"], f"{name} 缺少天热减组提示")
+        if k in ("glucoseChest", "glucoseDizzy", "glucoseSpeech", "glucoseSymptoms"):
+            require(all(phrase in q["notice"] for phrase in ("意识清醒、能安全吞咽", "不要喂食、喂水", "120")),
+                    f"{name} {k} 缺少口服条件或急救提示")
         expected_rest = restrict.get(k, rest if adult and (k in ("tired", "reluctant") or (gym and k == "time")) else [])
         require(q.get("relax", []) == expected_rest, f"{name} {k} 放松选项与规则不符")
     if not senior:

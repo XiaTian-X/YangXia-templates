@@ -22,7 +22,7 @@ def step_location(plan):
     # 10 是动作库的编号。只有稳定期通过加项判定后才出现在当天单里。
     stable = plan["phase"] == "稳定"
     entry = ("稳定期只在获准加项后按文字做。医生须同意加这一项。只在一轮第 1 周加，每轮最多加一项。"
-             "上一轮至少完成 10 练，没有摔倒、头晕、差点摔倒和疼痛。"
+             "上一轮至少完成 10 练，没有摔倒、头晕、差点摔倒、疼痛或胸闷。"
              if stable else "起始期只查阅第七章选做说明，先问医生。")
     return dict(kind="addOn" if stable else "optional", requiresEachTime="每次都有家人在旁边",
                 requirement=entry + "家里有人且每次都有家人在旁边才做。膝盖疼、没有扶手也不做。")

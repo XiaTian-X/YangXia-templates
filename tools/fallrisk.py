@@ -7,9 +7,10 @@
 
 判断逻辑（标准等级、未定、先问医生、多久再查）写在主仓库课程核心库，这里只放参数和出处。只用 Python 标准库。
 """
+import math
 import re
 
-from build import CONTENT, BuildError, md_tables
+from build import CONTENT, BuildError, load_params, md_tables, require_verified
 
 PATH = CONTENT / "rules" / "跌倒风险.md"
 PRODUCT = "65岁以上-椅子辅助版"
@@ -49,9 +50,11 @@ def _num(text, where):
 def load():
     out = {"questions": [], "frail": [], "noHomeGait": [], "gait": [], "params": []}
     if not PATH.exists():
-        return None
+        raise BuildError("缺少跌倒风险.md")
     for head, rs in md_tables(PATH):
         for i, r in enumerate(rs, 1):
+            if set(r) != set(head):
+                raise BuildError(f"跌倒风险.md {head[0]}第 {i} 行字段不完整")
             if head == Q_COLS:
                 where = f"跌倒风险.md 问卷第 {i} 行"
                 if r["部分"] not in ("一般性", "严重程度") or r["问谁"] not in WHO:
@@ -85,21 +88,87 @@ def load():
     return out
 
 
+def _values(st, design=None, official=None):
+    """按项目和单位核对数值。月数、测试距离和不同项目的秒数不能互作证据。"""
+    import plans
+    if not isinstance(st, dict) or not all(isinstance(st.get(k), list) for k in ("questions", "frail", "noHomeGait", "gait", "params")):
+        raise BuildError("跌倒风险.md 缺少必填规则表")
+    design = design if design is not None else plans.load_design_ids()
+    if official is None:
+        official = {k: v for k, v in load_params().items() if v.get("类型") == "官方"}
+    for pid in (*GAIT.values(), "FALL_FRAIL", "FALL_FOLLOWUP"):
+        require_verified(pid, official.get(pid, {}))
+
+    def one(pattern, text, label):
+        matches = re.findall(pattern, text)
+        if len(matches) != 1:
+            raise BuildError(f"跌倒风险.md：{label} 的依据缺失或不唯一")
+        return matches[0]
+
+    def rows(key, field, expected):
+        if any(not isinstance(r, dict) or not isinstance(r.get(field), str) for r in st[key]):
+            raise BuildError(f"跌倒风险.md：{key} 缺少有效的 {field}")
+        table = {r[field]: r for r in st[key]}
+        if len(table) != len(st[key]) or set(table) != set(expected):
+            raise BuildError(f"跌倒风险.md：{field}表要有 {'、'.join(expected)} 各一行")
+        return table
+
+    gait = rows("gait", "id", GAIT)
+    params = rows("params", "name", PARAMS)
+    distance = int(one(r"^(\d+) m 步速测试", official["FALL_GAIT"].get("含义", ""), "FALL_GAIT 距离"))
+    margin_text = design.get("A65_TIMING_MARGIN", "")
+    for gid, pid in GAIT.items():
+        g = gait[gid]
+        walk = gid == "walk4m"
+        if (g.get("official") != pid or not g.get("quotes") or "A65_TIMING_MARGIN" not in g.get("note", "")
+                or (walk and (type(g.get("distance")) is not int or g["distance"] != distance))
+                or (not walk and "distance" in g)):
+            raise BuildError(f"{g['where']}：「{gid}」的官方参数、来源或距离不符")
+        pattern = r"步速＜([\d.]+) m/s" if walk else r"完成时间＞([\d.]+) s"
+        line = _num(one(pattern, official[pid].get("取值", ""), pid), g["where"])
+        prefix = f"{distance} m 用时" if walk else "计时起立行走"
+        margin = _num(one(prefix + r" ≥ ([\d.]+) 秒", margin_text, "A65_TIMING_MARGIN"), g["where"])
+        if type(g.get("line")) not in (float, int) or g["line"] != line or not 0 < line < math.inf:
+            raise BuildError(f"{g['where']}：官方线 {g.get('line')} 和官方参数 {pid} 的取值对不上")
+        limit = distance / line if walk else line
+        if type(g.get("margin")) not in (float, int) or not 0 < g["margin"] < limit:
+            raise BuildError(f"{g['where']}：留余量的线 {g.get('margin')} 秒要比官方线（{limit:g} 秒）严")
+        if g["margin"] != margin:
+            raise BuildError(f"{g['where']}：留余量的线和设计值 A65_TIMING_MARGIN 的 {gid} 取值对不上")
+
+    def match(name, value, source, **numbers):
+        row = params[name]
+        if source not in DESIGN_ID.findall(row.get("note", "")):
+            raise BuildError(f"{row['where']}：{name} 缺少依据 {source}")
+        actual = {k: row[k] for k in ("number", "min", "max") if k in row}
+        if row.get("value") != value or actual != numbers or any(type(n) is not int or n <= 0 for n in actual.values()):
+            raise BuildError(f"{row['where']}：{name} 和依据对不上，应为 {value}")
+
+    frail = one(rf"{len(FRAIL)} 条中 (\d+) 条及以上为衰弱", official["FALL_FRAIL"].get("取值", ""), "FALL_FRAIL")
+    match("衰弱条数", frail, "FALL_FRAIL", number=int(frail))
+    for name, key in (("中风险再查天数", "A65_MID_REASSESS"), ("问卷有效天数", "A65_ASKED_VALID"),
+                      ("正式评估合并天数", "A65_OFFICIAL_RECENT")):
+        days = one(r"(\d+) 天", design.get(key, ""), key)
+        match(name, days, key, number=int(days))
+    lo, hi = one(r"问卷做完 (\d+)–(\d+) 天提醒去随访", design.get("A65_HIGH_FOLLOWUP", ""), "A65_HIGH_FOLLOWUP")
+    months = one(r"(\d+)～(\d+) 个月后随访一次", official["FALL_FOLLOWUP"].get("取值", ""), "FALL_FOLLOWUP")
+    unit = one(r"按每月 (\d+) 天算", design["A65_HIGH_FOLLOWUP"], "A65_HIGH_FOLLOWUP")
+    if int(lo) >= int(hi) or [int(m) * int(unit) for m in months] != [int(lo), int(hi)]:
+        raise BuildError("跌倒风险.md：高风险随访提醒天数范围不符")
+    match("高风险随访提醒天数", lo + "–" + hi, "A65_HIGH_FOLLOWUP", min=int(lo), max=int(hi))
+    # 首次生效日决定旧评估免查范围，不能随其他修订滚动。
+    match("生效日期", "2026-11-17", "A65_FALLRISK_START")
+    return design, official
+
+
 def check(read_product, st=None, design=None, official=None):
     """返回 [(文件, 说明)]。st 给了就用它（自检时传改坏的规则）。"""
     import plans
     try:
-        st = st or load()
+        st = load() if st is None else st
+        design, official = _values(st, design, official)
     except BuildError as e:
         return [("跌倒风险规则", str(e))]
-    if st is None:
-        return []
-    design = design if design is not None else plans.load_design_ids()
-    if official is None:
-        official = {}
-        for head, rs in md_tables(CONTENT / "params" / "官方参数.md"):
-            if "ID" in head:
-                official.update({r["ID"].strip("`"): r for r in rs})
     out = []
     err = lambda m: out.append(("跌倒风险规则", m))
     ids = [q["id"] for q in st["questions"]]
@@ -116,43 +185,11 @@ def check(read_product, st=None, design=None, official=None):
         err(f"衰弱要正好是 {'、'.join(FRAIL)} 5 条")
     if sorted(n["id"] for n in st["noHomeGait"]) != sorted(NO_HOME):
         err(f"不在家测要正好是 {'、'.join(NO_HOME)}")
-    if sorted(g["id"] for g in st["gait"]) != sorted(GAIT):
-        err(f"步态要正好是 {'、'.join(GAIT)}")
-    names = [p["name"] for p in st["params"]]
-    for want in PARAMS:
-        if want not in names:
-            err(f"参数表没有「{want}」")
-    # 官方线和官方参数的取值对得上；留余量的线比官方线严（用时更短就算阳性）
-    for g in st["gait"]:
-        pid = GAIT.get(g["id"])
-        if g["official"] != pid:
-            err(f"{g['where']}：「{g['id']}」的官方参数是 {pid}")
-            continue
-        val = official.get(pid, {}).get("取值", "")
-        if not re.search(rf"(?<![\d.]){re.escape(str(g['line']))}(?![\d.])", val):
-            err(f"{g['where']}：官方线 {g['line']} 和官方参数 {pid} 的取值「{val}」对不上")
-        limit = g["distance"] / g["line"] if g["id"] == "walk4m" and g.get("distance") else g["line"]
-        if g["id"] == "walk4m" and not g.get("distance"):
-            err(f"{g['where']}：4 m 步速要写距离")
-        if not (g["margin"] < limit):
-            err(f"{g['where']}：留余量的线 {g['margin']} 秒要比官方线（{limit:g} 秒）严")
-        txt = design.get("A65_TIMING_MARGIN", "")
-        if not re.search(rf"(?<![\d.]){re.escape(str(g['margin']))}(?![\d.])", txt):
-            err(f"{g['where']}：留余量的线 {g['margin']} 不在设计值 A65_TIMING_MARGIN 的取值里")
-    frail_min = next((p for p in st["params"] if p["name"] == "衰弱条数"), None)
-    if frail_min and not re.search(rf"{frail_min.get('number')} 条及以上", official.get("FALL_FRAIL", {}).get("取值", "")):
-        err(f"{frail_min['where']}：衰弱条数 {frail_min.get('number')} 和官方参数 FALL_FRAIL 对不上")
-    # 设计值、官方参数 ID 登记过；数字在设计值的取值里
+    # 其余引用的设计值和官方参数 ID 也须有登记。
     for r in st["questions"] + st["frail"] + st["noHomeGait"] + st["gait"] + st["params"]:
         for i in DESIGN_ID.findall(r["note"]):
             if i not in design and i not in official:
                 err(f"{r['where']}：{i} 没有登记在 设计值.md 或 官方参数.md")
-        nums = [str(r[k]) for k in ("number", "min", "max") if k in r]
-        if nums and not r["quotes"]:
-            texts = [design[i] for i in DESIGN_ID.findall(r["note"]) if i in design]
-            for n in nums:
-                if not any(re.search(rf"(?<!\d){n}(?!\d)", t) for t in texts):
-                    err(f"{r['where']}：值 {n} 在设计值的取值里找不到")
     # 原句逐字在成品《跌倒风险自查》里
     text = read_product(PRODUCT)
     for r in st["questions"] + st["frail"] + st["noHomeGait"] + st["gait"] + st["params"]:
@@ -168,10 +205,9 @@ def check(read_product, st=None, design=None, official=None):
 
 
 def data():
-    """放进 rules.json 的 "fallRisk"（没有规则表时不放）。"""
+    """放进 rules.json 的 "fallRisk"。"""
     st = load()
-    if st is None:
-        return {}
+    _values(st)
     clean = lambda rs: [{k: v for k, v in r.items() if k != "where"} for r in rs]
     par = {p["name"]: p for p in st["params"]}
     return {"fallRisk": {

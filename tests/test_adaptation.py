@@ -460,7 +460,7 @@ class Expansion(unittest.TestCase):
                 self.assertEqual(s["reduced"], [1, 4] if senior and PLANS[name]["phase"] == "起始" else [])
                 self.assertEqual(s["adjacent"], [] if senior or teen else [["A", "B"]])
                 self.assertEqual(set(s["guideVariants"]), {""} if senior or spec["venue"] == "gym" else
-                                 {"", "short", "pe", "lower"} if teen else {"", "short"})
+                                 {"", "short", "pe", "lower", "hot"} if teen else {"", "short"})
                 self.assertEqual([o["id"] for o in s["trainingOptions"]], s["onTrainingDays"])
                 if teen or senior:
                     self.assertFalse(s["recoveries"] or s["onTrainingDays"] or s["exclusiveGroups"])
@@ -815,7 +815,7 @@ class Chapters(unittest.TestCase):
         plain, _ = review.cover(self.body, self.p["审核"], sections)
         self.assertEqual(plain, self.body)
         self.assertIn(build.DECLARATION, plain)
-        self.assertEqual(sections, self.sections(text=self.body.replace(build.STAMP, build.STAMP + "改版")))
+        self.assertEqual(sections, self.sections(text=self.body.replace(build.release_label(), "已发布 v2026.01.02（2026-01-02）")))
         self.assertEqual(sections, [{k: v for k, v in x.items() if k != "review"} for x in self.chapters])
         self.assertTrue(any(x["title"] == "附：依据版本" for x in sections))
 
