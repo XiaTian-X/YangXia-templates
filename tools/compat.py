@@ -5,9 +5,10 @@
      已发布的阶梯不能删，已有级的级号、名称、对应动作、起始级不能改，只能在末尾加级；
   2. 训练单一行的动作计量要一致：同一行的选项、阶梯各级，计次 / 计时、每侧相同，和这一行的单位相符；
   3. 比基线新增的动作，条目要写全（做法、呼吸节奏、常见错误、疼了怎么办）；
-  4. 比基线新增的动作和级，名字不能让跟练画面出问题。
+  4. 比基线新增的动作和级，名字不能让跟练画面出问题；
+  5. 已发布的入口筛查按年龄段逐题核对，题型不变，新题只能追加。
 
-普通副本没有 Git 或标签时跳过 1、3、4。提交前检查和新发版预检都需要基线。
+普通副本没有 Git 或标签时跳过 1、3、4、5。提交前检查和新发版预检都需要基线。
 """
 import json
 import os
@@ -116,6 +117,21 @@ def _by_id(manifest):
 
 def _is_placeholder(move):
     return move.startswith("（")
+
+
+def check_screening(base_m, cur_m):
+    """逐类对照最近发布物。legacyCount 仅用于更早的迁移，不代表已发布题数。"""
+    previous = base_m.get("intake", {}).get("screening", [])
+    current = cur_m.get("intake", {}).get("screening", [])
+    out = []
+    for row in previous:
+        age, old = row["age"], row["items"]
+        matches = [s for s in current if s["age"] == age]
+        if len(matches) != 1 or matches[0]["items"][:len(old)] != old:
+            out.append(("入口问卷.md", f"{age} 已发布筛查题被删除、改写或换序，请核实旧档迁移，新增题在末尾追加"))
+        elif matches[0]["kind"] != row["kind"]:
+            out.append(("入口问卷.md", f"{age} 已发布的筛查判定类型改变，须先核实迁移"))
+    return out
 
 
 def compare_release(base_m, base_p, cur_m, cur_p):
@@ -283,7 +299,8 @@ def _label_clashes(name, p, new_ids, index):
 def run_with(base_m, base_p, cur_m, cur_p, read_product):
     """基线和当前都给定时的全部检查（check.py 和自检共用）。"""
     new_ids = set(_by_id(cur_m)) - set(_by_id(base_m))
-    return (compare_release(base_m, base_p, cur_m, cur_p)
+    return (check_screening(base_m, cur_m)
+            + compare_release(base_m, base_p, cur_m, cur_p)
             + check_new_entries(new_ids, cur_m, read_product)
             + check_new_names(new_ids, base_p, cur_m, cur_p))
 

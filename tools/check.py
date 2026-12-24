@@ -27,7 +27,7 @@ sys.dont_write_bytecode = True   # 不在 tools/ 下留 __pycache__
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import (ROOT, SRC, DIST, audience_dir, load_params,  # noqa: E402
-                   load_products, strip_generated)
+                   load_products, strip_generated, DISCLAIMER)
 
 import redlines  # noqa: E402
 
@@ -78,10 +78,12 @@ def check_figures(name, age, text):
             continue
         svg = f.read_text(encoding="utf-8")
         try:
-            ET.fromstring(svg)
+            root = ET.fromstring(svg)
         except ET.ParseError as e:
             err(name, f"示意图 {rel} 不是合法的 SVG：{e}")
-        words = " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", svg))
+            continue
+        words = " ".join("".join(node.itertext()) for node in root.iter()
+                         if node.tag.rsplit("}", 1)[-1] == "text")
         for w in banned:
             if w in words:
                 err(name, f"示意图 {rel} 里有红线词「{w}」")
@@ -189,8 +191,9 @@ def check_recipes():
         t = p.read_text(encoding="utf-8")
         if re.search(r"\d+\s*(IU|国际单位)", t):
             err(p.name, "出现补剂剂量")
-        if "未经专业审核" not in t or "不能替代" not in t:
-            err(p.name, "手册开头要有声明：未经专业审核、不能替代医生和注册营养师的判断")
+        intro = t.partition("\n\n")[2].split("\n\n", 1)[0]
+        if DISCLAIMER not in intro or "不能替代注册营养师的判断" not in intro:
+            err(p.name, "手册开头须保留完整的未审核声明和注册营养师提示")
         out = DIST / p.name
         if not out.exists():
             err(p.name, "dist 里没有这份文档，请先构建")
@@ -354,9 +357,20 @@ def check_move_library_cases():
         err("动作库自检", "同一行混了每侧和不分侧应该报错")
 
 
+def check_figure_sources():
+    """独立重画，防止正文、动图与旧 SVG 互相印证却遗漏图源变化。"""
+    import make_figures
+    figures, _ = make_figures.load()
+    for fid, (_, fn) in figures.items():
+        path = DIST / "img" / (fid + ".svg")
+        if not path.is_file() or path.read_bytes() != make_figures.render(fid, fn).encode("utf-8"):
+            err(path.name, "与示意图源不一致，请运行 python3 tpl.py all")
+
+
 def check_fresh():
     """dist/ 是不是最新构建：在内存里重新构建一遍，比成品 .md、manifest.json、data/*.json。
     不一致说明改了 content/ 或 tools/ 没有重新构建（python3 tpl.py build）。"""
+    check_figure_sources()
     from build import BuildError, expected_outputs
     try:
         want = expected_outputs()
@@ -403,13 +417,13 @@ def check_plan_cases():
         ("18-39岁-纯徒手版", "疼了那一条里藏一句处方",
          ("- **疼了**：膝盖疼就蹲浅一点", "- **疼了**：第 2 周起深蹲做 5 组 × 25 次。膝盖疼就蹲浅一点"), None),
         ("18-39岁-纯徒手版", "每周打卡写的组数和递进表不一样",
-         ("| 训练 | **3 组**，正常速度 |", "| 训练 | **4 组**，正常速度 |"), None),
+         ("| 训练 | 常规动作 **3 组**，正常速度", "| 训练 | 常规动作 **4 组**，正常速度"), None),
         ("18-39岁-纯徒手版", "安全须知新加一句（不做）",
          ("### 训练中的红旗信号", "有高血压的不做靠墙静蹲，平板支撑每组 10 秒。\n\n### 训练中的红旗信号"), None),
         ("40-64岁-纯徒手版", "动作库新加一句安全限制（不要做）",
          ("### 腿臀训练\n\n力量 · 正式训练 38 分钟", "### 腿臀训练\n\n力量 · 正式训练 38 分钟\n\n骨量低的人不要做单腿硬拉。"), None),
         ("18-39岁-纯徒手版", "每周打卡第 3 周多写了一个组数",
-         ("| 训练 | 3 组，**下放放慢到 3 秒**", "| 训练 | 3 组，**下放放慢到 3 秒**，深蹲做 5 组"), None),
+         ("| 训练 | 常规动作 3 组，**下放放慢到 3 秒**", "| 训练 | 常规动作 3 组，**下放放慢到 3 秒**，深蹲做 5 组"), None),
         ("40-64岁-居家版", "40–64 岁额外负重的那句改了",
          ("**额外负重这一轮都不用**", "**额外负重这一轮可以用**"), None),
     ]
