@@ -2,6 +2,7 @@
 import re
 
 from build import BuildError
+import lesson_catalog
 
 
 def require(condition, message):
@@ -80,17 +81,32 @@ def teen(body, source):
     return {d: dict(source=source, notes=notes, steps=steps[i:i+4]) for d, i in zip("ABC", (0, 4, 8))}
 
 
-def adult(body, source, gym):
+def adult(body, source, venue, catalog):
+    gym = venue == "gym"
     part = body.split("#### 五条规则", 1)[-1]
     paired = ["股四头肌", "腘绳肌", "臀肌 · 仰卧 4 字", "髋屈肌 · 跪姿弓步", "小腿 · 弓步压墙",
               "胸 · 门框拉伸", "后三角 · 横臂", "三头 · 举臂屈肘", "颈侧", "二头 · 墙面", "胸椎旋转 · 穿针"]
-    rows = daily_rows(part, "#### ", (5, 4, 4), "动作")
+    if gym:
+        rows = daily_rows(part, "#### ", (5, 4, 4), "动作")
+        d = part.split("#### D 日", 1)[-1].split("#### ", 1)[0]
+        reference = "上面 A 日 5 个 + C 日 4 个"
+    else:
+        after = lesson_catalog.section(body, "### 训练后：拉伸 6 分钟")
+        headings = [f"#### {catalog[key]['title']}课后拉伸（{n} 个）" for key, n in zip("ABCD", (5, 4, 4, 4))]
+        require(re.findall(r"^#### .*课后拉伸.*$", after, re.M) == headings, "成人课后拉伸标题或顺序")
+        rows = []
+        for heading, count in zip(headings, (5, 4, 4)):
+            table = tables(lesson_catalog.section(after, heading))
+            require(len(table) == count + 1 and table[0] == ["动作", "做法", "感觉在哪", "呼吸节奏"]
+                    and all(len(r) == 4 for r in table), heading + "的拉伸表行列")
+            rows.extend(table[1:])
+        d = lesson_catalog.section(after, headings[-1])
+        reference = f"上面的课后拉伸，“{catalog['A']['title']}”的 5 个和“{catalog['C']['title']}”的 4 个"
     names = paired[:8] + ["颈侧" if gym else "手腕", "背阔肌", *paired[9:], "婴儿式"]
     require([r[0] for r in rows] == names, "成人 A/B/C 表顺序")
     require("两边各做一次" in line(part, "每个动作保持 20–30 秒"), "成人分侧规则")
-    d = part.split("#### D 日", 1)[-1].split("#### ", 1)[0]
     selected = [s[2:].split("（")[0] for s in d.splitlines() if s.startswith("- ")]
-    expected = ([4, 0, 1, 9] if gym else [3, 0, 1, 9] if "骑完车必拉这四个" in d else [4, 0, 3, 1])
+    expected = ([4, 0, 1, 9] if gym else [3, 0, 1, 9] if venue == "home" else [4, 0, 3, 1])
     require(selected == [names[i] for i in expected], "成人 D 日引用")
     notes = [line(part, "强度到"), line(part, "不要弹震"), line(part, "全程不弹震"), line(part, "跪在地上的动作")]
     close = line(part, "拉伸最后，平躺或坐直")
@@ -109,7 +125,7 @@ def adult(body, source, gym):
             reminders.append("间歇日一定要做收尾深呼吸。")
         out[day] = dict(source=source, notes=reminders,
                         steps=[hold(r, r[0] in paired) for r in schedule] + [end])
-    rest = line(part, "上面 A 日 5 个 + C 日 4 个")
+    rest = line(lesson_catalog.section(part, "### 非训练日的主动恢复（12 分钟）"), reference)
     require("各做一遍，每个 30 秒" in rest and "再加 4 分钟的猫牛式和婴儿式" in rest, "成人非训练日")
     cat = line(body, "| 猫牛式 |").strip("|").split("|")
     require("呼吸和训练后拉伸一样" in rest and "不憋气。" in rest, "非训练日呼吸")
@@ -121,7 +137,7 @@ def adult(body, source, gym):
     return out
 
 
-def data(text, age, venue):
+def data(text, age, venue, catalog=None):
     source = "六、热身与整理" if age == "a65" else "六、热身与拉伸"
     parts = text.split("\n## " + source + "\n")
     require(len(parts) == 2, f"找不到唯一的{source}")
@@ -130,4 +146,4 @@ def data(text, age, venue):
         return senior(body, source)
     if age == "a13":
         return teen(body, source)
-    return adult(body, source, venue == "gym")
+    return adult(body, source, venue, catalog or lesson_catalog.load())

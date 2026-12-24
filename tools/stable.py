@@ -198,14 +198,16 @@ def _plan_context(products):
     return rows, rules, conditions, {e["id"]: e["short"] for e in index}
 
 
-def _sets_summary(rows, week, conditions, names):
+def _sets_summary(rows, week, conditions, names, catalog):
     """周表列正文逐组动作的例外。替换和循环另有规则，避免把替换项列成加练。"""
     by_sets = {}
     for row in rows:
         cond = row["condition"]
         if week not in row["weeks"] or (cond and cond["value"] != conditions[cond["name"]]["text"]):
             continue
-        label = row["day"] + " 日" + "或".join(names.get(m, m).strip("（）") for m in row["moves"])
+        day = row["day"]
+        prefix = f"“{catalog[day]['title']}”的" if catalog else day + " 日"
+        label = prefix + "或".join(names.get(m, m).strip("（）") for m in row["moves"])
         by_sets.setdefault(row["sets"], []).append(label)
     usual = max(by_sets, key=lambda n: len(by_sets[n]))
     notes = [f"通常 {usual} 组"]
@@ -234,6 +236,8 @@ def plan_table(product):
         return _gym_table(product, fam, mine, st)
     if product["场地"] == "chair":
         return _week4_table(product, fam, mine)
+    import lesson_catalog
+    catalog = lesson_catalog.for_product(product["文件名"], product["年龄段"], product["场地"], "稳定")
     prog = {r["rule"]: r["value"] for r in rules["progress"] if fam in r["products"]}
     direct = next((x["value"] for x in st["params"] if x["name"] == "直接进入" and fam in x["products"]), "是")
     who = "找级只给两种人（见下）" if direct == "是" else "找级只给断了四周以上回来的人（见下）"
@@ -243,7 +247,7 @@ def plan_table(product):
     out[:0] = ["组数只看当天选中的逐组动作。选做、替换、循环和减量照对应说明。", ""]
     for w in range(1, CYCLE_WEEKS + 1):
         rnd, k = round_week(w)
-        volume = _sets_summary(mine, k, conditions, names)
+        volume = _sets_summary(mine, k, conditions, names, catalog)
         slow = [s for s in rules["slowdown"] if fam in s["products"] and s["moves"] is None and k in s["weeks"]]
         some = [s for s in rules["slowdown"] if fam in s["products"] and s["moves"] is not None and k in s["weeks"]]
         tempo = (f"下放放慢到 {slow[0]['down']} 秒" if slow else f"有下放的动作放慢到 {some[0]['down']} 秒" if some else "正常速度")

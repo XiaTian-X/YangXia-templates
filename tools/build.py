@@ -328,7 +328,8 @@ class Builder:
         if FOOD_GUIDES in lines:
             i = lines.index(FOOD_GUIDES)
             lines[i:i + 1] = food_guide_lines(self.age)
-        text = self.subst("\n".join(lines))
+        import lesson_catalog
+        text = self.subst(lesson_catalog.render("\n".join(lines), self.p))
         if "{{" in text or "}}" in text:
             raise BuildError("成品中残留 {{ }} 标记")
         return text
