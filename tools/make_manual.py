@@ -28,7 +28,7 @@ CHAPTERS = [
      lambda fid, mod: mod in ("upper_push.py", "upper_pull.py")),
     ("健身房器械与哑铃", "健身房版（18–39 岁、40–64 岁）的 A–D 日动作。",
      lambda fid, mod: mod in ("gym_ab.py", "gym_cd.py")),
-    ("D 日：有氧与全身循环", "居家版的动感单车调车、纯徒手版的低冲击有氧，以及两个版本的全身循环。",
+    ("全身循环（先有氧后循环）", "居家版的动感单车调车、纯徒手版的低冲击有氧，以及两个版本的全身循环。",
      lambda fid, mod: mod == "teen.py" and fid.startswith("d-")),
     ("13–17 岁专项", "13–17 岁版专有的动作，以及这一版的热身与拉伸。",
      lambda fid, mod: (mod == "teen.py" and fid.startswith("a13-")) or (mod in ("warmup_adult.py", "warmup_teen.py") and "a13" in fid)),

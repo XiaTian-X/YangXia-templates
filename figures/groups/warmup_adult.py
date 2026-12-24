@@ -2,7 +2,7 @@
 3D 火柴人，每个动作两个小视角的循环动图（合集用 collection()，世界最伟大的拉伸用 sheet() 分步）。
 原文：content/adult/warmup.md（含各场地的版本块）。
 图号：wu-activate、wu-mobility、wu-mobility-gym、wu-greatest、wu-gym-extra、wu-home-extra、wu-balance、
-      st-a、st-b、st-wrist、st-neck、st-c。（13–17 岁的 4 张在 warmup_teen.py。）
+      st-a、st-b、st-wrist、st-neck、st-c、st-home-a/b/c。（13–17 岁的 4 张在 warmup_teen.py。）
 
 库里没有、在本文件里补的本地函数：
   _Spine / _add_mid / anim / drw：躯干中点 'mid'（拱背 / 塌背，猫牛式用）；画的时候临时把躯干折线换成
@@ -15,6 +15,7 @@
   views2：格内两个小视角（左右各一个，都用 animate 动起来）+ 视角名 + 动图角标。
 """
 import math
+import lesson_catalog
 import sys
 from pathlib import Path
 
@@ -24,6 +25,8 @@ from figures3d import (body, full, ik, fit, timeline, frames_to_J, animate, anim
                        draw, play_badge, small, collection, sheet, mk, guide, wall3d, door3d, stack3d, PROP_LIGHT, SEG, FPS,
                        _rot, _add, _sub, _norm, _len, _lerp, _cross)
 from figures import ACC, OK, PROP, INK, cross, arrow  # noqa: E402
+
+TITLES = {k: v["title"] for k, v in lesson_catalog.load().items()}
 
 S = 0.62           # 小视角缩放
 GY = 205           # 格内地面 y（格高 230）
@@ -561,7 +564,7 @@ def wu_home_extra():
           (6, "能开多少开多少，慢慢收回"), ("!7", "别耸肩"), (0, "呼吸：呼气，小臂往外打开（约 1–2 秒）→ 吸气，慢慢收回（约 1–2 秒）")]),
     ]
     return coll("两个没见过的热身动作：侧向摆腿、空手肩外旋", cells,
-                      note="A 日加侧向摆腿；B 日加空手肩外旋（保护肩袖，俯卧撑前必做）。")
+                      note=f"“{TITLES['A']}”加侧向摆腿；“{TITLES['B']}”加空手肩外旋（保护肩袖，俯卧撑前必做）。")
 
 
 # ================================================================ 40–64 岁：刷牙时单腿站
@@ -741,7 +744,7 @@ def m_calf():
     return views2(Js, tot, "side", "侧面", "back", "背面", xl=110, props=[(wall, False, False)])
 
 
-def st_a():
+def st_a(title="A 日拉伸（5 个）"):
     cells = [
         ("股四头肌", m_quad(),
          [(1, "站立扶墙，手抓同侧脚踝拉向臀部"), (2, "膝盖并拢、骨盆微微后倾（收紧腹部）"), (3, "感觉在大腿前侧")]),
@@ -756,7 +759,7 @@ def st_a():
         ("小腿 · 弓步压墙", m_calf(),
          [(14, "双手扶墙，一腿后撤伸直"), (15, "脚跟压住地面，身体前倾"), (16, "感觉在后腿小腿肚")]),
     ]
-    return coll("A 日拉伸（5 个）", cells,
+    return coll(title, cells,
                       note="跪着膝盖还是疼：髋屈肌改成站姿弓步（后腿伸直、后侧屁股夹紧、髋往前送）。" + STRETCH_NOTE)
 
 
@@ -850,7 +853,7 @@ def m_triceps():
     return views2(Js, tot, "side", "侧面", "back", "背面")
 
 
-def st_b():
+def st_b(title="B 日（上肢推）拉伸"):
     cells = [
         ("胸 · 门框拉伸", m_door(),
          [(1, "小臂贴住门框，手肘与肩同高"), (2, "身体向前送，并转向另一侧"), (3, "感觉在胸口外侧"),
@@ -860,7 +863,7 @@ def st_b():
         ("三头 · 举臂屈肘", m_triceps(),
          [(9, "右手举过头顶，屈肘去摸后背"), (10, "左手轻推右手肘"), (11, "感觉在右上臂后侧")]),
     ]
-    return coll("B 日（上肢推）拉伸", cells, note=STRETCH_NOTE)
+    return coll(title, cells, note=STRETCH_NOTE)
 
 
 # ---------------------------------------------------------------- 手腕（居家 / 纯徒手 B 日）
@@ -920,7 +923,7 @@ def st_wrist():
         ("适应了：指尖朝向膝盖", m_wrist(1),
          [(3, "适应了再把手转过来，指尖朝向膝盖"), (4, "屁股轻轻往后坐"), (5, "感觉在前臂内侧")]),
     ]
-    return coll("B 日拉伸：手腕", cells,
+    return coll(TITLES["B"] + "课后拉伸：手腕", cells,
                       note="俯卧撑和撑椅子后必做。膝盖下面垫一块折起来的垫子。" + STRETCH_NOTE)
 
 
@@ -1040,7 +1043,7 @@ def m_child():
     return views2(Js, tot, "side", "侧面", "q34", "斜前方", xl=70, xr=300, props=[(pad_at(0, 0, 24), False, False)])
 
 
-def st_c():
+def st_c(title="C 日拉伸（4 个）"):
     cells = [
         ("背阔肌", m_lat(),
          [(1, "双手抓住齐腰高的固定物（门框、结实的桌沿、器械立柱）"), (2, "屁股向后坐、胸口向下沉"), (3, "感觉在腋下到腰的侧面")]),
@@ -1052,7 +1055,7 @@ def st_c():
         ("婴儿式", m_child(),
          [(10, "跪坐，上身趴下，双臂前伸"), (11, "额头触地"), (12, "感觉在整个背部，兼收尾放松")]),
     ]
-    return coll("C 日拉伸（4 个）", cells,
+    return coll(title, cells,
                       note="跪着的动作膝盖下面垫一块折起来的垫子；跪着膝盖还是疼，穿针改成双手扶长凳或桌沿、站着弯腰做，"
                            "婴儿式跳过、换成背阔肌拉伸。" + STRETCH_NOTE)
 
@@ -1067,7 +1070,13 @@ FIGS = {
     "wu-balance": ("刷牙时单腿站（40–64 岁）", wu_balance),
     "st-a": ("A 日拉伸", st_a),
     "st-b": ("B 日拉伸", st_b),
-    "st-wrist": ("B 日拉伸：手腕", st_wrist),
+    "st-wrist": (TITLES["B"] + "课后拉伸：手腕", st_wrist),
     "st-neck": ("B 日拉伸：颈侧", st_neck),
     "st-c": ("C 日拉伸", st_c),
 }
+
+
+# 健身房继续用原图。居家与徒手只换图题，共用原有动作、节奏和要点。
+for key, render in (("A", st_a), ("B", st_b), ("C", st_c)):
+    heading = TITLES[key] + "课后拉伸"
+    FIGS["st-home-" + key.lower()] = (heading, lambda draw=render, title=heading: draw(title))

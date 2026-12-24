@@ -12,6 +12,7 @@
 import re
 
 from build import CONTENT, BuildError, md_tables
+import lesson_catalog
 
 PLANS = CONTENT / "plans"
 RULES = CONTENT / "rules"
@@ -777,8 +778,12 @@ def _day_entries(body, names, groups, where, same_as=None):
 def derive_adult(text, index, groups, where):
     """成人居家版、纯徒手版：训练日小节的动作 + 递进表的组数 + 取舍表 + 大小动作的休息 + D 日循环。"""
     names = _names(index)
-    _, flow = find_section(text, "每次训练的固定流程", where)
-    _, prog = find_section(text, "4 周强度递进", where)
+    if where not in lesson_catalog.PRODUCTS:
+        raise BuildError(f"{where}：不适用成人居家或纯徒手课名")
+    catalog = lesson_catalog.for_product(where, *lesson_catalog.PRODUCTS[where])
+    frame = lesson_catalog.section(text, "## 五、训练框架")
+    flow = lesson_catalog.section(frame, "### 每次训练的固定流程")
+    prog = lesson_catalog.section(frame, "### 4 周强度递进")
     big, rest_big, rest_small, rest_src = _rest_rule(flow, where)
     head, body = table_with(prog, "周次", where)
     col = next((i for i, h in enumerate(head) if h.startswith("组数")), None)
@@ -796,11 +801,19 @@ def derive_adult(text, index, groups, where):
         raise BuildError(f"{where}：递进表的周次不是 1–4（{sorted(table_sets)}）")
     head, cuts = table_with(flow, "训练日", where)
     cut_cols = [(i, weeks_of(h)) for i, h in enumerate(head) if weeks_of(h)]
-    _, lib = find_section(text, "动作库", where)
+    lib = lesson_catalog.section(text, "## 七、动作库（做法 · 阶梯 · 常见错误）")
+    titles = [catalog[d]["title"] for d in "ABCD"]
+    if [c[0] for c in cuts] != titles[:3] or [t for t in re.findall(r"^### (.+)$", lib, re.M) if t in titles] != titles:
+        raise BuildError(f"{where}：取舍表与动作库课名、顺序不符")
+    bodies = {}
+    for day, title in zip("ABCD", titles):
+        bodies[day] = lesson_catalog.section(lib, "### " + title)
+        if (text.count("\n### " + title + "\n") != 1 or
+                not bodies[day].strip().startswith(catalog[day]["category"] + " · ")):
+            raise BuildError(f"{where}：重复的课名或类别不符「{title}」")
     out = {}
-    for cells in cuts:
-        day = strip_md(cells[0])[:1]
-        _, dbody = find_section(lib, f"{day} ·", where)
+    for day, cells in zip("ABC", cuts):
+        dbody = bodies[day]
         ents = _day_entries(dbody, names, groups, f"{where} {day} 日")
         for i, wks in cut_cols:
             skip, late = _parse_cut(cells[i], f"{where} 取舍表 {day} 日")
@@ -820,8 +833,7 @@ def derive_adult(text, index, groups, where):
                                 "src": _src(w, week_src, table_sets, rx, e["rx"], rest_src), "breathing": e["breathing"],
                                 "reps_from": "progress"})
                 out[(w, day)] = lst
-    _, dbody = find_section(lib, "D ·", where)
-    out.update(_circuit_day(dbody, "D", names, groups, out, where))
+    out.update(_circuit_day(bodies["D"], "D", names, groups, out, where))
     return out
 
 
@@ -1866,6 +1878,9 @@ def data_json(products, version, read_product=None):
             out[sp["文件名"]] = entry
     for name, entry in out.items():
         entry.setdefault("phase", "起始")
+        catalog = lesson_catalog.for_plan(name, entry)
+        if catalog:
+            entry["lessonCatalog"] = catalog
         if read_product is not None:
             check_alternating(entry)
             if entry["age"] == "a65":

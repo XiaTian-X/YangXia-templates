@@ -1,6 +1,7 @@
 """规则发布、旧题和逐章失效的独立反例。审核样例只写到临时目录。"""
 import copy
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -13,6 +14,8 @@ import build
 import equipment
 import external_moves
 import intake
+import lesson_catalog
+import exercises
 import plans
 import readiness
 import redlines
@@ -39,6 +42,125 @@ BW = "18-39岁-纯徒手版"
 GYM = "40-64岁-健身房版"
 TEEN = "13-17岁-纯徒手版"
 OLDER = "65岁以上-椅子辅助版"
+
+
+class LessonCatalog(unittest.TestCase):
+    def test_scope_keys_and_each_printed_week(self):
+        names = {"A": "腿臀训练", "B": "胸肩与核心", "C": "背部与手臂", "D": "全身循环", "B+C": "上肢推拉合练"}
+        selected = {f"{age}岁-{venue}版{suffix}" for age in ("18-39", "40-64")
+                    for venue in ("居家", "纯徒手") for suffix in ("", "（稳定期）")}
+        self.assertEqual(selected, {name for name, p in PLANS.items() if "lessonCatalog" in p})
+        for name in selected:
+            with self.subTest(name=name):
+                text, plan = product(name), PLANS[name]
+                initial = plan["phase"] == "起始"
+                days = {"标准": list("ABCD"), "减量": ["A", "B+C", "D"]} if initial else {"稳定": list("ABCD")}
+                self.assertEqual(days, {k: v["days"] for k, v in plan["segments"].items()})
+                self.assertEqual(plan["lessonCatalog"], {
+                    k: dict(title=names[k], category="综合" if k == "D" else "力量", kind="主课")
+                    for k in set().union(*days.values())})
+                self.assertEqual(SPECS[name]["schedule"]["adjacent"], [["A", "B"]])
+                self.assertNotIn("B+C", SPECS[name]["warmups"])
+                self.assertNotIn("B+C", SPECS[name]["stretches"])
+                self.assertNotRegex(text, r"[ABCD] 日|B\+C|^### [ABCD] ·")
+                self.assertEqual("上肢推拉合练" in text, initial)
+                pages = lesson_catalog.section(text, "## 十、每周打卡").split("### 第 ")[1:]
+                self.assertEqual(len(pages), 4)
+                for i, page in enumerate(pages, 1):
+                    self.assertTrue(page.startswith(f"{i} 周｜"))
+                    checklist = [line for line in page.splitlines() if line.startswith("- [ ] ") and "完成日" in line]
+                    self.assertEqual([line[6:].split("（")[0].split("　")[0] for line in checklist],
+                                     [names[k] for k in "ABCD"])
+                    self.assertIn("骑车" if i > 2 and plan["venue"] == "home" else
+                                  "单车" if plan["venue"] == "home" else "有氧", checklist[-1])
+                    if initial:
+                        self.assertIn("标准段 4 次，减量段 3 次", page)
+                        self.assertIn("合为“上肢推拉合练”，只记一练", page)
+
+    def test_printed_totals_and_exceptions_by_phase(self):
+        for name, (_, venue, phase) in lesson_catalog.PRODUCTS.items():
+            text = product(name)
+            checkin = lesson_catalog.section(text, "## 十、每周打卡")
+            weeks, monthly = checkin.split("### 月度总结")
+            log = lesson_catalog.section(text, "## 十一、记录表").split("### 四周汇总")[1]
+            for week, page in enumerate(weeks.split("### 第 ")[1:], 1):
+                with self.subTest(name=name, week=week):
+                    daily = page.split("**② 每日打卡")[1].split("**③ 本周专项任务")[0]
+                    review = page.split("**④ 周复盘")[1]
+                    self.assertIn("打卡达标 ___/7 天　｜　散步 ___/7 天　｜　冥想 ___/7 天", review)
+                    if phase == "起始":
+                        self.assertIn("三餐、散步、睡觉、冥想", daily)
+                        self.assertIn("每天改填 ___/4，考核 4 项，做到 3 项算达标", daily)
+                        self.assertIn("训练（只填适用段）　标准段 ___/4　减量段 ___/3", review)
+                        self.assertNotIn("4 次训练都做", page)
+                    else:
+                        self.assertNotIn("减量段", page)
+                        self.assertIn("训练 ___/4", review)
+                    if week in (3, 4):
+                        self.assertNotIn("所有动作下放", page)
+                        self.assertIn("“全身循环”的循环部分照常速", page)
+                        self.assertIn("符合下方条件才做间歇", page)
+                        self.assertIn("本轮第 2 周稳态 20 分钟做完能说完整句子、第二天不觉得累", page)
+                        self.assertIn("有高血压或 BMI 37.5 以上的还须先得到医生同意", page)
+                        self.assertIn("条件不满足就继续稳态 20 分钟", page)
+                    if week == 4:
+                        activity = "单车" if venue == "home" else ""
+                        self.assertIn(f"符合条件才把{activity}间歇加到 8 轮，否则继续稳态 20 分钟", page)
+            with self.subTest(name=name):
+                self.assertIn("___/16（**≥12 为达标**，≥14 加分）", monthly)
+                self.assertIn("每日打卡达标天数（按当周口径） | ___/28", monthly)
+                for habit in ("散步", "冥想"):
+                    self.assertIn(f"{habit}达标周数（≥5 天） | ___/4", monthly)
+                    self.assertIn(f"| {habit}天数 |" + " __/7 |" * 4, log)
+                if phase == "起始":
+                    self.assertIn("减量段 ___/12（按第十四章判断）", monthly)
+                    self.assertIn("只填适用段的一行", log)
+                    for segment, data in PLANS[name]["segments"].items():
+                        self.assertIn(f"| {segment}段训练完成 |" + f" __/{len(data['days'])} |" * 4, log)
+                else:
+                    self.assertNotIn("减量段", monthly + log)
+                    self.assertIn("| 训练完成 |" + " __/4 |" * 4, log)
+
+    def test_wrong_product_phase_or_segment_is_rejected(self):
+        for name in (GYM, TEEN, BW + "（稳定期）", "未登记成品"):
+            with self.subTest(name=name), self.assertRaises(build.BuildError):
+                lesson_catalog.for_plan(name, PLANS[BW])
+        changed = copy.deepcopy(PLANS[BW])
+        changed["segments"]["减量"]["days"].append("B")
+        with self.assertRaises(build.BuildError):
+            lesson_catalog.for_plan(BW, changed)
+        stable = next(p for p in build.load_products() if p["文件名"] == BW + "（稳定期）")
+        with self.assertRaises(build.BuildError):
+            lesson_catalog.render("{{课名:B+C}}", stable)
+
+    def test_missing_ambiguous_and_wrongly_scoped_titles(self):
+        text = product(BW)
+        for before, after in [
+                ("### 腿臀训练", "### 腿臀训练加练"),
+                ("### 背部与手臂", "### 背部与手臂\n\n### 背部与手臂"),
+                ("## 七、动作库", "## 七、动作库（误）"),
+                ("| **胸肩与核心** | 全做", "| **腿臀训练** | 全做")]:
+            with self.subTest(change=before):
+                self.assertIn(before, text)
+                with self.assertRaises(build.BuildError):
+                    plans.derive_adult(text.replace(before, after), exercises.load(), exercises.group_titles(), BW)
+        for before, after in [("先有氧后循环", "先骑车后循环"), ("| 综合 |", "| 力量 |"),
+                              ("| 胸肩与核心 | 肩绕环", "| 胸肩与核心加练 | 肩绕环")]:
+            with self.subTest(change=before):
+                self.assertIn(before, text)
+                with self.assertRaises(build.BuildError):
+                    week_guides.add(copy.deepcopy(SPECS[BW]), PLANS[BW], text.replace(before, after))
+        for day in ("腿臀训练", "胸肩与核心", "背部与手臂", "全身循环"):
+            bad = text.replace(f"#### {day}课后拉伸", "#### 课后拉伸")
+            with self.subTest(day=day), self.assertRaises(build.BuildError):
+                stretches.data(bad, "a18", "bw")
+
+    def test_titles_do_not_change_nonpilot_figures(self):
+        for name in (BW, "40-64岁-居家版"):
+            for image in re.findall(r"\(img/([a-z0-9-]+\.svg)\)", product(name)):
+                self.assertNotRegex(read("img/" + image), r"[ABCD] 日|A、B、C 日")
+        self.assertIn("(img/st-a.svg)", product(GYM))
+        self.assertIn("A 日拉伸", read("img/st-a.svg"))
 
 
 class Adaptation(unittest.TestCase):
@@ -466,7 +588,7 @@ class Expansion(unittest.TestCase):
                             self.assertTrue(any("普通课" in q["text"] and "毛巾" in q["text"]
                                                 for q in row["quotes"]))
                 elif p["venue"] == "bw":
-                    self.assertIn("☐ 固定低杠（仅限允许替换的 C 日）　☐ 略过", text)
+                    self.assertIn("☐ 固定低杠（仅限允许替换的“背部与手臂”）　☐ 略过", text)
                     self.assertIn("低杠单列，不据此升级", text)
                 elif p["venue"] == "home":
                     self.assertIn("未做记略过", text)
@@ -636,6 +758,18 @@ class Chapters(unittest.TestCase):
                     clips=self.clips, approvals={})
         args.update(options)
         return review.sections(**args)
+
+    def test_catalog_expires_the_matching_product_review(self):
+        changed = copy.deepcopy(PLANS)
+        changed[GYM]["lessonCatalog"] = PLANS[BW]["lessonCatalog"]
+        self.assertEqual(self.sections(), self.sections(plans=changed))
+        changed[BW]["lessonCatalog"]["C"]["category"] = "错误"
+        after = {s["title"]: s["contentSha256"] for s in self.sections(plans=changed)}
+        for chapter in self.sections():
+            if chapter["title"] in ("五、训练框架", "六、热身与拉伸", "十、每周打卡"):
+                self.assertNotEqual(chapter["contentSha256"], after[chapter["title"]])
+            if chapter["title"] == "附：依据版本":
+                self.assertEqual(chapter["contentSha256"], after[chapter["title"]])
 
     def test_site_swap_review_tracks_playback_and_scopes_counting(self):
         gym = next(x for x in build.load_products() if x["文件名"] == GYM)

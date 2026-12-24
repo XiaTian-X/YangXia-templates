@@ -3,6 +3,7 @@ import re
 
 from build import BuildError
 from stretches import tables
+import lesson_catalog
 
 
 def require(ok, message):
@@ -60,9 +61,19 @@ def weekly(body, spec, plan):
 
     standard = [2, 4, 6] if teen else [1, 2, 4, 6]
     rows = [r for r in tables(frame) if re.fullmatch(r"第 \d 练", r[0])]
-    require([(r[0], r[1].split(" · ")[0], r[-1]) for r in rows] ==
-            [(f"第 {i} 练", d, "周" + "一二三四五六日"[w-1])
-             for i, (d, w) in enumerate(zip("ABCD", standard), 1)], "第几练、日型或建议日期不符")
+    if teen or gym:
+        require([(r[0], r[1].split(" · ")[0], r[-1]) for r in rows] ==
+                [(f"第 {i} 练", d, "周" + "一二三四五六日"[w-1])
+                 for i, (d, w) in enumerate(zip("ABCD", standard), 1)], "第几练、日型或建议日期不符")
+    else:
+        catalog = plan["lessonCatalog"]
+        order = "（先骑车后循环）" if spec["venue"] == "home" else "（先有氧后循环）"
+        expected = [[f"第 {i} 练", catalog[d]["title"] + (order if d == "D" else ""),
+                     catalog[d]["category"], "约 40 分钟" if d == "D" else "50 分钟", "周" + "一二三四五六日"[w-1]]
+                    for i, (d, w) in enumerate(zip("ABCD", standard), 1)]
+        standard_table = tables(lesson_catalog.section(frame, "### 每周 4 练怎么排"))
+        require(rows == expected and standard_table == [["训练日", "主课", "类别", "时长", "建议时间"], *expected],
+                "每周四练的课名、类别、顺序或建议日期不符")
     schedule["standard"] = standard
     if teen:
         require("不要连着两天练" in frame and "先跳，再做深蹲、分腿蹲" in body and
@@ -113,9 +124,13 @@ def weekly(body, spec, plan):
         schedule["manualAfter"] = {d: "按本周核定安排做有氧，完成后再拉伸。" for d in "ABCD"}
         ids = ["gym-smith-squat", "gym-chest-press", "gym-lat-pulldown", "gym-goblet-squat"]
     else:
-        require(("先骑车后循环" if spec["venue"] == "home" else "先有氧后循环") in frame and
-                "间歇日不要紧接在 A 日" in body and
-                (not initial or "D 日先做的有氧放第一部分开头" in body), "居家、徒手有氧顺序")
+        library = lesson_catalog.section(body, "## 七、动作库（做法 · 阶梯 · 常见错误）")
+        circuit = lesson_catalog.section(library, "### " + catalog["D"]["title"])
+        require(f"间歇日不要紧接在“{catalog['A']['title']}”之后" in circuit, "居家、徒手有氧顺序")
+        if initial:
+            training = chapter(body, "培训期：第 1 周怎么练")
+            split = lesson_catalog.section(training, "### 培训期的课太长怎么拆")
+            require(f"“{catalog['D']['title']}”先做的有氧放第一部分开头" in split, "培训分课有氧顺序")
         schedule["manualBefore"] = {"D": "按本周核定安排先做有氧，其中已含 5 分钟热身，不再重复。"}
         schedule["guideVariants"].append("short")
         ids = ["squat", "split-squat", "pushup", "table-row"]
@@ -195,8 +210,11 @@ def adult(body, source, spec, plan):
     rows[-1][3] = "\n".join(moves)
     rows[-1][4] = one(activation, "呼吸节奏：第 1 步").split("：", 1)[1]
     focus = tables(specific)
-    require([r[0].split(" · ")[0] for r in focus] == ["训练日", "A", "B", "C", "D"], "成人各日热身重点")
-    focus = {r[0][0]: r[1] for r in focus[1:]}
+    labels = (["A · 下肢", "B · 上肢推", "C · 上肢拉", "D · 全身"] if gym else
+              [plan["lessonCatalog"][d]["title"] for d in "ABCD"])
+    require([r[0] for r in focus] == ["训练日", *labels] and all(len(r) == 2 for r in focus),
+            "成人各日热身重点")
+    focus = {day: row[1] for day, row in zip("ABCD", focus[1:])}
     require("髋绕环" in focus["A"] and "肩绕环" in focus["B"] and "猫牛式" in focus["C"], "成人各日热身重点错位")
     before = one(specific, "的正式组之前")
     require("1 组 × 8 次" in before and "第 1 周" in before and "可以省略" in before and
