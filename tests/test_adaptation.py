@@ -273,6 +273,21 @@ class Adaptation(unittest.TestCase):
                     self.assertIn("咳嗽到胸口发闷", q["illChest"]["text"])
                 self.assertNotIn("胸口发闷", q["ill"]["text"])
 
+    def test_reject_delayed_or_unsupported_adult_emergency_notice(self):
+        for key, column, bad in (
+            ("chest", "提示", "胸痛、胸闷坐下休息几分钟仍不缓解，马上打 120。"),
+            ("illChest", "提示", "完全停练，去看医生。"),
+            ("illChest", "依据", "咳嗽到胸口发闷"),
+            ("chest", "提示", "先等几分钟。{original}"),
+            (None, "恢复", "病好再练。"),
+        ):
+            tables = build.md_tables(readiness.PATH)
+            row = next(r for _, rows in tables for r in rows
+                       if r["范围"] == "成人" and r.get("编号") == key and column in r)
+            row[column] = bad.format(original=row[column])
+            with self.subTest(key=key, column=column, bad=bad), self.assertRaisesRegex(build.BuildError, "急救"):
+                readiness.product_spec(BW, PLANS[BW], product(BW), tables, build.load_params(), redlines.load())
+
     def test_reject_missing_parallel_obligation(self):
         for flags in ("chest adult", "adult medical", "chest medical", "chest teen medical", "chest adult medical pain"):
             tables = build.md_tables(readiness.PATH)
