@@ -30,10 +30,18 @@ class AdultSafety(unittest.TestCase):
                 text = product(name)
                 guide = plans.find_section(text, "附：官方食养指南")[1]
                 self.assertIn("有高血压的，饮食按医生或注册营养师的方案执行", guide)
-                self.assertNotIn("饮食照常", guide)
+                self.assertIn("有骨质疏松的，想对照官方指南时先问医生", guide)
+                self.assertNotIn("饮食照常", text)
                 if "附册" not in name:
                     diet = plans.find_section(text, "饮食框架")[1]
                     self.assertRegex(diet, r"这套吃法不适用于谁.*高血压.*按医生或注册营养师的方案执行")
+                    self.assertIn("有医生或营养师的方案按他们的安排", plans.find_section(text, "热量账")[1])
+                if "稳定期" in name:
+                    goals = plans.find_section(text, "目标：保持、减脂、增肌")[1]
+                    self.assertRegex(goals, r"安全筛查第 3 项.*减脂、增肌只做有氧和训练这一半.*吃照医生的意见")
+                    self.assertRegex(goals, r"有高血压.*或者没确认的.*没问之前，有氧照保持的量")
+        family = plans.find_section(product("全家餐饮模板"), "这些家庭成员，先问医生或营养师")[1]
+        self.assertRegex(family, r"有医生开的饮食要求.*高血压.*按医生的建议来")
 
     def test_wall_sit_and_both_row_fallbacks(self):
         for name, venue, _ in ADULTS:
