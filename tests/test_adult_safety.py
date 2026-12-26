@@ -24,6 +24,44 @@ ADULTS = [(f"{age}岁-{venue}版{suffix}", venue, bool(suffix))
 
 
 class AdultSafety(unittest.TestCase):
+    def test_emergency_is_immediate_in_print_and_readiness(self):
+        specs = json.loads((ROOT / "dist/data/rules.json").read_text(encoding="utf-8"))["readiness"]["byProduct"]
+        for name, venue, _ in ADULTS:
+            with self.subTest(name=name):
+                text = product(name)
+                flags = plans.find_section(text, "训练中的红旗信号")[1]
+                self.assertIn("当场停止整次训练", flags)
+                self.assertIn("突发胸痛、胸闷、胸口压迫感或呼吸困难，在中国大陆立即拨打 120", flags)
+                self.assertIn("突然出现一侧手脚发麻无力、说话不清、剧烈头痛", flags)
+                self.assertIn("不等症状缓解，不等保存、登录或同步", flags)
+                self.assertIn("不要自己走去医院或自行驾车", flags)
+                self.assertIn("即使胸痛已缓解，也要到医院就诊", flags)
+                self.assertNotIn("几分钟", flags)
+                self.assertLess(flags.index("立即拨打 120"), flags.index("对于非急症"))
+                self.assertNotRegex(text, r"胸(?:痛|闷|口压迫感)[^。\n]*几分钟")
+                for page in [*weeks(text), plans.find_section(text, "练习 3 · 4-7-8 呼吸")[1],
+                             plans.find_section(text, "5. 生病了还练不练")[1], specs[name]["recovery"]]:
+                    self.assertIn("突发胸痛、胸闷或呼吸困难，立即拨打 120", page)
+                qs = {q["id"]: q for q in specs[name]["questions"]}
+                for key in ("illChest", "chest"):
+                    q = qs[key]
+                    self.assertEqual((q["outcome"], q["symptom"], q["medical"]), ("今天不练", "chest", True))
+                    self.assertIn("在中国大陆立即拨打 120", q["notice"])
+                    self.assertIn("不等保存、登录或同步，不自行驾车", q["notice"])
+                    self.assertNotIn("几分钟", q["notice"])
+                    self.assertTrue(any("立即拨打 120" in quote and quote in flags for quote in q["evidence"]))
+                self.assertIn("恢复前还要核对病后条件", qs["illChest"]["notice"])
+                self.assertEqual(qs["illChest"]["recovery"], "adult")
+                if venue == "纯徒手":
+                    self.assertIn("喘不上气、头晕**：当场停止整次训练", text)
+                    self.assertNotIn("立刻换成慢步踏步", text)
+                if venue == "健身房":
+                    self.assertIn("胸口不适就停止整次训练", text)
+                    self.assertNotIn("胸口压着难受", text)
+        figure = (ROOT / "dist/img/gym-cs-row.svg").read_text(encoding="utf-8")
+        self.assertIn("胸口不适停练。突发胸痛、胸闷、胸口压迫感或呼吸困难，立即拨打 120", figure)
+        self.assertNotIn("胸口压着难受", figure)
+
     def test_food_guide_and_diet_agree(self):
         for name in [p[0] for p in ADULTS] + ["18-39岁-超重与肥胖（附册）", "40-64岁-超重与肥胖（附册）"]:
             with self.subTest(name=name):

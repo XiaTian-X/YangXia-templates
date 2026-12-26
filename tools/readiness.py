@@ -139,6 +139,15 @@ def product_spec(name, p, text, tables, params, bans):
                     item["optionalRest"] = True
                 questions.append(item)
     require(len(schedule) == 1, f"{name} 挪课和恢复规则应有一条")
+    # 急救提示会脱离正文独立显示。就医标记正确也不能把等待写成呼救的前提。
+    if adult:
+        emergency = "突发胸痛、胸闷、胸口压迫感或呼吸困难，在中国大陆立即拨打 120"
+        no_wait = "不等症状缓解，不等保存、登录或同步"
+        recovery_help = "突发胸痛、胸闷或呼吸困难，立即拨打 120，不等缓解，不自行驾车"
+        require(recovery_help in schedule[0]["recovery"] and recovery_help in schedule[0]["evidence"],
+                f"{name} 成人病后恢复缺少急救提示或依据")
+        require("几分钟" not in schedule[0]["recovery"] and "胸痛、胸闷坐下休息" not in body,
+                f"{name} 成人急救不能先等症状缓解")
     expected = ({"sleep", "pressure", "glucose", "glucoseChest", "glucoseDizzy",
                  "glucoseSymptoms", "glucoseSpeech", "tired"} if senior else
                 {"testSoon", "tired", "cold", "pe", "exam", "hit-head", "head-medical", "hot"} if teen else
@@ -185,6 +194,11 @@ def product_spec(name, p, text, tables, params, bans):
         optional = k in ({"cold", "pe"} if teen else set() if senior or gym else {"tired", "reluctant"})
         require(q["outcome"] == outcome and q.get("variants", []) == choices.get(k, [])
                 and q.get("optionalRest", False) == optional, f"{name} {k} 结论或版本与规则不符")
+        if adult and k in ("illChest", "chest"):
+            require(all(t in q["evidence"] for t in (emergency, no_wait, "不要自己走去医院或自行驾车"))
+                    and f"{emergency}。{no_wait}，不自行驾车。" in q["notice"]
+                    and "几分钟" not in q["notice"],
+                    f"{name} {k} 成人急救提示或依据不符")
         if k in ("hit-head", "head-medical"):
             question = "今天撞过头" if k == "hit-head" else "症状还没完全消失或医生还没同意恢复"
             require(question in q["text"] and all(t in q["notice"] for t in ("告诉家长", "马上打 120", "马上去医院")),
