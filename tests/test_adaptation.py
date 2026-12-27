@@ -288,6 +288,42 @@ class Adaptation(unittest.TestCase):
             with self.subTest(key=key, column=column, bad=bad), self.assertRaisesRegex(build.BuildError, "急救"):
                 readiness.product_spec(BW, PLANS[BW], product(BW), tables, build.load_params(), redlines.load())
 
+    def test_reject_unsafe_teen_or_senior_emergency_instructions(self):
+        for name, key, column, bad, reason in (
+            (TEEN, "chest", "提示", "先等家长。{original}", "急救"),
+            (TEEN, "illChest", "依据", "病好后一运动就胸闷、心慌", "依据"),
+            (TEEN, None, "恢复", "先等 2 天。{original}", "恢复提示"),
+            (OLDER, "chest", "提示", "坐下休息几分钟仍不缓解，马上打 120。", "急救"),
+            (OLDER, "glucoseChest", "提示", "先吃糖。{original}", "急救"),
+            (OLDER, "glucoseSpeech", "提示", "先等家人。{original}", "急救"),
+            (OLDER, "glucoseSymptoms", "提示", "站着时先扶稳，确认有稳固的座位再坐下。可以吃糖。", "口服条件"),
+            (OLDER, "dizzy", "提示", "马上坐下。", "落座"),
+            (OLDER, "sleep", "提示", "今天不练，慢慢走走。", "走动"),
+            (OLDER, "tired", "提示", "今天不练，只散步或休息。", "走动"),
+        ):
+            tables = build.md_tables(readiness.PATH)
+            scope = "青少年" if name == TEEN else "老年"
+            row, = (r for _, rows in tables for r in rows
+                    if r["范围"] == scope and r.get("编号") == key and column in r)
+            row[column] = bad.format(original=row[column])
+            with self.subTest(name=name, key=key, column=column), self.assertRaisesRegex(build.BuildError, reason):
+                readiness.product_spec(name, PLANS[name], product(name), tables, build.load_params(), redlines.load())
+
+    def test_reject_delayed_rescue_in_body_and_wall_card(self):
+        import check
+        for name, age, heading, old in (
+            ("6-12岁-户外与游戏版（家长版）", "a06", "## 给家长的安全须知", "胸口疼休息几分钟不缓解"),
+            (TEEN, "a13", "## 安全须知", "胸痛、胸闷休息几分钟不缓解"),
+            (OLDER, "a65", "## 安全须知", "胸口发紧，坐下休息几分钟仍不缓解"),
+            (OLDER, "a65", "## 附：贴墙卡", "胸痛、胸闷或胸口发紧，坐下几分钟不缓解"),
+        ):
+            with self.subTest(name=name, heading=heading), patch.object(check, "ERR", []):
+                text = product(name)
+                check.check_required(name, age, text)
+                self.assertFalse(check.ERR)
+                check.check_required(name, age, text.replace(heading, heading + "\n\n" + old + "，马上打 120。\n", 1))
+                self.assertTrue(any("胸部急症" in msg for msg in check.ERR))
+
     def test_reject_missing_parallel_obligation(self):
         for flags in ("chest adult", "adult medical", "chest medical", "chest teen medical", "chest adult medical pain"):
             tables = build.md_tables(readiness.PATH)

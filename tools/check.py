@@ -93,6 +93,12 @@ def check_figures(name, age, text):
 
 def check_required(name, age, text):
     body = strip_generated(text)          # 封面、依据页是构建自动生成的，必备内容要在正文里
+    # 独立打印的交接卡和贴墙卡也在正文中。只查胸部急症的等待条件，保留其他就医门槛。
+    if age in ("a06", "a13", "a65"):
+        if re.search(r"胸(?:口疼|痛|闷|口发紧)[^。\n|｜]*几分钟", body):
+            err(name, "胸部急症不能先等几分钟再呼救")
+        if age == "a65" and any(t in body for t in ("只在家慢慢走走或者休息", "只散步或休息")):
+            err(name, "长者停练信号不能一概改为散步")
     for w in REQUIRED_ALL + REQUIRED.get(age, []):
         if w == "未经专业审核":
             if w not in text:

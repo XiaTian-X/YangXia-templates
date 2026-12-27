@@ -5,6 +5,7 @@ import unittest
 
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
+CHILD = "6-12岁-户外与游戏版（家长版）"
 SENIOR = "65岁以上-椅子辅助版"
 TEEN = "13-17岁-纯徒手版"
 STABLE = "（稳定期）"
@@ -26,6 +27,87 @@ class AgeSafety(unittest.TestCase):
         cls.rules = json.loads((DIST / "data/rules.json").read_text(encoding="utf-8"))
         cls.specs = cls.rules["readiness"]["byProduct"]
         cls.plans = json.loads((DIST / "data/plans.json").read_text(encoding="utf-8"))["products"]
+
+    def test_child_caregiver_calls_before_contacting_parent(self):
+        self.assertNotIn(CHILD, self.specs)
+        self.assertNotIn(CHILD, self.plans)
+        text = product(CHILD)
+        safety = text.split("## 给家长的安全须知", 1)[1].split("\n## ", 1)[0]
+        card = text.split("交接卡：给带孩子的老人", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("即使后来好了，也要带孩子去医院检查", safety)
+        self.assertLess(safety.index("先打 120"), safety.index("其他非急症"))
+        self.assertEqual(safety.count("停下后还要注意"), 1)
+        for block in (safety, card):
+            self.assertRegex(block, "胸口疼、喘不上气、晕倒.*先打 120.*再.*家长")
+            self.assertIn("叫不醒", block)
+            self.assertIn("抽搐", block)
+        self.assertIn("不能为了凑时间继续玩", text.split("## 五、游戏清单")[1].split("\n## ")[0])
+        self.assertIn("先打 120", text.split("### 8. 孩子生病了")[1].split("### ")[0])
+
+    def test_each_printed_week_has_its_own_emergency_action(self):
+        for base, trigger, guard in (
+            (CHILD, "突发胸痛、呼吸困难或晕倒，先打 120", "马上喊大人"),
+            (TEEN, "突发胸痛、胸闷或喘不上气，马上停下，打 120", "不等家长赶来"),
+            (SENIOR, "突发胸痛、胸闷、胸口发紧或喘不上气，马上打 120", "先扶稳，确认有稳固的座位再坐下"),
+        ):
+            for suffix in ("",) if base == CHILD else ("", STABLE):
+                name = base + suffix
+                text = product(name)
+                for week, page in pages(text):
+                    with self.subTest(name=name, week=week):
+                        self.assertIn(trigger, page)
+                        self.assertIn(guard, page)
+                        # 儿童是逐日勾选清单，其余两组使用表格。
+                        self.assertLess(page.index(trigger), page.index("第 1 天" if base == CHILD else "\n|"))
+                if suffix:
+                    self.assertIn(trigger, text.split("## 稳定期说明")[1].split("\n## ")[0])
+
+    def test_teen_recovery_and_chest_are_parallel_requirements(self):
+        for name in (TEEN, TEEN + STABLE):
+            text = product(name)
+            flags = text.split("### 训练中出现这些情况")[1].split("### ")[0]
+            self.assertLess(flags.index("打 120"), flags.index("其他非急症"))
+            self.assertIn("身边没人就自己打，不等家长赶来", flags)
+            self.assertIn("即使后来缓解了，也要告诉家长，去医院检查", flags)
+            spec = self.specs[name]
+            for block in (spec["recovery"], text.split("### 8. 感冒、发烧还练不练")[1].split("### ")[0]):
+                self.assertLess(block.index("马上打 120"), block.index("再等 2 天"))
+                self.assertIn("第一次只做一半的量", block)
+            qs = {q["id"]: q for q in spec["questions"]}
+            for key in ("chest", "illChest"):
+                self.assertTrue(qs[key]["notice"].startswith("若现在突发胸痛、胸闷或喘不上气"))
+                self.assertIn("同时喊身边的大人", qs[key]["notice"])
+                self.assertEqual(qs[key]["symptom"], "chest")
+            self.assertNotIn("symptom", qs["postIll"])
+            self.assertEqual(spec["recoveryRule"], dict(kind="teen", waitDaysAfterEnergyAndAppetiteReturn=2, firstHalf=True))
+
+    def test_senior_stop_never_offers_walking_with_emergency(self):
+        for name in (SENIOR, SENIOR + STABLE):
+            text = product(name)
+            for title in ("## 安全须知", "### 练之前问自己", "### 训练单：每个动作", "## 附：贴墙卡"):
+                with self.subTest(name=name, title=title):
+                    section = text.split(title, 1)[1].split("\n## ", 1)[0]
+                    if title.startswith("### "):
+                        section = section.split("\n### ", 1)[0]
+                    self.assertIn("突发胸痛、胸闷、胸口发紧或喘不上气，马上打 120", section)
+                    self.assertNotRegex(section, r"胸[痛闷][^。\n]*几分钟")
+            self.assertNotIn("只散步或休息", text)
+            self.assertNotIn("只在家慢慢走走", text)
+            spec = self.specs[name]
+            qs = {q["id"]: q for q in spec["questions"]}
+            for key in ("sleep", "tired"):
+                self.assertNotRegex(qs[key]["notice"], "120|散步|走")
+                self.assertFalse(qs[key].get("medical") or qs[key].get("symptom"))
+                for chest in ("chest", "glucoseChest"):
+                    # 核两种题序的提示素材。合并后的实际展示顺序由配套程序联验。
+                    for order in ((key, chest), (chest, key)):
+                        prompts = [qs[i]["notice"] for i in order]
+                        self.assertNotRegex("".join(prompts), "慢走|走走|散步|几分钟")
+                        self.assertTrue(any(t.startswith("若现在突发胸痛、胸闷、胸口发紧或喘不上气，马上打 120")
+                                            for t in prompts))
+            self.assertIn("不要等吃糖后再看", qs["glucoseChest"]["notice"])
+            self.assertIn("先扶稳", qs["dizzy"]["notice"])
+            self.assertEqual(spec["recoveryRule"], dict(kind="senior", doctor=True, restartWeek=1))
 
     def test_sugar_and_emergency_on_each_surface(self):
         signals = {"glucoseChest", "glucoseDizzy", "glucoseSymptoms", "glucoseSpeech"}

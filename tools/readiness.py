@@ -81,6 +81,43 @@ def evidence(row, name, body):
     return quotes
 
 
+def check_emergency(name, age, question):
+    """补记旧事不等于此刻发病。急救条件和动作须在同一条提示内，不能靠其他题补齐。"""
+    key, notice, quotes = question["id"], question["notice"], question["evidence"]
+
+    def backed(phrase):
+        return phrase in notice and any(phrase in quote for quote in quotes)
+
+    if key == "dizzyMedical":
+        require(notice.startswith("如有人晕倒，马上打 120") and "就医" in notice,
+                f"{name} {key} 须区分当下晕倒急救和既往情况就医")
+    if age == "a13":
+        if key in ("chest", "illChest"):
+            trigger = "突发胸痛、胸闷或喘不上气，马上停下，在中国大陆打 120，同时喊身边的大人"
+            require(notice.startswith("若现在" + trigger) and backed(trigger) and backed("不等家长赶来")
+                    and backed("告诉家长，去医院检查") and "几分钟" not in notice
+                    and (key != "illChest" or "恢复前还要核对病后条件" in notice),
+                    f"{name} {key} 青少年急救、家长或病后提示与依据不符")
+        return
+    if key in ("sleep", "tired"):
+        require("今天不练" in notice and not any(w in notice for w in ("走", "散步", "120")),
+                f"{name} {key} 不能建议走动或把疲劳当急症")
+    if key in ("chest", "glucoseChest", "glucoseSpeech"):
+        trigger = ("突然说话不清，马上打 120" if key == "glucoseSpeech" else
+                   "突发胸痛、胸闷、胸口发紧或喘不上气，马上打 120")
+        require(notice.startswith("若现在" + trigger) and backed(trigger) and "几分钟" not in notice
+                and ("不自行驾车" in notice if key == "chest" else backed("不要等吃糖后再看")),
+                f"{name} {key} 长者急救必须先于等候、联系家人或吃糖")
+    if key in ("dizzy", "chest", "glucoseChest", "glucoseDizzy", "glucoseSpeech", "glucoseSymptoms"):
+        require(backed("先扶稳，确认有稳固的座位再坐下") and "马上停下、坐下" not in notice,
+                f"{name} {key} 缺少安全落座条件或依据")
+    if key in ("glucoseChest", "glucoseDizzy", "glucoseSpeech", "glucoseSymptoms"):
+        stop = "意识不清或不能安全吞咽时，不要喂食、喂水，马上打 120"
+        allow = "只有意识清醒、能安全吞咽时才可以吃糖"
+        require(backed(stop) and backed(allow) and notice.index(stop) < notice.index(allow),
+                f"{name} {key} 缺少口服条件或急救提示")
+
+
 def product_spec(name, p, text, tables, params, bans):
     body = strip_generated(text)
     age, venue = p["age"], p["venue"]
@@ -148,6 +185,10 @@ def product_spec(name, p, text, tables, params, bans):
                 f"{name} 成人病后恢复缺少急救提示或依据")
         require("几分钟" not in schedule[0]["recovery"] and "胸痛、胸闷坐下休息" not in body,
                 f"{name} 成人急救不能先等症状缓解")
+    elif teen:
+        help_first = "突发胸痛、胸闷、呼吸困难或晕倒，马上打 120，同时喊身边的大人"
+        require(schedule[0]["recovery"].startswith(help_first) and help_first in schedule[0]["evidence"],
+                f"{name} 青少年急救必须先于一般病后恢复提示")
     expected = ({"sleep", "pressure", "glucose", "glucoseChest", "glucoseDizzy",
                  "glucoseSymptoms", "glucoseSpeech", "tired"} if senior else
                 {"testSoon", "tired", "cold", "pe", "exam", "hit-head", "head-medical", "hot"} if teen else
@@ -207,9 +248,8 @@ def product_spec(name, p, text, tables, params, bans):
                 require("撞头后" in q["text"] and "症状完全消失且医生同意" in q["notice"], f"{name} 缺撞头后恢复条件")
         if k == "hot":
             require("天热" in q["text"] and "每个正式动作少做一组" in q["notice"], f"{name} 缺少天热减组提示")
-        if k in ("glucoseChest", "glucoseDizzy", "glucoseSpeech", "glucoseSymptoms"):
-            require(all(phrase in q["notice"] for phrase in ("意识清醒、能安全吞咽", "不要喂食、喂水", "120")),
-                    f"{name} {k} 缺少口服条件或急救提示")
+        if teen or senior:
+            check_emergency(name, age, q)
         expected_rest = restrict.get(k, rest if adult and (k in ("tired", "reluctant") or (gym and k == "time")) else [])
         require(q.get("relax", []) == expected_rest, f"{name} {k} 放松选项与规则不符")
     if not senior:
