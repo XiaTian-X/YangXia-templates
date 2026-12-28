@@ -163,6 +163,137 @@ class LessonCatalog(unittest.TestCase):
         self.assertIn("A 日拉伸", read("img/st-a.svg"))
 
 
+class AdultActivityReview(unittest.TestCase):
+    """只核对可供阅读的成品依据。读卡、试听、本人确认和同步均由配套程序另验。"""
+
+    home = "18-39岁-居家版"
+
+    def test_five_cards_identify_the_stretched_side_and_release(self):
+        # 每张卡按动作名查。尤其是仰卧 4 字，抱住的是左腿，被拉的是右臀。
+        cues = {
+            "股四头肌": ("站立扶墙", "手抓同侧脚踝", "大腿前侧", "松手放下脚"),
+            "腘绳肌": ("坐地，一腿伸直一腿屈膝", "从髋部折叠前倾", "大腿后侧", "坐直"),
+            "臀肌 · 仰卧 4 字": ("右脚踝搭在左膝上", "双手抱住左大腿后侧", "右侧臀部深处", "松开"),
+            "髋屈肌 · 跪姿弓步": ("单膝跪地", "后侧臀部用力收紧", "后腿的大腿根前侧", "髋退回来"),
+            "小腿 · 弓步压墙": ("双手扶墙", "一腿后撤伸直，脚跟压住地面", "后腿小腿肚", "身体回正"),
+        }
+        rest = SPECS[self.home]["stretches"]["rest"]
+        source = stretches.data(product(self.home), "a18", "home")["rest"]
+        self.assertEqual(rest, source)
+        for name, (pose, side, area, release) in cues.items():
+            with self.subTest(card=name):
+                card, = [row for row in rest["steps"] if row["name"] == name]
+                self.assertIs(card["perSide"], True)
+                self.assertIn(pose, card["text"])
+                self.assertIn(side, card["text"])
+                self.assertIn("感觉在" + area, card["text"])
+                self.assertEqual(card["breathing"].split("→")[-1].strip(), "吸气，" + release)
+                if name == "臀肌 · 仰卧 4 字":
+                    self.assertEqual(card["sideLabel"], "先照文字做，再把左右对调。")
+        notes = "".join(rest["notes"])
+        for text in ("两边各做一次", "有明显拉扯感但不疼", "不弹震、不憋气",
+                     "跪着膝盖还是疼，就换站姿版", "髋屈肌改成站姿弓步"):
+            self.assertIn(text, notes)
+
+    def test_reading_five_examples_does_not_replace_the_full_recovery(self):
+        # 课后和非训练日取自同一动作表，保持时间与收尾不同。按名称核对，不只比总秒数。
+        seq = SPECS[self.home]["stretches"]
+        steps = seq["rest"]["steps"]
+        legs = seq["A"]["steps"][:-1]
+        back = seq["C"]["steps"][:-1]
+        self.assertEqual([s["name"] for s in legs + back], [s["name"] for s in steps[:-1]])
+        for after, rest in zip(legs + back, steps[:-1]):
+            with self.subTest(card=rest["name"]):
+                self.assertEqual(rest["text"], after["text"])
+                self.assertEqual(rest["perSide"], after["perSide"])
+                self.assertEqual(rest["breathing"], after["breathing"].replace("停住 20–30 秒", "停住 30 秒"))
+        end = steps[-1]
+        self.assertEqual((end["name"], end["perSide"], end["seconds"]), ("猫牛式和婴儿式", False, 240))
+        self.assertIn("两项合计 4 分钟，自行换项", end["text"])
+        names = {s["name"] for s in legs}
+        for key, expected in (("A", 200), ("B", 0), ("C", 0), ("D", 120), ("rest", 300)):
+            with self.subTest(sequence=key):
+                total = sum(s["seconds"] * (2 if s["perSide"] else 1)
+                            for s in seq[key]["steps"] if s["name"] in names)
+                self.assertEqual(total, expected)
+
+    def test_week_two_morning_and_evening_match_the_printed_page(self):
+        text = product(self.home).replace("**", "")
+        relaxation = lesson_catalog.section(text, "## 三、冥想与精神放松")
+        pages = lesson_catalog.section(text, "## 十、每周打卡").split("### 第 ")[1:]
+        week2, = [p for p in pages if p.startswith("2 周｜")]
+        week4, = [p for p in pages if p.startswith("4 周｜")]
+        times = "睡前 8 分钟 + 晨间 3 分钟"
+        self.assertIn(f"| 第 2 周 | {times} |", relaxation)
+        self.assertIn(f"| 冥想 | {times} |", week2)
+        self.assertIn("加上晨间 3 分钟呼吸，至少 5 天", week2)
+        self.assertIn("至少 4 天做到午餐、晚餐后两次散步", week2)
+        self.assertIn("睡前换成身体扫描 10 分钟", week4)
+        self.assertIn("如果每次做完更紧张、更难入睡，就停掉", relaxation)
+        self.assertIn("换成正念散步或睡前三行日记", relaxation)
+
+    def test_breathing_is_conditional_and_late_return_keeps_the_rest_day_limits(self):
+        for name, spec in SPECS.items():
+            if spec["age"] not in ("a18", "a40"):
+                continue
+            with self.subTest(name=name):
+                breath, = [o for o in spec["relax"] if o["id"] == "breathe"]
+                self.assertEqual((breath["seconds"], breath["inhaleSeconds"], breath["exhaleSeconds"]),
+                                 (300, 4, 6))
+                self.assertIn("不屏息", breath["text"])
+                self.assertNotIn("week3Seconds", breath)
+                questions = {q["id"]: q for q in spec["questions"]}
+                triggers = {k for k, q in questions.items() if "breathe" in q.get("relax", [])}
+                if spec["venue"] == "gym":
+                    self.assertEqual(triggers, {"tired", "reluctant", "time"})
+                else:
+                    self.assertEqual(triggers, {"tired", "reluctant"})
+                    self.assertEqual(questions["late"]["outcome"], "按非训练日过")
+                    self.assertCountEqual(questions["late"]["relax"], ["walk", "stretch"])
+
+    def test_meal_slots_and_habit_days_have_distinct_meanings(self):
+        for name, plan in PLANS.items():
+            if "lessonCatalog" not in plan:
+                continue
+            with self.subTest(name=name):
+                text = product(name).replace("**", "")
+                habits = lesson_catalog.section(text, "## 四、每日 7 项核心习惯")
+                relaxation = lesson_catalog.section(text, "## 三、冥想与精神放松")
+                self.assertIn("餐后散步 | 至少完成晚餐后那一次", habits)
+                self.assertIn("冥想 | 按当周的时长要求，睡前那次最重要", habits)
+                self.assertIn("正念散步：晚餐后那次散步，不听播客、不看手机", relaxation)
+                self.assertIn("散步和冥想一次做完", relaxation)
+                home = plan["venue"] == "home"
+                other = "慢骑" if home else "慢走"
+                self.assertIn(f"训练日＝完成训练；非训练日＝完成主动恢复（拉伸 / 正念散步 / {other}）", habits)
+                schedule = SPECS[name]["schedule"]
+                groups = [{"walk", "mindful"}, {"stretch", "ride"}] if home else [{"walk", "mindful", "slow"}]
+                self.assertCountEqual([set(g) for g in schedule["exclusiveGroups"]], groups)
+                self.assertCountEqual(schedule["recoveries"], ["lunch", "walk", "mindful", "stretch",
+                                                             "ride" if home else "slow"])
+                self.assertCountEqual(schedule["onTrainingDays"], ["lunch", "walk", "mindful"])
+
+    def test_activity_and_recovery_never_advance_training(self):
+        for kind in ("activity", "rest"):
+            for key in ("training", "advance", "increase", "breaksGap", "rotation", "mastery"):
+                with self.subTest(kind=kind, key=key):
+                    self.assertIs(READY["counts"][kind][key], False)
+
+    def test_unapproved_lessons_rejected_in_catalog_and_training_rows(self):
+        # 给旧目录直接附加任一新课，或只给训练单塞入未登记日，都应被现有生成器拒绝。
+        for title in ("下肢灵活性", "稳态步行"):
+            with self.subTest(title=title):
+                tables = build.md_tables(lesson_catalog.PATH)
+                tables[0][1].append({"训练日键": "E", "课名": title, "类别": "力量", "归属": "主课"})
+                with patch.object(lesson_catalog, "md_tables", return_value=tables), self.assertRaisesRegex(
+                        build.BuildError, "训练日键缺失、多余或课名重复"):
+                    lesson_catalog.load()
+        plan = copy.deepcopy(PLANS[self.home])
+        plan["rows"][0]["day"] = "E"
+        with self.assertRaises(build.BuildError):
+            lesson_catalog.for_plan(self.home, plan)
+
+
 class Adaptation(unittest.TestCase):
     def test_senior_stand_and_companion(self):
         senior = next(x for x in FORM["screening"] if x["age"] == "a65")
