@@ -1024,7 +1024,8 @@ def check_product(p, text, rows, ladders, segs, conditions, index, groups, rules
         except BuildError:
             tst = None                    # 规则表写错由 training.check 报
         if tst:
-            quotes += [q["text"] for r in tst["who"] + tst["params"] + tst["cue"] + tst["floor"] if code in r["products"] for q in r["quotes"]]
+            quotes += [q["text"] for r in tst["who"] + tst["params"] + tst["cue"] + tst["speech"] + tst["floor"]
+                       if code in r["products"] for q in r["quotes"]]
             quotes += [r["text"] for r in tst["breathing"] + tst["items"] if code in r["products"]]
         problems += check_coverage(code, text, quotes, registry, where)
     return problems
