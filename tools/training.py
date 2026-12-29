@@ -28,6 +28,7 @@ WHO_COLS = ["规则", "成品", "结论", "来源", "解读"]
 PARAM_COLS = ["参数", "成品", "值", "来源", "解读"]
 BREATH_COLS = ["成品", "原文", "吸", "呼", "次数", "姿势", "解读"]
 CUE_RULE_COLS = ["时候", "成品", "breathLead", "breathAfter", "来源", "解读"]
+SPEECH_COLS = ["报数规则", "成品", "取值", "来源", "解读"]
 FLOOR_COLS = ["给谁", "成品", "范围", "下限", "来源", "解读"]
 ITEM_COLS = ["自查项", "成品", "必做", "原文", "解读"]
 REMINDER_COLS = ["提醒", "成品", "什么时候", "原文", "来源", "解读"]
@@ -82,6 +83,20 @@ OPTIONAL = {"专项热身", "掌握评估·家人在场", "拆分·轮换", "没
 MUST_VALUE = {"重复周算进段末统计": False, "拆分·隔天": False, "拆分·每部分呼吸练习": True}
 WHEN = {"培训期": "training", "培训期之后": "after", "没有培训期": "untrained"}
 WANT_CUE = {"training": ("all", "pluck"), "after": (2, "quiet"), "untrained": (2, "pluck")}
+# 同一份播报规则适用于全部训练家族。取值和支撑它的原句一起核对，特别区分报次和计时的退路。
+SPEECH = {
+    "modes": (["reps", "alternating"], ("普通课自动报次数",)),
+    "ordinary": ("numbersOnly", ("没选过领读次数", "逐次只念数字", "最后三次也照数念", "按你选的次数领读", "不会改领读次数")),
+    "directionReps": (2, ("每组前 2 次用不同的提示音提醒吸气和呼气",)),
+    "lead": ("breathOnly", ("重练第 1 周和保留培训期提示", "保留教学的课整组都领呼吸",
+                           "按原节拍听“吸”或“呼”", "很短的拍子或组末收尾，也可能用提示音提醒换气")),
+    "countWhileLeading": ("displayOnly", ("领读的每一次", "整次都不念数字，也不说“最后三次”", "有空拍也不补报",
+                                         "次数照常显示，动作节拍和计组不变", "组间的“本组完成”和休息提示照旧",
+                                         "从下一次起按实际次数报数", "只领前 2 次，做到第 3 次才听到“三”",
+                                         "选了不领读，就从“一”开始报")),
+    "timedCountdown": ("numberWithPluck", ("最后 5 秒的倒数要听得全", "倒数碰上换气，准时报出这一秒的数字",
+                                          "同时用提示音提醒吸气或呼气，不再念换气口令")),
+}
 LEAD = re.compile(r"^(?:all|\d+)$")
 AFTER = ("quiet", "pluck")
 FLOOR_WHO = {"65 岁以上": "age", "高血压": "condition", "撑住类": "mode"}
@@ -116,10 +131,10 @@ def _int(text, where):
 
 
 def load():
-    """读规则表：{"who", "params", "breathing", "reminders", "cue", "floor", "items"}；没有这个文件返回 None。"""
+    """读培训规则表；没有这个文件返回 None。"""
     if not PATH.exists():
         return None
-    st = {"who": [], "params": [], "breathing": [], "reminders": [], "cue": [], "floor": [], "items": []}
+    st = {"who": [], "params": [], "breathing": [], "reminders": [], "cue": [], "speech": [], "floor": [], "items": []}
     for head, rs in md_tables(PATH):
         for i, r in enumerate(rs, 1):
             if head == WHO_COLS:
@@ -171,6 +186,16 @@ def load():
                 st["cue"].append({"when": WHEN[r["时候"]], "products": _split(r["成品"]),
                                   "breathLead": lead if lead == "all" else int(lead), "breathAfter": r["breathAfter"].strip("`"),
                                   "quotes": _quotes(r["来源"]), "note": r["解读"], "where": where})
+            elif head == SPEECH_COLS:
+                key = r["报数规则"]
+                where = f"培训期.md 报数和换气第 {i} 行（{key}）"
+                value = r["取值"]
+                if key == "modes":
+                    value = _split(value)
+                elif key == "directionReps":
+                    value = _int(value, where)
+                st["speech"].append({"key": key, "value": value, "products": _split(r["成品"]),
+                                     "quotes": _quotes(r["来源"]), "note": r["解读"], "where": where})
             elif head == FLOOR_COLS:
                 where = f"培训期.md 呼吸提示下限第 {i} 行"
                 if r["给谁"] not in FLOOR_WHO or r["范围"] not in FLOOR_SCOPE or r["下限"].strip("`") != "pluck":
@@ -197,6 +222,29 @@ def families(st):
             if c not in out:
                 out.append(c)
     return out
+
+
+def _rep_speech(st):
+    """从规则表生成独立的报数约定。缺行、错值或原句没有覆盖取舍时，不替读取方补默认值。"""
+    fams = families(st)
+    rows = {r["key"]: r for r in st["speech"]}
+    if set(rows) != set(SPEECH) or len(rows) != len(st["speech"]):
+        raise BuildError(f"报数和换气：{'、'.join(SPEECH)} 要各有一行")
+    result = {"products": fams}
+    quotes = []
+    for key, (want, terms) in SPEECH.items():
+        row = rows[key]
+        if sorted(row["products"]) != sorted(fams):
+            raise BuildError(f"{row['where']}：每个训练家族要登记一次")
+        if row["value"] != want:
+            raise BuildError(f"{row['where']}：取值应为 {want}")
+        for term in terms:
+            if not any(term in q["text"] for q in row["quotes"]):
+                raise BuildError(f"{row['where']}：来源缺少「{term}」")
+        result[key] = row["value"]
+        quotes.extend(row["quotes"])
+    result["quotes"] = quotes
+    return result
 
 
 # ---------- 要领卡 ----------
@@ -607,7 +655,13 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
         if c.startswith("a65") and not any(r["name"] == "掌握评估·家人在场" and c in r["products"] for r in st["params"]):
             err(f"65 岁以上（{c}）要登记「掌握评估·家人在场」")
 
-    # 4. 呼吸提示：每个家族培训期、之后、没有培训期各一行；培训期全程，之后领 2 次 + 安静（用户 2026-11-20 定），没有培训期的照现在的领 2 次 + 提示音
+    # 4. 不改三组偏好。普通自动计次前两次用什么声音单独核对。
+    try:
+        _rep_speech(st)
+    except BuildError as e:
+        err(str(e))
+    if "REP_SPEECH" not in design:
+        err("报数和换气：REP_SPEECH 没有登记在设计值.md")
     for c in fams:
         for when, want in WANT_CUE.items():
             rows = [r for r in st["cue"] if r["when"] == when and c in r["products"]]
@@ -615,8 +669,8 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
                 err(f"呼吸提示：{c} 的「{when}」要正好一行")
                 continue
             r = rows[0]
-            if (r["breathLead"], r["breathAfter"]) != want and not (when == "training" and r["breathLead"] == "all"):
-                err(f"{r['where']}：{ {'training': '培训期每一次都领（breathLead all）', 'after': '培训期之后每组领前 2 次、之后安静（第十节第 9 条 A）', 'untrained': '没有培训期的照现在：领 2 次、之后提示音'}[when] }")
+            if (r["breathLead"], r["breathAfter"]) != want:
+                err(f"{r['where']}：{c} 的 {when} 应为 breathLead {want[0]}、breathAfter {want[1]}")
     # 下限：65 岁以上、高血压（成品和条件.md 一致）、撑住类（所有家族）；同一种可以分几行写，家族不重复
     conds = plans.load_conditions({exercises.product_code(p): p["文件名"] for p in products})
     want_floor = {"age": (sorted(c for c in fams if c.startswith("a65")), "course", "65 岁以上的下限给所有 65 岁以上的家族、整节课"),
@@ -701,7 +755,7 @@ def check(products, read_product, st=None, plans_data=None, index=None, manifest
             continue
         text, age = text_of(p), p["年龄段"]
         chap = _chapter(text) or ""
-        for r in st["who"] + st["params"] + st["reminders"] + st["cue"] + st["floor"]:
+        for r in st["who"] + st["params"] + st["reminders"] + st["cue"] + st["speech"] + st["floor"]:
             if c in r["products"]:
                 out += [(p["文件名"], m) for m in _in_section(r["quotes"], text, r["where"])]
         for r in [x for x in st["breathing"] + st["reminders"] + st["items"] if c in x["products"]]:
@@ -816,6 +870,7 @@ def data(products):
             "byProduct": cue,
             "floor": floors,
             "rows": [clean(r) for r in st["cue"]],
+            "repSpeech": _rep_speech(st),
         },
         "mastery": {
             "kind": "培训",

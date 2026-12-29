@@ -1140,6 +1140,14 @@ def check_training_cases():
     # 改规则表
     def r_after_all(st):
         row(st, "cue", when="after")["breathLead"] = "all"
+    def r_training_quiet(st):
+        row(st, "cue", when="training")["breathAfter"] = "quiet"
+    def r_timed_silent(st):
+        row(st, "speech", key="timedCountdown")["value"] = "displayOnly"
+    def r_delayed_count(st):
+        row(st, "speech", key="lead")["value"] = "breathFirstSamePhase"
+    def r_only_short(st):
+        row(st, "speech", key="countWhileLeading")["key"] = "noRoom"
     def r_no_hold(st):
         st["floor"] = [r for r in st["floor"] if r["who"] != "mode"]
     def r_htn_products(st):
@@ -1184,6 +1192,8 @@ def check_training_cases():
         row(st, "reminders", id="seated")["text"] = "坐在 B 椅上听讲解。"
     rule_cases = [("规则结论写错", r_result), ("没有培训期的改成安静", r_untrained_quiet), ("unfinished 也登记 65 岁以上", r_who_twice),
                   ("少了有不适的那一周", r_symptom),
+                  ("培训期提示改成安静", r_training_quiet), ("计时冲突只显示秒数", r_timed_silent),
+                  ("领呼时又延迟报数", r_delayed_count), ("只有短拍才不报数", r_only_short),
                   ("培训期之后改成全程", r_after_all), ("少了撑住类的下限", r_no_hold), ("高血压下限的成品写错", r_htn_products),
                   ("最多重复改成 0", r_repeat_zero), ("拆分上限不在原句里", r_split_quote), ("删一项必做项", r_drop_item),
                   ("规则 ID 多一个", r_extra_who), ("呼吸练习加屏息", r_hold_in_drill), ("吸气秒数和原文对不上", r_seconds),
