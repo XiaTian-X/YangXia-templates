@@ -1,7 +1,7 @@
 """warmup_adult 组（v1.8 时叫 warmup）：成人版（18–39、40–64 的健身房 / 居家 / 纯徒手）的热身、拉伸示意图。
 3D 火柴人，每个动作两个小视角的循环动图（合集用 collection()，世界最伟大的拉伸用 sheet() 分步）。
 原文：content/adult/warmup.md（含各场地的版本块）。
-图号：wu-activate、wu-mobility、wu-mobility-gym、wu-greatest、wu-gym-extra、wu-home-extra、wu-balance、
+图号：wu-activate、wu-mobility、wu-mobility-gym、wu-standing-cat、wu-greatest、wu-gym-extra、wu-home-extra、wu-balance、
       st-a、st-b、st-wrist、st-neck、st-c、st-home-a/b/c。（13–17 岁的 4 张在 warmup_teen.py。）
 
 库里没有、在本文件里补的本地函数：
@@ -293,12 +293,43 @@ CAT = dict(QUAD, bend=13, head=-38)
 COW = dict(QUAD, bend=-9, head=24)
 
 
+def cat_frames(cow, cat, anchor):
+    fr, tot = timeline([(cow, anchor, 1.8, 0.6), (cat, anchor, 1.8, 0.6)])
+    return frames_to_J(fr, lambda q, anc: _add_mid(body(q, anc), q["bend"])), tot
+
+
 def m_cat_cow():
-    fr, tot = timeline([(COW, KNEE_Q, 1.8, 0.6), (CAT, KNEE_Q, 1.8, 0.6)])
-    Js = frames_to_J(fr, lambda q, anc: _add_mid(body(q, anc), q["bend"]))
+    Js, tot = cat_frames(COW, CAT, KNEE_Q)
     DEBUG["cat_cow"] = (Js, ["side", "q34"])
     kn = Js[0]["knee_r"]
     return views2(Js, tot, "side", "侧面", "q34", "斜前方", xl=88, xr=300, props=[(pad_at(kn[0]), False, False)])
+
+
+def standing_cat_frames():
+    """第六章跪姿退路。只换为站姿支撑，沿用原猫牛式的上身与示意节奏。"""
+    def standing(pose):
+        return dict(STAND, **{k: pose[k] for k in ("torso", "bend", "head", "uarm", "uarm_ab", "farm", "farm_ab")})
+
+    # 以人和凳子的中间为画面中心，让斜前方视角的凳脚也在地面范围内。
+    js, total = cat_frames(standing(COW), standing(CAT), ("ankle_r", (-40, 4, 15)))
+    # 长凳面以双手的接触点定位，所有帧共用一件静止道具。绘图尺寸不作为器材规格。
+    x, y, _ = js[0]["wr_r"]
+    bench = box3d(x - 6, x + 22, y - 4, y, -37, 37)
+    for a in (x - 3, x + 19):
+        for z in (-32, 32):
+            bench.append(((a, y - 4, z), (a, 0, z)))
+    return js, total, bench
+
+
+def wu_standing_cat():
+    js, total, bench = standing_cat_frames()
+    DEBUG["standing_cat"] = (js, ["side", "q34"])
+    pair = views2(js, total, "side", "侧面", "q34", "斜前方", xl=103, xr=308,
+                  near=60, s=0.96, props=[(bench, False, False)])
+    return coll("猫牛式 · 跪着膝盖仍疼时的站姿做法",
+                [("站姿猫牛式", pair, [(1, "双手扶长凳或桌沿，站着弯腰做。图中扶长凳。"),
+                                     (2, "吸气，塌腰抬头。"),
+                                     (3, "呼气，弓背低头。")])], cols=1, W=420)
 
 
 # ---------------------------------------------------------------- 髋绕环
@@ -1064,6 +1095,7 @@ FIGS = {
     "wu-activate": ("动态激活：颈部侧屈、肩绕环、扩胸 + 交叉", wu_activate),
     "wu-mobility": ("动态激活：猫牛式、髋绕环、前后摆腿", wu_mobility),
     "wu-mobility-gym": ("动态激活：躯干旋转、猫牛式、髋绕环、摆腿（健身房版）", wu_mobility_gym),
+    "wu-standing-cat": ("猫牛式 · 跪着膝盖仍疼时的站姿做法", wu_standing_cat),
     "wu-greatest": ("世界最伟大的拉伸", wu_greatest),
     "wu-gym-extra": ("健身房版专项热身：绳索外旋、肩胛下拉", wu_gym_extra),
     "wu-home-extra": ("侧向摆腿、空手肩外旋", wu_home_extra),

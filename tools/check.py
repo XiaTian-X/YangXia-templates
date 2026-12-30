@@ -1005,6 +1005,7 @@ def check_motions():
     """动作示意动图：进跟练的动作都有片段，片段逐帧还原 SVG，规则表和训练单对得上。"""
     import exercises
     import motions
+    import motion_coverage
     try:
         plans_data = json.loads((DIST / "data" / "plans.json").read_text(encoding="utf-8"))
         rules_data = json.loads((DIST / "data" / "rules.json").read_text(encoding="utf-8"))
@@ -1016,6 +1017,10 @@ def check_motions():
         err("data/motions.json", f"格式号要是 {motions.FORMAT}")
     for m in motions.check(plans_data, motions.load_rules(), data.get("clips", {}), exercises.load(), conditions=rules_data["conditions"]):
         err("动作示意", m)
+    try:
+        INFO.append("[信息] " + motion_coverage.summary(motion_coverage.audit(DIST)))
+    except motion_coverage.CHECK_ERRORS as exc:
+        err("图源覆盖", str(exc))
 
 
 def check_motion_cases():

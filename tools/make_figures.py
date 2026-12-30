@@ -45,7 +45,8 @@ def load(only=None):
 # 合集类图（热身、拉伸）：静态显示（打印、PDF、不支持动图的阅读器）只能看到动画第一帧，
 # 所以把这些图的动画相位转到"停住最久"的那一段开头（拉伸就是拉伸到位、停住的那一刻）。
 PEAK_FIRST = ("st-", "wu-")
-PEAK_EXCLUDE = ("wu-greatest",)
+# 站姿猫牛式按原表先塌腰抬头，保留原来的顺序，不用停顿帧数量决定首姿。
+PEAK_EXCLUDE = ("wu-greatest", "wu-standing-cat")
 # 单个动作里"撑住不动"的保持型动作（平板、侧撑）和含平板的循环合集：首帧也放在撑住的那一刻，
 # 否则静态时看到的是"趴下 / 髋还没顶起"的过渡姿势，像错误示范。
 PEAK_IDS = ("plank", "side-plank", "d-circuit-bw", "d-circuit-home")
