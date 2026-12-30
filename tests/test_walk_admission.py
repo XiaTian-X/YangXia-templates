@@ -59,6 +59,16 @@ class WalkAdmission(unittest.TestCase):
         self.assertIsNone(self.report["actualLoad"])
         self.assertFalse(self.report["publishable"])
 
+    def test_rest_day_notes_are_not_timetable_rows(self):
+        dinner = "| 18:30 | 晚餐 |"
+        note = "\n> 晚餐后散步照旧，20:00–20:20 只留给原恢复。"
+        self.assertIn(dinner, self.text)
+        with_note = self.text.replace(dinner, dinner + note)
+        self.assertEqual(study.timetable(with_note, self.spec)["dinner"], study.minute("18:30"))
+        for rows in ("", dinner + "\n| 18:40 | 晚餐 |"):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                study.timetable(with_note.replace(dinner, rows), self.spec)
+
     def test_existing_walk_and_low_intensity_window_remain_reserved(self):
         for label, role in (("原午间整段", "午餐后散步"), ("原晚间散步", "晚餐后散步"),
                             ("原恢复窗口", "低强度恢复窗口")):

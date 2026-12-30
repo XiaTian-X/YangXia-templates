@@ -67,6 +67,8 @@ def timetable(text, spec):
         return one(s for s in body.splitlines() if word in s)
 
     ordinary = text.split("\n### 非训练日\n")[1].split("\n### 三种作息变体")[0]
+    # 只读时间表。表下的周五选修说明也会提到晚餐后散步，不能把说明当成另一顿晚餐。
+    ordinary = "\n".join(row for row in ordinary.splitlines() if row.startswith("| "))
     work = text.split("\n### 训练日（以朝九晚六为例）\n")[1].split("\n### 非训练日")[0]
     wake, anchor = bounds(line(ordinary, "晨间呼吸锚定"))
     breakfast, = bounds(line(ordinary, "早餐"))
