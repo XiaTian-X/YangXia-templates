@@ -4,10 +4,12 @@ import json
 from pathlib import Path
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build
+import section_review
 import stretches
 import week_guides
 
@@ -68,6 +70,91 @@ class HomeStretch(unittest.TestCase):
         for key in ("rest", "activity"):
             self.assertEqual(self.ready["counts"][key], dict(training=False, advance=False, increase=False,
                                                             breaksGap=False, rotation=False, mastery=False))
+
+    def test_friday_elective_is_an_alias_of_one_rest_activity_in_one_product(self):
+        specs = self.ready["byProduct"]
+        self.assertEqual([name for name, s in specs.items() if "fridayRecovery" in s["schedule"]], [HOME])
+        for name in specs:
+            self.assertEqual(read(name + ".md").count("周五恢复选修"), int(name == HOME))
+        schedule = self.spec["schedule"]
+        friday = schedule["fridayRecovery"]
+        self.assertEqual(friday, dict(id="full-stretch", week=2, isoDay=5, start="20:00", end="20:20",
+                                      relaxId="stretch", seconds=720))
+        self.assertNotIn(friday["isoDay"], schedule["standard"])
+        self.assertNotIn(friday["id"], [opt["id"] for opt in self.spec["relax"]])
+        self.assertNotIn(friday["id"], self.ready["counts"])
+        steps = self.guides["rest"]["steps"]
+        self.assertEqual(friday["seconds"], sum(s["seconds"] * (2 if s["perSide"] else 1) for s in steps))
+
+    def test_friday_changes_schedule_review_without_changing_safety_notice(self):
+        product = next(p for p in build.load_products() if p["文件名"] == HOME)
+        rules = json.loads(read("data/rules.json"))
+        manifest = json.loads(read("manifest.json"))
+        clips = json.loads(read("data/motions.json"))["clips"]
+
+        # 同一份正文仅拿掉新字段。作息、拉伸、习惯和打卡的审核范围要变，安全须知不变。
+        def digests():
+            sections = section_review.sections(product, self.book, manifest["intake"], {HOME: self.plan},
+                                               rules, clips, {})
+            return {s["title"]: s["contentSha256"] for s in sections}
+
+        current = digests()
+        del rules["readiness"]["byProduct"][HOME]["schedule"]["fridayRecovery"]
+        original = digests()
+        for prefix in ("一、每日作息", "四、每日", "六、热身与拉伸", "十、每周打卡"):
+            title, = [t for t in current if t.startswith(prefix)]
+            self.assertNotEqual(current[title], original[title])
+        safety, = [t for t in current if "安全须知" in t]
+        self.assertEqual(current[safety], original[safety])
+
+    def test_friday_requires_the_original_scope_and_window(self):
+        row, = [line for line in self.text.splitlines() if line.startswith("| 20:00–20:20 | 主动恢复")]
+        extra = row.replace("20:00–20:20", "20:20–20:40")
+        for before, after in [
+            ("标准段第 2 周的周五", "所有周五"), ("已通过培训期的掌握评估", "保留培训期提示"),
+            ("标准段第 2 周的周五", "标准段第 3 周的周五"), ("你自己管理计划", "由他人代管"),
+            ("周复盘也已允许进入第 2 周", "未做周复盘"), ("也可以不选", "必须选择"),
+            ("当天没有主课", "当天已练完主课"), ("还没选恢复活动", "已选慢骑"),
+            ("20:00–20:20", "20:00–20:12"), ("不计主课", "计入主课"),
+            ("只记一次", "再记一次"), ("只做低强度", "可以加速"),
+            ("只做低强度", "不只做低强度"), ("或单车零到低阻力", "再加单车零到低阻力"),
+            (row, row + "\n" + extra), (row, "| 20:00–20:20 |\n" + extra),
+            ("周五恢复选修", "周五恢复选修或周五恢复选修"), ("允许拉伸再做", "不核对也能做"),
+            ("不和慢骑叠加", "和慢骑一起做"), ("已有安排不替换", "替换已选内容"),
+        ]:
+            self.assertIn(before, self.text)
+            with self.subTest(before=before), self.assertRaisesRegex(build.BuildError, "周五恢复选修"):
+                week_guides.weekly(self.text.replace(before, after), self.spec, self.plan)
+
+    def test_friday_rejects_different_product_or_dose(self):
+        for change in ("other_product", "lost_side", "split_finish", "extra_time"):
+            spec = copy.deepcopy(self.spec)
+            steps = spec["stretches"]["rest"]["steps"]
+            if change == "other_product":
+                spec["age"] = "a40"
+            elif change == "lost_side":
+                steps[0]["perSide"] = False
+            elif change == "split_finish":
+                steps[-1]["seconds"] = 120
+                steps.append(steps[-1].copy())
+            else:
+                next(x for x in spec["relax"] if x["id"] == "stretch")["seconds"] = 1200
+            with self.subTest(change=change), self.assertRaisesRegex(build.BuildError, "周五恢复选修"):
+                week_guides.weekly(self.text, spec, self.plan)
+
+    def test_rest_figure_sheets_match_the_original_exercises(self):
+        # 只核原合图内的动作和方向。猫牛式只取第一个动作，不能借用整张热身表。
+        for sheet, names, cue in [
+            ("st-home-a", [name for name, _, _ in LEGS], "仰卧，右脚踝搭在左膝上成 4 字"),
+            ("st-home-c", [name for name, _, _ in BACK], "右手从左手和身体之间穿过去，右肩着地"),
+            ("wu-mobility", ["猫牛式", "髋绕环", "前后摆腿"], "呼气：弓背、低头"),
+        ]:
+            with self.subTest(sheet=sheet):
+                self.assertIn(f"(img/{sheet}.svg)", self.book)
+                root = ET.fromstring(read(f"img/{sheet}.svg"))
+                labels = ["".join(el.itertext()) for el in root.findall(".//{*}text")]
+                self.assertEqual([s for s in labels if s in names], names)
+                self.assertIn(cue, labels)
 
     def test_guide_positions_follow_the_original_tables_and_releases(self):
         rebuilt = stretches.data(self.book, "a18", "home", self.plan["lessonCatalog"])

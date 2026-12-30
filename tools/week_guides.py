@@ -32,11 +32,41 @@ def step(name, text, breath, seconds=None):
     return value
 
 
+def friday_recovery(rest, spec):
+    """选修沿用同一项独立拉伸。本人资格、当天限制与时段占用由配套程序核对。"""
+    window = "20:00–20:20"
+    # 同时按时间和活动查，避免时间正确但恢复行另排、重复或把慢骑写成叠加。
+    slots = [row for row in tables(rest) if row[0] == window or any("主动恢复" in cell for cell in row)]
+    require(slots == [[window, "主动恢复：全身拉伸一轮（12 分钟，见第六章），或单车零到低阻力慢骑 20 分钟"
+                       "（边看剧边骑）。只做低强度——这个时段骑得太猛会影响入睡"]], "周五恢复选修时段或互斥安排")
+    scope = one(rest, "周五恢复选修")
+    require(scope == "周五恢复选修 · 全身拉伸　仅限标准段第 2 周的周五。"
+            "你自己管理计划，已通过培训期的掌握评估，周复盘也已允许进入第 2 周，"
+            f"当天没有主课、还没选恢复活动，就可以选上表 {window} 的全身拉伸，也可以不选。"
+            "午晚餐后散步照旧。已有安排不替换，不再加一轮，也不和慢骑叠加。",
+            "周五恢复选修范围或互斥条件")
+    require(one(rest, "完成后单列为恢复选修") ==
+            "先核对当天状态，允许拉伸再做。按第六章非训练日的顺序做一轮，动作合计约 12 分钟，换姿势另留时间。"
+            "完成后单列为恢复选修，“动了”只记一次，不计主课。", "周五恢复选修时长或计数")
+    # 不能用二十分钟的空档倒算剂量，也不能把共用收尾拆成两项。
+    steps = spec["stretches"]["rest"]["steps"]
+    expected = [(30, True)] * 5 + [(30, False), (30, True), (30, True), (30, False), (240, False)]
+    require([(s.get("seconds"), s["perSide"]) for s in steps] == expected
+            and steps[-1]["name"] == "猫牛式和婴儿式", "周五恢复选修分侧或收尾")
+    seconds = sum(s["seconds"] * (2 if s["perSide"] else 1) for s in steps)
+    require([x.get("seconds") for x in spec["relax"] if x["id"] == "stretch"] == [seconds],
+            "周五恢复选修与原全身拉伸时长不符")
+    start, end = window.split("–")
+    return dict(id="full-stretch", week=2, isoDay=5, start=start, end=end, relaxId="stretch", seconds=seconds)
+
+
 def weekly(body, spec, plan):
     frame = chapter(body, "五、训练框架")
     teen, senior = spec["age"] == "a13", spec["age"] == "a65"
     gym = spec["venue"] == "gym"
     initial = plan["phase"] == "起始"
+    friday = initial and spec["age"] == "a18" and spec["venue"] == "home"
+    require(body.count("周五恢复选修") == int(friday), "周五恢复选修需唯一且仅限 18–39 岁居家起始期")
     schedule = dict(source="五、训练框架", fixed=senior, standard=[], reduced=[], adjacent=[],
                     recoveries=[], guideVariants=[""], manualBefore={}, manualAfter={},
                     specificMoves=[], onTrainingDays=[], trainingOptions=[], exclusiveGroups=[], design="WEEK_GUIDE")
@@ -101,6 +131,8 @@ def weekly(body, spec, plan):
         recoveries.append("slow")
     require(set(recoveries) <= {x["id"] for x in spec["relax"]} and "rest" in spec["stretches"], "恢复项目缺失")
     schedule["recoveries"] = recoveries
+    if friday:
+        schedule["fridayRecovery"] = friday_recovery(rest, spec)
 
     training = body.split("\n### 训练日（以朝九晚六为例）\n")
     require(len(training) == 2 and "餐后散步 15–20 分钟（可以当作正念行走）" in training[1].split("\n### ")[0],
