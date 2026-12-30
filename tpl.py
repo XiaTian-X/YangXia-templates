@@ -4,6 +4,7 @@
     python3 tpl.py all              生成示意图 → 构建成品 → 校验（日常用这一条）
     python3 tpl.py build [成品名…]  生成示意图并构建成品（dist/）
     python3 tpl.py check            校验 dist/ 成品
+    python3 tpl.py coverage [--json]  只读核对图源、难度级、热身和整理位置
     python3 tpl.py check --new-release  新正式版交付前校验成品、日期和本地标签（只读）
     python3 tpl.py figures [--only 分组,…] [--png 目录]   只生成示意图
     python3 tpl.py manual [--html]  生成 PDF 动作图解手册
@@ -32,6 +33,9 @@ def _run(argv):
         print(__doc__)
         return 0
     cmd, rest = argv[0], argv[1:]
+    if cmd == "coverage":
+        import motion_coverage
+        return motion_coverage.main(rest)
     if cmd == "build":
         import build
         return build.main(["build"] + rest)
