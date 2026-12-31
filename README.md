@@ -20,7 +20,7 @@
 
 > **这些计划未经专业审核，不是医学建议，不能替代医生的判断。** 仅供个人和家庭自用，不用于对外提供健身指导。使用计划前先读所选成品的完整《安全须知》。
 >
-> **选择版本**　升级前请先看[更新记录](CHANGELOG.md)，核对旧课、打印页和筛查要求。最新模板 [v2026.12.13](https://github.com/XiaTian-X/YangXia-templates/releases/tag/v2026.12.13) 配套[主仓开发版](https://github.com/XiaTian-X/YangXia/tree/d325a5ea4a76a981c39652c7777820808964c93c)。使用最后一个本地离线版时，请将[模板 v1.0.0](https://github.com/XiaTian-X/YangXia-templates/tree/v1.0.0) 与[主仓 v1.0.0](https://github.com/XiaTian-X/YangXia/tree/v1.0.0) 配套使用。
+> **选择版本**　升级前请先看[更新记录](CHANGELOG.md)，核对旧课、打印页和筛查要求。最新模板 [v2026.12.13](https://github.com/XiaTian-X/YangXia-templates/releases/tag/v2026.12.13) 配套[主仓开发版](https://github.com/XiaTian-X/YangXia/tree/323d917d4bb5d82242173e8eedbb84b5bd6bb1e6)。使用最后一个本地离线版时，请将[模板 v1.0.0](https://github.com/XiaTian-X/YangXia-templates/tree/v1.0.0) 与[主仓 v1.0.0](https://github.com/XiaTian-X/YangXia/tree/v1.0.0) 配套使用。
 
 ## 一分钟选对版本
 
@@ -159,4 +159,4 @@
 
 查阅[官方参数](content/params/官方参数.md)、[食养指南原文出处](content/params/食养指南.md)、[各成品的依据版本](#各版本的审核状态)和[资料保留清单](THIRD-PARTY.md)。转载或改编时请逐项核对原资料，保留适用的机构名、作者、文号、版本、链接和许可声明。
 
-页首标志用于介绍[主项目](https://github.com/XiaTian-X/YangXia)，署名 夏 Xià，按[标识原声明](https://github.com/XiaTian-X/xia-logo/blob/f4e95daa59c7bf0ecb2fc525553a83698cc9bcef/README.md#使用声明)使用。上述宽松许可也覆盖[固定版本](https://github.com/XiaTian-X/YangXia-templates/tree/f326a2fae1cb3a6aab1eebbd76a4a6b83d561e2b)中随仓提供的 `.claude/` 和 `.githooks/` 的原创部分。
+页首标志用于介绍[主项目](https://github.com/XiaTian-X/YangXia)，署名 夏 Xià，按[标识原声明](https://github.com/XiaTian-X/xia-logo/blob/f4e95daa59c7bf0ecb2fc525553a83698cc9bcef/README.md#使用声明)使用。上述宽松许可也覆盖[固定版本](https://github.com/XiaTian-X/YangXia-templates/tree/4d3a30431986ce1b36fc9cfad078fc2e530454bb)中随仓提供的 `.claude/` 和 `.githooks/` 的原创部分。

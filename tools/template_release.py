@@ -2,7 +2,7 @@
 import re
 from datetime import date, datetime, timedelta, timezone
 
-# a383904 接入规夏。v1.0.0 是切换前最后一版，发布时间晚于 v3.4。
+# e3b350e 接入规夏。v1.0.0 是切换前最后一版，发布时间晚于 v3.4。
 SWITCH = date(2026, 12, 13)
 LAST_LEGACY = ("v1.0.0", "2026-11-24")
 BEIJING = timezone(timedelta(hours=8))

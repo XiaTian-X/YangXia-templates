@@ -4,7 +4,7 @@
 
 [研究索引](../README.md) · [周五同名动作对照](../friday_lower_body.md) · [现行成品][book]
 
-现行周五恢复选修沿用第六章全身拉伸整轮，不能用下文的三站两坐或原地面五项替换。下文的进入条件、退出文字和结案均为旧方案的纸面核对。旧案引用行号按原研究基线 `5f5c6c4` 定位，脚本另读当前发布物核对未改变的部分。
+现行周五恢复选修沿用第六章全身拉伸整轮，不能用下文的三站两坐或原地面五项替换。下文的进入条件、退出文字和结案均为旧方案的纸面核对。旧案引用行号按原研究基线 `d6e2d35` 定位，脚本另读当前发布物核对未改变的部分。
 
 限本人自管、18–39 岁居家版、起始标准段、完成培训并通过掌握评估和周复盘的第 2 周。仅比较四节主课照旧的周三。青禾是合成例，周一腿臀、周二胸肩与核心已练，周四背部与手臂、周六全身循环已排，周三午间散步已排未确认。[掌握及保留提示][training] · [原周与间隔][week] · [当前成品][book]
 
@@ -349,7 +349,7 @@
 [cool]: https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/fitness/art-20048269
 [aerobic]: https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/exercise/art-20045517
 [interval]: https://pubmed.ncbi.nlm.nih.gov/31088753/
-[clock]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L304-L315
+[clock]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L304-L315
 [adulttrial]: https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2024.1486901/full
 [hiptrial]: https://link.springer.com/article/10.1186/s12891-024-07988-9
 [senior]: https://cotavic.org.au/wp-content/uploads/2019/07/Be-Active-Simple-Exercise_LoRes-2015.pdf#page=2
@@ -362,21 +362,21 @@
 [switch]: https://www.health.harvard.edu/healthy-aging-and-longevity/do-you-spend-most-of-your-day-sitting-these-hip-flexor-stretches-are-for-you
 [cdc]: https://www.cdc.gov/physical-activity-basics/adding-adults/index.html
 
-原地面版核对日为 2026 年 12 月 28 日。三站两坐补核于 2026 年 12 月 29 日。带行号的成品链接固定在原研究基线 `5f5c6c4`，对应当时的第五至七章、培训、作息与安全须知，机器数据在 `readiness.byProduct`。外部资料只核对表中标明的部分，机构图示的适用人群、治疗目的和用量不自动转入候选。
+原地面版核对日为 2026 年 12 月 28 日。三站两坐补核于 2026 年 12 月 29 日。带行号的成品链接固定在原研究基线 `d6e2d35`，对应当时的第五至七章、培训、作息与安全须知，机器数据在 `readiness.byProduct`。外部资料只核对表中标明的部分，机构图示的适用人群、治疗目的和用量不自动转入候选。
 
 [book]: ../../dist/18-39岁-居家版.md
 [rules]: ../../dist/data/rules.json
-[training]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L232-L255
-[week]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L477-L490
-[safety]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L50-L78
-[five]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L629-L654
-[rest]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L697-L701
-[knee]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L642
-[rise]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L705-L711
-[finish]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L691-L695
-[adjacent]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L321
-[warm]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L547-L590
-[bike]: https://github.com/XiaTian-X/YangXia-templates/blob/5f5c6c42ddddc617d0dc068afb1b12ed0069f13a/dist/18-39岁-居家版.md#L516-L533
+[training]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L232-L255
+[week]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L477-L490
+[safety]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L50-L78
+[five]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L629-L654
+[rest]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L697-L701
+[knee]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L642
+[rise]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L705-L711
+[finish]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L691-L695
+[adjacent]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L321
+[warm]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L547-L590
+[bike]: https://github.com/XiaTian-X/YangXia-templates/blob/d6e2d352a4b69c8eedd5b8a02af498a498d04cc2/dist/18-39岁-居家版.md#L516-L533
 [urgent]: https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202607/t20260713_4759730.html
 [pain]: https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jzjj/202211/t20221102_2850165.html
 [drive]: https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261213_4987974.html
